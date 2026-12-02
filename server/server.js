@@ -6,7 +6,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dbm = require('./lib/db'); const auth = require('./lib/auth'); const audit = require('./lib/audit');
 const { Ledger } = require('./lib/ledger'); const { FileStore, refsOf } = require('./lib/files');
-const tech = require('./lib/tech'); const { loadEngine } = require('./lib/engine-host');
+const tech = require('./lib/tech'); const appsync = require('./lib/appsync'); const p2 = require('./lib/p2'); const finmgr = require('./lib/finmgr'); const { loadEngine } = require('./lib/engine-host');
 const { nowISO } = require('./lib/util');
 
 const SRC = path.join(__dirname, '..', 'src'); const PUB = path.join(__dirname, 'public');
@@ -23,6 +23,8 @@ function createServer(cfg) {
   const ledger = new Ledger({ db, G: E.G, engineSha: E.sha });
   const files = new FileStore(path.join(dataDir, 'files'), db);
   const anchorFile = cfg.anchorFile || null;
+  finmgr.init(db); if (ledger.state) p2.syncDims(db, ledger.state);
+  const FM = { db, files, G: E.G, cfg, state: () => ledger.state };
   const allowedHosts = new Set(['127.0.0.1', 'localhost', '[::1]'].concat(cfg.allowedHosts || []).map((h) => h.toLowerCase()));
   const origins = new Set((cfg.publicOrigins || []).map((o) => o.toLowerCase()));
   const secure = !!cfg.secureCookies;
@@ -56,6 +58,7 @@ function createServer(cfg) {
   }
   // كل المرفقات المشار إليها في السجلات تُربط بسجلها في جدول الربط (بعد كل كتابة ناجحة)
   function linkAll(by) {
+    try { p2.syncDims(db, ledger.state); } catch (e) { /* أبعاد فقط */ }
     const ins = db.prepare('INSERT OR IGNORE INTO doc_files(coll, rec_id, sha, name, linked_at, linked_by) VALUES (?,?,?,?,?,?)');
     refsOf(ledger.state).forEach((r) => { if (!r.meta.att) return; const f = files.byAtt(r.meta.att); if (f) ins.run(r.coll, r.recId, f.sha, r.meta.name || null, nowISO(), by); });
   }
@@ -102,9 +105,41 @@ function createServer(cfg) {
       if (limited('op:' + who.username, cfg.opRatePerMin || 120)) return send(res, 429, { ok: false, error: 'طلبات كثيرة في دقيقة واحدة.' });
       const bad = payloadFilesOk(b.payload);
       if (bad.length) return send(res, 400, { ok: false, error: 'مرفقات غير مرفوعة إلى الخادم أو لا تطابق بصمتها: ' + bad.slice(0, 3).join('، ') });
-      const r = await ledger.submit({ key: String(b.key || ''), op: String(b.op || ''), payload: b.payload || {}, baseVersion: b.baseVersion, actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId } });
+      const dz = p2.resolveDims(db, b.dims); if (dz.error) return send(res, 400, { ok: false, error: dz.error });
+      const opName = String(b.op || ''); const coll = p2.COLL_OF[opName];
+      if (dz.list.length && !coll) return send(res, 400, { ok: false, error: 'هذه العملية لا تقبل ربطاً تشغيلياً.' });
+      // تحويل إلى حساب عهدة من هذا المسار يجب أن يحدد الفني المستلم (عهدة كل فني)
+      if (opName === 'addTransfer' && b.requireCustodian && !dz.list.some((x) => x[0] === 'technician')) return send(res, 422, { ok: false, error: 'اختر الفني المستلم للعهدة.', field: 'technician' });
+      const r = await ledger.submit({ key: String(b.key || ''), op: opName, payload: b.payload || {}, baseVersion: b.baseVersion, actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
+        after: dz.list.length ? (dbx, prev, next, res0) => { const id = p2.newRecord(prev, next, coll, res0.id); if (!id) throw new Error('تعذّر تحديد السجل الجديد لربطه'); p2.setDims(dbx, coll, id, dz.list, who.username, 'user'); return { id }; } : null });
       if (r.ok && !r.replay) linkAll(who.username);
+      if (b.withState) r.state = ledger.state, r.version = ledger.version;
+      else if (r.stale && b.withStateOnStale) r.state = ledger.state;
       return send(res, r.ok ? 200 : r.denied ? 403 : r.stale || r.conflict ? 409 : 422, r);
+    }
+    // تحديثات غير مالية من المنصة (سجل التبادل والتصدير ودفتر العمليات ومهمة البنك) — تُرفض إن مسّت أي قيد
+    if (p === '/api/meta' && M === 'POST') {
+      const b = await json(req);
+      if (!FINANCE.includes(who.role)) return denied(res, who, 'meta', 'role');
+      const r = await ledger.submitCompute({ key: String(b.key || ''), kind: 'meta.patch', baseVersion: b.baseVersion, hashInput: b.patch, actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
+        compute: (s) => appsync.metaPatch(E.G, s, b.patch, who.engineRole) });
+      r.state = ledger.state; r.version = ledger.version;
+      return send(res, r.ok ? 200 : r.stale || r.conflict ? 409 : 422, r);
+    }
+    // الاستيراد من Excel: يعاد في الخادم على بياناته بالمحرك نفسه
+    if (p === '/api/import' && M === 'POST') {
+      const b = await readBody(req, 20 * 1024 * 1024).then((x) => JSON.parse(x.toString('utf8') || '{}')).catch(() => null);
+      if (!b) return send(res, 400, { ok: false, error: 'صيغة الطلب غير صالحة.' });
+      if (!FINANCE.includes(who.role)) return denied(res, who, 'import', 'role');
+      const missingFiles = (b.files ? Object.values(b.files) : []).filter((f) => f && f.sha && !files.has(f.sha));
+      if (missingFiles.length) return send(res, 400, { ok: false, error: missingFiles.length + ' مرفقاً من الحزمة لم يُرفع إلى الخادم بعد.' });
+      let extra = null;
+      const r = await ledger.submitCompute({ key: String(b.key || ''), kind: 'import.excel', baseVersion: b.baseVersion, hashInput: { fileSha: b.fileSha, decisions: b.decisions || {}, rows: require('./lib/util').sha256(JSON.stringify(b.wbRows || {})) },
+        actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
+        compute: (s) => { const x = appsync.importCommit(SRC, E.G, s, b, who.engineRole, nowISO()); extra = x.result || null; return x; } });
+      if (r.ok && !r.replay) linkAll(who.username);
+      r.state = ledger.state; r.version = ledger.version; if (extra) r.result = extra;
+      return send(res, r.ok ? 200 : r.stale || r.conflict ? 409 : 422, r);
     }
     // رفع ملف: المحتوى خام في جسم الطلب، والبصمة المعلنة في الرأس (يُرفض إن لم تطابق)
     if (p === '/api/files' && M === 'POST') {
@@ -124,6 +159,64 @@ function createServer(cfg) {
       if (!f) return send(res, 404, { ok: false, error: 'غير موجود.' });
       if (!FINANCE.includes(who.role) && !(who.role === 'technician' && f.uploaded_by === who.id)) return denied(res, who, 'file:' + f.att_id, 'file-read');
       try { const r = files.get(fm[1]); res.writeHead(200, { 'Content-Type': r.type, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline; filename*=UTF-8\'\'' + encodeURIComponent(r.name) }); return res.end(r.buf); } catch (e) { return send(res, 500, { ok: false, error: e.message }); }
+    }
+    /* ---------- المرحلة الثانية: التشغيل ---------- */
+    if (p === '/api/p2/dims' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'dims'); return send(res, 200, { ok: true, values: p2.dimValues(db), transfers: p2.dimsOf(db, 'transfers'), expenses: p2.dimsOf(db, 'expenses') }); }
+    if (p === '/api/p2/custody' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'custody'); return send(res, 200, Object.assign({ ok: true, version: ledger.version }, p2.custody(E.G, db, ledger.state, url.searchParams.get('asOf') || null))); }
+    if (p === '/api/p2/approvals' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'approvals'); return send(res, 200, Object.assign({ ok: true }, p2.approvals(E.G, db, ledger.state))); }
+    // نسبة سجل قديم (تحويل عهدة أو مصروف) إلى فني أو مركبة: لا يغيّر أي مبلغ أو قيد، ويُسجَّل في التدقيق
+    if (p === '/api/p2/tag' && M === 'POST') {
+      const b = await json(req);
+      if (!FINANCE.includes(who.role)) return denied(res, who, p, 'tag');
+      if (!['transfers', 'expenses'].includes(b.coll)) return send(res, 400, { ok: false, error: 'نوع سجل غير مدعوم.' });
+      if (!(ledger.state[b.coll] || []).some((x) => x.id === b.recId)) return send(res, 404, { ok: false, error: 'السجل غير موجود.' });
+      const dz = p2.resolveDims(db, b.dims); if (dz.error || !dz.list.length) return send(res, 400, { ok: false, error: dz.error || 'لا ربط.' });
+      const before = (p2.dimsOf(db, b.coll)[b.recId]) || {};
+      dbm.tx(db, () => { p2.setDims(db, b.coll, b.recId, dz.list, who.username, 'user'); audit.append(db, { action: 'dims.set', actor: who.username, role: who.role, device: sess.deviceId, target: b.coll + ':' + b.recId, detail: { before, after: b.dims } }); });
+      return send(res, 200, { ok: true, dims: p2.dimsOf(db, b.coll)[b.recId] });
+    }
+    // لوحة الشريك: بياناته فقط. المالك والمحاسب يمكنهما معاينة لوحة أي شريك
+    if (p === '/api/partner/board' && M === 'GET') {
+      let pid = null;
+      if (who.role === 'partner') pid = who.partnerId; else if (FINANCE.includes(who.role)) pid = url.searchParams.get('pid'); else return denied(res, who, p, 'partner-board');
+      const bd = p2.partnerBoard(E.G, ledger.state, pid, nowISO().slice(0, 10));
+      if (!bd) return send(res, 404, { ok: false, error: 'لا يوجد شريك مرتبط بهذا الحساب.' });
+      return send(res, 200, Object.assign({ ok: true, dataKind: dbm.getMeta(db, 'data_kind') || null }, bd));
+    }
+    /* ---------- المدير المالي الذكي: المستندات الواردة ---------- */
+    if (p === '/api/docs' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'docs'); return send(res, 200, { ok: true, docs: finmgr.list(db, url.searchParams.get('status') || null), provider: (cfg.finmgr && cfg.finmgr.provider) || 'rules' }); }
+    if (p === '/api/docs' && M === 'POST') {
+      const b = await json(req);
+      if (!FINANCE.includes(who.role) && who.role !== 'technician') return denied(res, who, p, 'docs-intake');
+      if (limited('doc:' + who.username, 60)) return send(res, 429, { ok: false, error: 'مستندات كثيرة في دقيقة واحدة.' });
+      try { const d = dbm.tx(db, () => finmgr.intake(FM, { att: String(b.att || '') }, who)); return send(res, 200, { ok: true, doc: who.role === 'technician' ? { id: d.id, status: d.status } : d }); }
+      catch (e) { return send(res, e.code === 400 ? 400 : 500, { ok: false, error: e.message }); }
+    }
+    const dm = /^\/api\/docs\/(DOC-[A-Z0-9-]{4,40})(?:\/(update|reject|approve))?$/.exec(p);
+    if (dm) {
+      if (!FINANCE.includes(who.role)) return denied(res, who, p, 'docs');
+      const id = dm[1], act = dm[2];
+      if (!act && M === 'GET') { const d = finmgr.get(db, id); return d ? send(res, 200, { ok: true, doc: d, events: finmgr.events(db, id) }) : send(res, 404, { ok: false, error: 'غير موجود.' }); }
+      if (M !== 'POST') return send(res, 405, { ok: false, error: 'طريقة غير مسموحة.' });
+      const b = await json(req);
+      if (act === 'update') { const r = dbm.tx(db, () => finmgr.update(FM, id, b, who)); return send(res, r.ok ? 200 : 422, r); }
+      if (act === 'reject') { const r = dbm.tx(db, () => finmgr.reject(FM, id, b.reason, who)); return send(res, r.ok ? 200 : 422, r); }
+      // الاعتماد البشري: الطريق الوحيد من المستند إلى قيد مالي — عملية المحرك نفسها بدور المعتمد
+      const q = finmgr.approvalRequest(FM, id, who, b.ack);
+      if (!q.ok) return send(res, 422, q);
+      const dz = p2.resolveDims(db, q.dims); if (dz.error) return send(res, 422, { ok: false, error: dz.error });
+      const coll = p2.COLL_OF[q.op] || (q.op === 'addCollection' ? 'collections' : null);
+      const r = await ledger.submit({ key: q.key, op: q.op, payload: q.payload, baseVersion: b.baseVersion, actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
+        after: (dbx, prev, next, res0) => { const recId = p2.newRecord(prev, next, coll, res0.id); if (!recId) throw new Error('تعذّر تحديد السجل الناتج'); if (dz.list.length) p2.setDims(dbx, coll, recId, dz.list, who.username, 'doc'); finmgr.markPosted(dbx, id, who, q.op, coll, recId, q.key);
+          audit.append(dbx, { action: 'doc.approve', actor: who.username, role: who.role, device: sess.deviceId, target: id, detail: { op: q.op, recId, suggested: q.doc.suggestion && q.doc.suggestion.reasons, checks: (q.doc.checks || []).map((c) => c.code), ack: b.ack || null } }); return { id: recId }; } });
+      if (r.ok && !r.replay) linkAll(who.username);
+      return send(res, r.ok ? 200 : r.stale ? 409 : 422, Object.assign(r, { doc: finmgr.get(db, id) }));
+    }
+    const am = /^\/api\/files\/att\/(ATT-[0-9a-f]{24})$/.exec(p);
+    if (am && M === 'GET') {
+      if (!FINANCE.includes(who.role)) return denied(res, who, 'file:' + am[1], 'file-read');
+      const f = files.byAtt(am[1]); if (!f) return send(res, 404, { ok: false, error: 'غير موجود.' });
+      try { const r = files.get(f.sha); res.writeHead(200, { 'Content-Type': r.type || 'application/octet-stream', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'X-File-Sha': f.sha, 'X-File-Name': encodeURIComponent(r.name) }); return res.end(r.buf); } catch (e) { return send(res, 500, { ok: false, error: e.message }); }
     }
     // الفني
     if (p.startsWith('/api/tech/')) {
@@ -159,7 +252,7 @@ function createServer(cfg) {
     const full = path.normalize(path.join(PUB, p));
     if (!full.startsWith(PUB + path.sep) || !fs.existsSync(full) || !fs.statSync(full).isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('غير موجود'); }
     const hdr = { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'" };
+      'Content-Security-Policy': "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'" + (p.startsWith('/app/') ? " 'unsafe-inline'" : '') + "; connect-src 'self'; frame-ancestors 'none'" };
     if (p.endsWith('/sw.js')) hdr['Service-Worker-Allowed'] = '/tech/';
     res.writeHead(200, hdr); fs.createReadStream(full).pipe(res);
   }

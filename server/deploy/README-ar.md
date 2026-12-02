@@ -1,4 +1,4 @@
-# تشغيل خادم GRID X (المرحلة الأولى)
+# تشغيل خادم GRID X (المرحلتان الأولى والثانية)
 
 > هذه الخطوات **لم تُنفَّذ بعد على جهاز المؤسسة**. التشغيل الفعلي ونقل البيانات الحقيقية لا يتم إلا بعد موافقة المالك.
 > المنصة الحالية في المتصفح تبقى كما هي وتعمل كما هي حتى يقرر المالك غير ذلك.
@@ -42,6 +42,7 @@ node server/cli.js restore /mnt/external/gridx-backups <اسم-النسخة> /et
 ```
 
 ## 4) تشغيل الخادم
+ابنِ صفحة المنصة للخادم مرة بعد كل تحديث للملفات: `python3 tools/build-server.py` (تحتاج `npm install` لمكتبات المنصة والخط؛ لا إنترنت وقت التشغيل).
 انسخ `config.example.json` إلى `/etc/gridx/config.json` وعدّل الاسم، ثم:
 ```bash
 sudo cp server/deploy/gridx.service server/deploy/gridx-backup.service server/deploy/gridx-backup.timer /etc/systemd/system/
@@ -59,7 +60,7 @@ sudo systemctl enable --now gridx.service gridx-backup.timer
    **لا تستخدم `tailscale funnel`** (يفتح العنوان للإنترنت كله).
 3. ضع هذا الاسم في `allowedHosts` و`publicOrigins` في الإعداد، و`secureCookies: true`، ثم أعد تشغيل الخادم.
 4. لكل شخص (المحاسب، الشريك، الفنيين): ثبّت تطبيق Tailscale على جواله وأضفه إلى شبكتك من لوحة Tailscale. يمكن إزالة أي جهاز من اللوحة فوراً.
-5. الفني يفتح `https://<الاسم>/tech/` ثم «إضافة إلى الشاشة الرئيسية». المالك والمحاسب: `https://<الاسم>/office/`.
+5. الفني يفتح `https://<الاسم>/tech/` ثم «إضافة إلى الشاشة الرئيسية». المالك والمحاسب: `https://<الاسم>/office/` ثم «فتح المنصة» (أو مباشرة `/app/`). الشريك: `/office/` (لوحته فقط).
 
 لا يُفتح أي منفذ في الراوتر، ولا يحتاج الخادم عنواناً ثابتاً.
 

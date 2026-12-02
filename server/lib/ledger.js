@@ -61,13 +61,52 @@ class Ledger {
     const firstOld = (this.state.audit || [])[0]; const engAudit = [];
     for (const a of next.audit || []) { if (firstOld && a.id === firstOld.id) break; engAudit.push(a); if (engAudit.length >= 200) break; }
     const res = { ok: true, msg: r.msg || '', id: r.id || null };
+    // after: كتابات مرافقة في المعاملة نفسها (أبعاد التشغيل مثلاً) — إن فشلت لا يُحفظ شيء
     tx(this.db, () => {
+      if (req.after) { const extra = req.after(this.db, this.state, next, res); if (extra) Object.assign(res, extra); }
       saveState(this.db, next, this.state);
       setMeta(this.db, 'state_version', String(v));
       record(true, res, v, { action: 'op.' + op, target: r.id || key, result: 'ok', state_version: v, reason: payload && (payload.reason || payload.cancelReason) || null,
         detail: { key, payload: short(stripData(payload), 2000), changes: engAudit.slice(0, 50).map((a) => ({ coll: a.coll, rec: a.recNo, action: a.action, changes: a.changes })) } });
     });
     this.state = next; this.version = v;
+    return Object.assign(res, { version: v });
+  }
+  // كتابة محسوبة في الخادم (ليست عملية محرك واحدة): الاستيراد من Excel عبر عمليات المحرك نفسها، وسجلات غير مالية (سجل التبادل، مهمة البنك).
+  // compute(state) تعمل على نسخة وتعيد { ok, state, msg, detail }؛ المسار نفسه: مفتاح لمنع التكرار، إصدار، معاملة واحدة، تدقيق.
+  submitCompute(req) { const p = this.q.then(() => this._compute(req)); this.q = p.catch(() => {}); return p; }
+  _compute(req) {
+    const { key, kind, actor, baseVersion, compute, hashInput } = req;
+    if (!this.state) return { ok: false, error: 'لا توجد بيانات في الخادم بعد.' };
+    if (!key || typeof key !== 'string' || key.length < 8 || key.length > 200) return { ok: false, error: 'مفتاح الطلب مفقود أو غير صالح.' };
+    const ph = sha256(canon({ op: 'compute:' + kind, payload: hashInput || null }));
+    const prev = this.db.prepare('SELECT * FROM op_requests WHERE key = ?').get(key);
+    if (prev) {
+      if (prev.payload_hash !== ph) return { ok: false, conflict: true, error: 'مفتاح الطلب مستخدم لطلب مختلف. لم يُنفذ شيء.' };
+      return Object.assign(JSON.parse(prev.result), { replay: true, version: this.version });
+    }
+    const who = { actor: actor.username, role: actor.role, device: actor.device || null };
+    const record = (ok, result, version, e) => {
+      this.db.prepare('INSERT INTO op_requests(key, user_id, role, device_id, op, payload_hash, ok, result, version_after, at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        .run(key, actor.userId || null, actor.role, actor.device || null, 'compute:' + kind, ph, ok ? 1 : 0, JSON.stringify(result), version, nowISO());
+      audit.append(this.db, Object.assign({}, who, e));
+    };
+    if (baseVersion != null && Number(baseVersion) !== this.version) {
+      const res = { ok: false, stale: true, error: 'البيانات تغيّرت منذ آخر تحديث لديك (الإصدار ' + this.version + '). حُدّثت البيانات؛ راجعها ثم أعد المحاولة.' };
+      this.db.exec('BEGIN IMMEDIATE'); try { record(false, res, this.version, { action: kind, target: key, result: 'rejected:stale' }); this.db.exec('COMMIT'); } catch (e) { this.db.exec('ROLLBACK'); throw e; }
+      return Object.assign(res, { version: this.version });
+    }
+    let r; try { r = compute(JSON.parse(JSON.stringify(this.state))); } catch (e) { r = { ok: false, error: 'تعذّر التنفيذ: ' + e.message }; }
+    if (!r || !r.ok) {
+      const res = { ok: false, error: (r && r.error) || 'رُفض الطلب.' };
+      tx(this.db, () => record(false, res, this.version, { action: kind, target: key, result: 'rejected', reason: res.error }));
+      return Object.assign(res, { version: this.version });
+    }
+    const inv = this.G.ledgerCheck(r.state);
+    if (!inv.ok) { const res = { ok: false, error: 'النتيجة لا تجتاز فحص القيود؛ لم يُحفظ شيء.' }; tx(this.db, () => record(false, res, this.version, { action: kind, target: key, result: 'rejected', reason: res.error })); return Object.assign(res, { version: this.version }); }
+    const v = this.version + 1; const res = { ok: true, msg: r.msg || '' };
+    tx(this.db, () => { saveState(this.db, r.state, this.state); setMeta(this.db, 'state_version', String(v)); record(true, res, v, { action: kind, target: key, result: 'ok', state_version: v, detail: r.detail || null }); });
+    this.state = r.state; this.version = v;
     return Object.assign(res, { version: v });
   }
   // إعادة تحميل من القاعدة (بعد استعادة مثلاً)

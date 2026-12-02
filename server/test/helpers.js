@@ -23,3 +23,12 @@ function demoBackupFile(dir, o) {
   return { file: f, state: s, atts };
 }
 module.exports = { ROOT, SRC, ok, done, tmpDir, pdf, sha, demoBackupFile };
+// فاتورة PDF اختبارية بنص حقيقي داخل تدفق مضغوط (FlateDecode) — مثل ملفات الفواتير الفعلية. بيانات افتراضية.
+function invoicePdf(o) {
+  const zlib = require('zlib');
+  const lines = o.lines || ['TAX INVOICE', 'Vendor: ' + o.vendor, 'VAT No: ' + (o.vatNo || '300000000000003'), 'Invoice No: ' + o.no, 'Invoice Date: ' + o.date, o.desc || 'Diesel fuel', 'Subtotal: ' + o.amount.toFixed(2), 'VAT 15%: ' + o.vat.toFixed(2), 'Total: ' + (o.amount + o.vat).toFixed(2)];
+  const content = 'BT /F1 11 Tf 50 780 Td ' + lines.map((l) => '(' + l.replace(/([()\\])/g, '\\$1') + ') Tj T*').join(' ') + ' ET';
+  const z = zlib.deflateSync(Buffer.from(content, 'latin1'));
+  return Buffer.concat([Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/Contents 4 0 R>>endobj\n4 0 obj<</Length ' + z.length + '/Filter/FlateDecode>>stream\n', 'latin1'), z, Buffer.from('\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n', 'latin1')]);
+}
+module.exports.invoicePdf = invoicePdf;

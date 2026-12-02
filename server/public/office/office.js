@@ -25,6 +25,7 @@
       if (r.needTotp) { tf.hidden = false; t.focus(); return err.replaceChildren(h('div', { class: 'callout info', text: r.error })); }
       if (!r.ok) return err.replaceChildren(h('div', { class: 'callout err', text: r.error }));
       if (r.user.role === 'technician') { location.href = '/tech/'; return; }
+      if (/^\?next=%2Fapp%2F$/.test(location.search) && r.user.role !== 'partner') { location.href = '/app/'; return; }
       start(); } },
       h('h1', { style: 'font-size:19px', text: 'تسجيل الدخول' }), err, h('div', { class: 'field' }, h('label', { for: 'u', text: 'اسم المستخدم' }), u), h('div', { class: 'field' }, h('label', { for: 'p', text: 'كلمة المرور' }), p), tf, h('button', { class: 'btn primary', type: 'submit', text: 'دخول' }));
     main.replaceChildren(f); u.focus();
@@ -41,13 +42,34 @@
     main.replaceChildren(tabs, body);
     try { body.replaceChildren(...(await ({ status: viewStatus, pending: viewPending, audit: viewAudit, users: viewUsers }[tab] || viewStatus)())); } catch (e) { if (e.message !== 'auth') body.replaceChildren(h('div', { class: 'callout err', text: 'تعذّر التحميل: ' + e.message })); }
   }
+  // لوحة الشريك: بياناته فقط (الخادم لا يرسل غيرها)
+  const KIND_AR = { capital: 'رأس مال', loan: 'قرض', advance: 'سلفة', expense_paid: 'مصروف دفعه عن المؤسسة', in_kind: 'مساهمة عينية', dividend_pay: 'صرف أرباح', loan_repay: 'سداد قرض', advance_refund: 'رد سلفة', expense_reimburse: 'رد مصروف', capital_return: 'رد رأس مال' };
+  async function viewPartner() {
+    const b = await api('/api/partner/board'); version = null;
+    if (!b.ok) return [h('div', { class: 'callout err', text: b.error || 'تعذّر التحميل.' })];
+    const out = [];
+    if (b.dataKind === 'demo') out.push(h('div', { class: 'callout warn', text: 'البيانات في هذا الخادم تجريبية (للاختبار) وليست بيانات المؤسسة الفعلية.' }));
+    out.push(h('div', { class: 'strong', text: 'حسابك: ' + b.partner.name + (b.partner.sharePct != null ? ' — حصتك في آخر توزيع ' + b.partner.sharePct + '%' : '') }));
+    const k = (l, v, sub) => h('div', { class: 'card kpi' }, h('div', { class: 'l', text: l }), h('div', { class: 'v num', text: money(v) }), sub ? h('div', { class: 'xs muted', text: sub }) : null);
+    out.push(h('div', { class: 'kpis' }, k('إجمالي مساهمتك في رأس المال', b.contributed, 'التأسيسي ' + money(b.original)), k('مبالغ إضافية دفعتها', b.extra, 'رأس مال إضافي، قروض، سلف، مصروفات عن المؤسسة'),
+      k('حصتك من الأرباح المعتمدة', b.profitShare), k('التوزيعات المستلمة', b.received), k('أرباح مستحقة لك لم تُصرف', b.dividendsDue), k('مستحق لك (قروض وسلف ومصروفات)', b.owedToPartner)));
+    out.push(h('div', { class: 'card' }, h('div', { class: 'strong', text: 'ملخص الشركة من ' + b.period.from + ' إلى ' + b.period.to }), h('div', { class: 'kpis' }, k('الإيرادات', b.company.revenue), k('المصروفات', b.company.expenses), k('الربح التشغيلي', b.company.opProfit))));
+    const tbl = (title, head, rows) => h('div', { class: 'card' }, h('div', { class: 'strong', text: title }), rows.length ? h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, head.map((x) => h('th', { text: x })))), h('tbody', null, rows.map((r) => h('tr', null, r.map((c, i) => h('td', { class: typeof c === 'number' ? 'num' : '', text: typeof c === 'number' ? money(c) : c || '—' }))))))) : h('p', { class: 'muted small', text: 'لا يوجد.' }));
+    out.push(tbl('مساهماتك المعتمدة', ['الرقم', 'التاريخ', 'النوع', 'المبلغ'], b.contributions.map((x) => [x.no, x.date, KIND_AR[x.type] || x.type, x.amount])));
+    out.push(tbl('حصتك في التوزيعات المعتمدة', ['التوزيع', 'تاريخ الاعتماد', 'النسبة', 'المبلغ'], b.distributions.map((x) => [x.label, x.date, x.pct != null ? x.pct + '%' : '', x.amount])));
+    out.push(tbl('ما صُرف لك', ['الرقم', 'التاريخ', 'النوع', 'المبلغ'], b.settlements.map((x) => [x.no, x.date, KIND_AR[x.kind] || x.kind, x.amount])));
+    out.push(tbl('مستحقاتك المفتوحة', ['البند', 'الاستحقاق', 'المتبقي'], b.obligations.map((x) => [x.label, x.due, x.remaining])));
+    return out;
+  }
   async function viewStatus() {
+    if (me.role === 'partner') return viewPartner();
     const s = await api('/api/summary'); version = s.version;
     const out = [];
     if (s.dataKind === 'demo') out.push(h('div', { class: 'callout warn', text: 'البيانات في هذا الخادم تجريبية (للاختبار) وليست بيانات المؤسسة الفعلية.' }));
     out.push(h('div', { class: 'kpis' }, [['النقد المتاح', s.cash], ['الإيرادات', s.revenue], ['المصروفات التشغيلية', s.opex], ['الربح التشغيلي', s.opProfit]].map(([l, v]) => h('div', { class: 'card kpi' }, h('div', { class: 'l', text: l }), h('div', { class: 'v num', text: money(v) })))));
     out.push(h('div', { class: 'muted small', text: 'من ' + s.from + ' إلى ' + s.asOf + ' — إصدار البيانات ' + s.version }));
     if (s.partner) out.push(h('div', { class: 'card' }, h('div', { class: 'strong', text: 'حسابك: ' + (s.partner.name || '') }), h('div', { class: 'scroll' }, h('table', null, h('tbody', null, Object.entries(s.partner.summary || {}).filter(([k, v]) => typeof v === 'number').map(([k, v]) => h('tr', null, h('th', { text: k }), h('td', { class: 'num', text: money(v) }))))))));
+    if (me.role !== 'partner') out.unshift(h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '/app/', text: 'فتح المنصة' }), h('span', { class: 'xs muted', text: 'المنصة نفسها بشاشاتها، وبياناتها من هذا الخادم.' })));
     if (me.role === 'owner') out.push(h('div', { class: 'row' }, h('a', { class: 'btn', href: '/api/export/browser-backup', text: 'تنزيل نسخة بصيغة المنصة الحالية' }), h('span', { class: 'xs muted', text: 'ملف يمكن استعادته في المنصة الحالية في المتصفح (مع المرفقات).' })));
     return out;
   }
