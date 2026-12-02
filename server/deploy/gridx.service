@@ -1,0 +1,18 @@
+# /etc/systemd/system/gridx.service — خادم GRID X (يستمع على 127.0.0.1 فقط)
+[Unit]
+Description=GRID X local server
+After=network.target
+
+[Service]
+User=gridx
+WorkingDirectory=/opt/gridx
+ExecStart=/usr/bin/node --no-warnings /opt/gridx/server/server.js /etc/gridx/config.json
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/gridx /mnt/external/gridx-anchors
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

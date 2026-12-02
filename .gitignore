@@ -3,3 +3,10 @@ data/
 dist/
 *.gxb
 *.log
+server/config.json
+backups/
+*.key
+*.sqlite
+*.db
+*.db-wal
+*.db-shm

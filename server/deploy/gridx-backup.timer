@@ -1,0 +1,10 @@
+# /etc/systemd/system/gridx-backup.timer — يومياً 2:30 فجراً (ويُعوَّض إن كان الجهاز مطفأً)
+[Unit]
+Description=Daily GRID X backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

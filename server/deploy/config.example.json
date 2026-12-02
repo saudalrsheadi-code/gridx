@@ -1,0 +1,9 @@
+{
+  "dataDir": "/srv/gridx/data",
+  "anchorFile": "/mnt/external/gridx-anchors/audit-anchors.jsonl",
+  "port": 8787,
+  "host": "127.0.0.1",
+  "allowedHosts": ["gridx.YOUR-TAILNET.ts.net"],
+  "publicOrigins": ["https://gridx.YOUR-TAILNET.ts.net"],
+  "secureCookies": true
+}

@@ -1,0 +1,11 @@
+# /etc/systemd/system/gridx-backup.service — نسخة مشفّرة + مرساة لسجل التدقيق + تطبيق سياسة الاحتفاظ
+[Unit]
+Description=GRID X encrypted backup
+
+[Service]
+Type=oneshot
+User=gridx
+WorkingDirectory=/opt/gridx
+ExecStart=/usr/bin/node --no-warnings server/cli.js backup /srv/gridx/data /mnt/external/gridx-backups /etc/gridx/backup.key
+ExecStart=/usr/bin/node --no-warnings server/cli.js anchor /srv/gridx/data /mnt/external/gridx-anchors/audit-anchors.jsonl
+ExecStart=/usr/bin/node --no-warnings server/cli.js prune /mnt/external/gridx-backups /etc/gridx/backup.key

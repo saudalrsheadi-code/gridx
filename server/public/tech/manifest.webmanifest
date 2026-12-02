@@ -1,0 +1,1 @@
+{ "name": "GRID X — بوابة الفني", "short_name": "GRID X فني", "lang": "ar", "dir": "rtl", "start_url": "/tech/", "scope": "/tech/", "display": "standalone", "background_color": "#F3F6FA", "theme_color": "#0B5CAD", "icons": [{ "src": "/tech/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
