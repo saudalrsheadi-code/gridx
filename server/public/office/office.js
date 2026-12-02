@@ -14,7 +14,7 @@
     if (r.status === 401 && !path.endsWith('/login')) { me = null; renderLogin(); throw new Error('auth'); }
     return b;
   }
-  let me = null, version = null, tab = 'status';
+  let me = null, version = null, tab = 'status', flash = null;
   function renderLogin(msg) {
     $('#who').replaceChildren();
     const u = h('input', { id: 'u', dir: 'ltr', autocomplete: 'username' }), p = h('input', { id: 'p', type: 'password', dir: 'ltr', autocomplete: 'current-password' }), t = h('input', { id: 't', inputmode: 'numeric', dir: 'ltr', autocomplete: 'one-time-code' });
@@ -35,12 +35,12 @@
     $('#who').replaceChildren(h('span', { text: me.name + ' — ' + me.roleLabel + ' ' }), h('button', { class: 'btn', onclick: async () => { await api('/api/logout', {}); renderLogin('سُجّل الخروج.'); }, text: 'خروج' }));
     render();
   }
-  const TABS = () => (me.role === 'partner' ? [['status', 'الملخص']] : [['status', 'الحالة'], ['pending', 'طلبات الفنيين'], ['audit', 'سجل التدقيق']].concat(me.role === 'owner' ? [['users', 'المستخدمون والأجهزة']] : []));
+  const TABS = () => (me.role === 'partner' ? [['status', 'الملخص']] : [['status', 'الحالة'], ['pending', 'طلبات الفنيين'], ['audit', 'سجل التدقيق']].concat(me.role === 'owner' ? [['users', 'المستخدمون والأجهزة']] : [])).concat([['account', 'حسابي']]);
   async function render() {
     const tabs = h('div', { class: 'tabs', role: 'tablist' }, TABS().map(([k, l]) => h('button', { role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; render(); }, text: l })));
     const body = h('div', { class: 'stack' }, h('p', { class: 'muted', text: 'جارٍ التحميل…' }));
     main.replaceChildren(tabs, body);
-    try { body.replaceChildren(...(await ({ status: viewStatus, pending: viewPending, audit: viewAudit, users: viewUsers }[tab] || viewStatus)())); } catch (e) { if (e.message !== 'auth') body.replaceChildren(h('div', { class: 'callout err', text: 'تعذّر التحميل: ' + e.message })); }
+    try { body.replaceChildren(...(await ({ status: viewStatus, pending: viewPending, audit: viewAudit, users: viewUsers, account: viewAccount }[tab] || viewStatus)())); } catch (e) { if (e.message !== 'auth') body.replaceChildren(h('div', { class: 'callout err', text: 'تعذّر التحميل: ' + e.message })); }
   }
   // لوحة الشريك: بياناته فقط (الخادم لا يرسل غيرها)
   const KIND_AR = { capital: 'رأس مال', loan: 'قرض', advance: 'سلفة', expense_paid: 'مصروف دفعه عن المؤسسة', in_kind: 'مساهمة عينية', dividend_pay: 'صرف أرباح', loan_repay: 'سداد قرض', advance_refund: 'رد سلفة', expense_reimburse: 'رد مصروف', capital_return: 'رد رأس مال' };
@@ -114,13 +114,37 @@
     return out;
   }
   async function viewUsers() {
-    const r = await api('/api/admin/users'); const msg = h('div', { role: 'status' });
-    return [msg, h('div', { class: 'card scroll' }, h('h2', { style: 'font-size:16px', text: 'المستخدمون' }), h('table', null, h('thead', null, h('tr', null, ['المستخدم', 'الاسم', 'الدور', 'التحقق الثنائي', 'الحالة'].map((x) => h('th', { text: x })))),
-        h('tbody', null, r.users.map((u) => h('tr', null, h('td', { class: 'num', text: u.username }), h('td', { text: u.name }), h('td', { text: u.roleLabel }), h('td', { text: u.totp ? 'مفعّل' : '—' }), h('td', null, h('span', { class: 'badge ' + (u.active ? (u.locked ? 'warn' : 'ok') : 'err'), text: u.active ? (u.locked ? 'مقفل مؤقتاً' : 'نشط') : 'موقوف' }))))))),
+    const r = await api('/api/admin/users'); const msg = h('div', { role: 'status' }, flash ? h('div', { class: 'callout ok', text: flash }) : null); flash = null;
+    return [msg, h('div', { class: 'card scroll' }, h('h2', { style: 'font-size:16px', text: 'المستخدمون' }), h('table', null, h('thead', null, h('tr', null, ['المستخدم', 'الاسم', 'الدور', 'التحقق الثنائي', 'الحالة', ''].map((x) => h('th', { text: x })))),
+        h('tbody', null, r.users.map((u) => h('tr', null, h('td', { class: 'num', text: u.username }), h('td', { text: u.name }), h('td', { text: u.roleLabel }), h('td', { text: u.totp ? 'مفعّل' : '—' }), h('td', null, h('span', { class: 'badge ' + (u.active ? (u.locked ? 'warn' : 'ok') : 'err'), text: u.active ? (u.locked ? 'مقفل مؤقتاً' : 'نشط') : 'موقوف' })),
+          h('td', null, u.username === me.username ? null : h('button', { class: 'btn', text: u.active ? 'إيقاف الحساب' : 'تفعيل الحساب', onclick: async () => {
+            if (u.active && !confirm('إيقاف حساب ' + u.name + '؟ يُسجَّل خروجه من كل أجهزته فوراً ولا يستطيع الدخول حتى تعيد تفعيله. سجلاته تبقى كما هي.')) return;
+            const x = await api('/api/admin/user-active', { username: u.username, active: !u.active }); if (x.ok) { flash = x.msg; render(); } else msg.replaceChildren(h('div', { class: 'callout err', text: x.error })); } }))))))),
       h('div', { class: 'card scroll' }, h('h2', { style: 'font-size:16px', text: 'أجهزة الفنيين' }), h('table', null, h('thead', null, h('tr', null, ['الجهاز', 'المستخدم', 'منذ', 'الحالة', ''].map((x) => h('th', { text: x })))),
         h('tbody', null, r.devices.map((d) => h('tr', null, h('td', { class: 'num', text: d.id + ' ' + (d.name || '').slice(0, 30) }), h('td', { text: d.username }), h('td', { class: 'num', text: d.created.slice(0, 10) }), h('td', { text: d.revoked_at ? 'موقوف' : 'نشط' }),
-          h('td', null, d.revoked_at ? null : h('button', { class: 'btn', text: 'إيقاف الجهاز', onclick: async () => { if (!confirm('إيقاف الجهاز ' + d.id + '؟ يُسجَّل خروجه فوراً.')) return; const x = await api('/api/admin/revoke-device', { deviceId: d.id }); msg.replaceChildren(h('div', { class: 'callout ' + (x.ok ? 'ok' : 'err'), text: x.ok ? 'أُوقف الجهاز.' : x.error })); if (x.ok) render(); } }))))))),
-      h('p', { class: 'xs muted', text: 'إضافة المستخدمين وتغيير كلمات المرور من أداة التشغيل على جهاز الخادم (server/cli.js).' })];
+          h('td', null, d.revoked_at ? null : h('button', { class: 'btn', text: 'إيقاف الجهاز', onclick: async () => { if (!confirm('إيقاف الجهاز ' + d.id + '؟ يُسجَّل خروجه فوراً.')) return; const x = await api('/api/admin/revoke-device', { deviceId: d.id }); if (x.ok) { flash = 'أُوقف الجهاز.'; render(); } else msg.replaceChildren(h('div', { class: 'callout err', text: x.error })); } }))))))),
+      resetCard(r.users.filter((u) => u.username !== me.username), msg),
+      h('p', { class: 'xs muted', text: 'إضافة مستخدم جديد من أداة التشغيل على جهاز الخادم (server/cli.js add-user).' })];
+  }
+  // تعيين كلمة مرور جديدة لمستخدم نسي كلمته (المالك فقط)
+  function resetCard(users, msg) {
+    const sel = h('select', { id: 'rp-u' }, users.map((u) => h('option', { value: u.username, text: u.name + ' (' + u.username + ')' })));
+    const pw = h('input', { id: 'rp-p', type: 'password', dir: 'ltr', autocomplete: 'new-password' });
+    return h('div', { class: 'card stack' }, h('h2', { style: 'font-size:16px', text: 'تعيين كلمة مرور جديدة لمستخدم' }),
+      h('p', { class: 'small muted', text: 'لمن نسي كلمة مروره. يخرج من كل أجهزته، وتبلغه بالكلمة الجديدة ليغيّرها من «حسابي».' }),
+      h('label', { for: 'rp-u', text: 'المستخدم' }), sel, h('label', { for: 'rp-p', text: 'كلمة المرور الجديدة (8 أحرف على الأقل)' }), pw,
+      h('div', null, h('button', { class: 'btn', text: 'تعيين كلمة المرور', onclick: async () => { const x = await api('/api/admin/reset-password', { username: sel.value, password: pw.value }); pw.value = ''; msg.replaceChildren(h('div', { class: 'callout ' + (x.ok ? 'ok' : 'err'), text: x.ok ? x.msg : x.error })); msg.scrollIntoView({ block: 'nearest' }); } })));
+  }
+  // تغيير كلمة المرور للمستخدم نفسه (كل الأدوار)
+  async function viewAccount() {
+    const msg = h('div', { role: 'status' });
+    const cur = h('input', { id: 'pw-c', type: 'password', dir: 'ltr', autocomplete: 'current-password' }), nx = h('input', { id: 'pw-n', type: 'password', dir: 'ltr', autocomplete: 'new-password' }), nx2 = h('input', { id: 'pw-n2', type: 'password', dir: 'ltr', autocomplete: 'new-password' });
+    const go = async (e) => { e.preventDefault(); if (nx.value !== nx2.value) { msg.replaceChildren(h('div', { class: 'callout err', text: 'كلمتا المرور الجديدتان غير متطابقتين.' })); return; }
+      const x = await api('/api/me/password', { current: cur.value, next: nx.value }); cur.value = nx.value = nx2.value = '';
+      if (x.ok) { me = null; tab = 'status'; renderLogin(x.msg); return; } msg.replaceChildren(h('div', { class: 'callout err', text: x.error })); };
+    return [h('form', { class: 'card stack', onsubmit: go }, h('h2', { style: 'font-size:16px', text: 'تغيير كلمة المرور' }), h('p', { class: 'small muted', text: me.name + ' — ' + me.roleLabel + '. بعد التغيير يُسجَّل خروجك من كل الأجهزة.' }),
+      h('label', { for: 'pw-c', text: 'كلمة المرور الحالية' }), cur, h('label', { for: 'pw-n', text: 'كلمة المرور الجديدة (8 أحرف على الأقل)' }), nx, h('label', { for: 'pw-n2', text: 'أعد كتابة الجديدة' }), nx2, msg,
+      h('div', null, h('button', { class: 'btn primary', type: 'submit', text: 'تغيير كلمة المرور' })))];
   }
   start().catch((e) => { if (e.message !== 'auth') main.replaceChildren(h('div', { class: 'callout err', text: 'تعذّر الاتصال بالخادم.' })); });
 })();

@@ -62,19 +62,21 @@ function create(ctx, o) {
     const asOf = when.toISOString().slice(0, 10);
     const gold = state && ctx.golden ? ctx.golden.fingerprint(ctx.G, state, asOf) : null;
     // المرفقات: كل ملف مشفّر مرة واحدة
-    const objects = []; let newObjects = 0;
+    // مرفق تالف أو مفقود في المخزن لا يوقف نسخ القاعدة؛ يُسجَّل في البيان ويُبلغ عنه. إن كانت له نسخة سليمة سابقة في مجلد النسخ تبقى مستخدمة.
+    const objects = []; let newObjects = 0; const problemFiles = [];
     for (const f of fileRows) {
-      const id = objId(k, f.sha); objects.push(id);
-      const p = path.join(root, 'objects', id + '.enc');
-      if (fs.existsSync(p)) continue;
-      const { buf } = files.get(f.sha); // يتحقق من البصمة؛ يرمي إن كان تالفاً
-      writeAtomic(p, enc(k, buf)); newObjects++;
+      const id = objId(k, f.sha);
+      const p = path.join(root, 'objects', id + '.enc'); const have = fs.existsSync(p);
+      let buf = null; try { buf = files.get(f.sha).buf; } catch (e) { problemFiles.push({ sha: f.sha, error: e.code || 'ERROR', msg: e.message, savedCopy: have }); }
+      if (have) { objects.push(id); continue; }
+      if (!buf) continue;
+      objects.push(id); writeAtomic(p, enc(k, buf)); newObjects++;
     }
     const raw = fs.readFileSync(snap); const blob = enc(k, raw);
     writeAtomic(path.join(work, 'db.enc'), blob); fs.unlinkSync(snap);
     const manifest = { format: 'gridx-server-backup', formatVersion: 1, createdAt: when.toISOString(), keyId: keyId(k), engineSha: ctx.engineSha,
       stateVersion: ver, auditHead: headRow, dbSha: sha256(raw), dbEncSha: sha256(blob), dbBytes: raw.length,
-      golden: gold ? { asOf, sha: gold.sha, ref: gold.ref } : null, files: fileRows.length, objects, dataKind: o.dataKind || null };
+      golden: gold ? { asOf, sha: gold.sha, ref: gold.ref } : null, files: fileRows.length, objects, problemFiles, dataKind: o.dataKind || null };
     manifest.mac = macOf(k, manifest);
     writeAtomic(path.join(work, 'manifest.json'), Buffer.from(JSON.stringify(manifest, null, 1)));
     fs.renameSync(work, dir);
@@ -117,10 +119,10 @@ function restore(o, deps) {
     const dbm = require('./db'); const db = dbm.open(path.join(work, 'gridx.db'));
     const { FileStore, refsOf } = require('./files'); const files = new FileStore(path.join(work, 'files'), db);
     // المرفقات: فك كل كائن والتحقق من بصمته ثم وضعه في المخزن
-    let restored = 0;
+    let restored = 0; const warnings = []; const lost = new Set();
     for (const f of db.prepare('SELECT sha, type, name FROM files').all()) {
       const p = path.join(o.dir, 'objects', objId(k, f.sha) + '.enc');
-      if (!fs.existsSync(p)) { problems.push('مرفق مفقود من مجلد النسخ: ' + f.name); continue; }
+      if (!fs.existsSync(p)) { const declared = (m.problemFiles || []).find((x) => x.sha === f.sha); if (declared) { warnings.push('مرفق كان تالفاً أو مفقوداً عند النسخ ولم يُستعد: ' + f.name + ' — أعد رفع الأصل.'); lost.add(f.sha); continue; } problems.push('مرفق مفقود من مجلد النسخ: ' + f.name); continue; }
       const buf = dec(k, fs.readFileSync(p));
       try { files.put(buf, { sha: f.sha, type: f.type, name: f.name, checkType: false }); restored++; } catch (e) { problems.push('مرفق تالف: ' + f.name + ' — ' + e.message); }
     }
@@ -136,12 +138,13 @@ function restore(o, deps) {
       if (gold.sha !== m.golden.sha) problems.push('مخرجات المحرك (القيود والأرصدة والتقارير) بعد الاستعادة لا تطابق ما كانت عليه عند النسخ.');
     }
     const fc = state ? files.check(state, refsOf) : { allOk: true, refs: 0 };
+    if (lost.size) { const la = new Set([...lost].map((s) => 'ATT-' + s.slice(0, 24))); fc.missing = fc.missing.filter((x) => !la.has(x.att)); fc.allOk = !fc.missing.length && !fc.corrupt.length && !fc.unlinked.length; }
     if (!fc.allOk) problems.push('مرفقات مفقودة أو غير مرتبطة بعد الاستعادة: ' + (fc.missing.length + fc.corrupt.length + fc.unlinked.length));
     if (problems.length) { db.close(); fs.rmSync(work, { recursive: true, force: true }); return { ok: false, problems }; }
     require('./db').tx(db, () => require('./audit').append(db, { action: 'backup.restore', actor: o.by || 'cli', role: 'system', target: o.name, detail: { stateVersion: ver, files: restored, golden: gold && gold.sha } }));
     db.close();
     fs.renameSync(work, target);
-    return { ok: true, manifest: m, files: restored, golden: gold && { sha: gold.sha, ref: gold.ref }, audit: av.count + 1, fileCheck: fc };
+    return { ok: true, warnings, manifest: m, files: restored, golden: gold && { sha: gold.sha, ref: gold.ref }, audit: av.count + 1, fileCheck: fc };
   } catch (e) { fs.rmSync(work, { recursive: true, force: true }); throw e; }
 }
 

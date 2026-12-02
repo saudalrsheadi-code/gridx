@@ -69,8 +69,8 @@ const fixedEngine = (asOf) => loadEngine({ srcDir: SRC, fixedNow: asOf + 'T12:00
       const [, dir, bdir, keyFile] = pos; const db = openData(dir); const E = loadEngine({ srcDir: SRC });
       const { FileStore } = require('./lib/files'); const asOf = today();
       const r = require('./lib/backup').create({ db, files: new FileStore(path.join(dir, 'files'), db), G: fixedEngine(asOf).G, golden, engineSha: E.sha }, { dir: bdir, keyFile, dataKind: dbm.getMeta(db, 'data_kind') });
-      dbm.tx(db, () => audit.append(db, { action: 'backup.create', actor: 'cli', role: 'system', target: r.name, detail: { stateVersion: r.manifest.stateVersion, files: r.manifest.files, newObjects: r.newObjects, golden: r.manifest.golden && r.manifest.golden.sha } }));
-      out({ ok: true, name: r.name, stateVersion: r.manifest.stateVersion, files: r.manifest.files, newObjects: r.newObjects, golden: r.manifest.golden }); break;
+      dbm.tx(db, () => audit.append(db, { action: 'backup.create', actor: 'cli', role: 'system', target: r.name, detail: { stateVersion: r.manifest.stateVersion, files: r.manifest.files, newObjects: r.newObjects, golden: r.manifest.golden && r.manifest.golden.sha, problemFiles: r.manifest.problemFiles.length } }));
+      out({ ok: true, name: r.name, stateVersion: r.manifest.stateVersion, files: r.manifest.files, newObjects: r.newObjects, golden: r.manifest.golden, warnings: r.manifest.problemFiles.map((x) => 'مرفق ' + (x.error === 'CORRUPT' ? 'تالف' : 'مفقود') + ' في المخزن: ' + x.sha.slice(0, 12) + (x.savedCopy ? ' (توجد نسخة سليمة سابقة في مجلد النسخ)' : ' (لا توجد نسخة سليمة — أعد رفع الأصل)')) }); break;
     }
     case 'backups': out(require('./lib/backup').list(pos[1])); break;
     case 'backup-verify': { const [, bdir, name, keyFile] = pos; const r = require('./lib/backup').verifyBackup({ dir: bdir, name, keyFile }); out({ ok: !r.problems.length, problems: r.problems, manifest: Object.assign({}, r.manifest, { objects: r.manifest.objects.length }) }); process.exit(r.problems.length ? 2 : 0); break; }

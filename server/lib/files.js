@@ -23,7 +23,9 @@ class FileStore {
     const sha = crypto.createHash('sha256').update(buf).digest('hex');
     if (o.sha && o.sha !== sha) throw new Error('بصمة الملف لا تطابق محتواه (وصل ناقصاً أو تالفاً). أعد الإرسال.');
     const p = this.pathOf(sha);
-    if (!fs.existsSync(p)) {
+    // ملف موجود لكنه تالف (لا يطابق بصمته): يُستبدل بالأصل الواصل الآن بعد التحقق من بصمته (إصلاح، المرحلة الثالثة)
+    let bad = false; if (fs.existsSync(p)) { try { bad = crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') !== sha; } catch (e) { bad = true; } }
+    if (!fs.existsSync(p) || bad) {
       fs.mkdirSync(path.dirname(p), { recursive: true });
       const tmp = path.join(this.dir, 'tmp', sha + '.' + process.pid + '.' + Date.now());
       const fd = fs.openSync(tmp, 'w'); try { fs.writeSync(fd, buf); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }

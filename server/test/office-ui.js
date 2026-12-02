@@ -20,7 +20,7 @@ const T = require('./helpers'); const { ok } = T; const { createServer } = requi
   // المالك
   const o = await as('owner', 'Owner-pass-1');
   const tabs = await o.$$eval('.tabs button', (x) => x.map((y) => y.innerText));
-  ok('المالك يرى: الحالة، طلبات الفنيين، سجل التدقيق، المستخدمون', tabs.join('|') === 'الحالة|طلبات الفنيين|سجل التدقيق|المستخدمون والأجهزة', tabs);
+  ok('المالك يرى: الحالة، طلبات الفنيين، سجل التدقيق، المستخدمون', tabs.join('|') === 'الحالة|طلبات الفنيين|سجل التدقيق|المستخدمون والأجهزة|حسابي', tabs);
   await o.waitForSelector('.kpi'); const ot = await o.textContent('#main');
   ok('الأرقام المرجعية في صفحة المالك', ot.includes('299,223.54') && ot.includes('122,793.96') && ot.includes('203,000.00') && ot.includes('80,206.04'));
   ok('زر تنزيل نسخة بصيغة المنصة الحالية للمالك', !!(await o.$('a[href="/api/export/browser-backup"]')));
@@ -46,7 +46,7 @@ const T = require('./helpers'); const { ok } = T; const { createServer } = requi
   const p = await as('part', 'Part-pass-1');
   const pt = await p.$$eval('.tabs button', (x) => x.map((y) => y.innerText));
   await p.waitForSelector('.kpi');
-  ok('الشريك يرى الملخص وحسابه فقط', pt.join('|') === 'الملخص' && (await p.textContent('#main')).includes('حسابك'), pt);
+  ok('الشريك يرى الملخص وحسابه فقط', pt.join('|') === 'الملخص|حسابي' && (await p.textContent('#main')).includes('حسابك'), pt);
   ok('لا زر تصدير للشريك', !(await p.$('a[href="/api/export/browser-backup"]')));
   // الجوال
   const m = await as('acc', 'Acc-pass-12', { width: 390, height: 844 });

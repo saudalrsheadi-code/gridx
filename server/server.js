@@ -206,9 +206,13 @@ function createServer(cfg) {
       if (!q.ok) return send(res, 422, q);
       const dz = p2.resolveDims(db, q.dims); if (dz.error) return send(res, 422, { ok: false, error: dz.error });
       const coll = p2.COLL_OF[q.op] || (q.op === 'addCollection' ? 'collections' : null);
-      const r = await ledger.submit({ key: q.key, op: q.op, payload: q.payload, baseVersion: b.baseVersion, actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
+      // المفتاح لكل محاولة: المستند + محتوى ما سيُسجَّل + الإصدار الذي راجعه المعتمد. إعادة الإرسال نفسها (انقطاع) تعيد النتيجة نفسها،
+      // والمحاولة بعد تصحيح أو تحديث لا تُحجب بنتيجة محاولة فاشلة سابقة. منع التسجيل المزدوج في markPosted داخل المعاملة.
+      q.key = q.key + ':' + crypto.createHash('sha256').update(JSON.stringify([q.op, q.payload, q.dims, b.ack || null])).digest('hex').slice(0, 16) + ':' + (b.baseVersion == null ? 'x' : Number(b.baseVersion));
+      let r; try { r = await ledger.submit({ key: q.key, op: q.op, payload: q.payload, baseVersion: b.baseVersion, actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
         after: (dbx, prev, next, res0) => { const recId = p2.newRecord(prev, next, coll, res0.id); if (!recId) throw new Error('تعذّر تحديد السجل الناتج'); if (dz.list.length) p2.setDims(dbx, coll, recId, dz.list, who.username, 'doc'); finmgr.markPosted(dbx, id, who, q.op, coll, recId, q.key);
           audit.append(dbx, { action: 'doc.approve', actor: who.username, role: who.role, device: sess.deviceId, target: id, detail: { op: q.op, recId, suggested: q.doc.suggestion && q.doc.suggestion.reasons, checks: (q.doc.checks || []).map((c) => c.code), ack: b.ack || null } }); return { id: recId }; } });
+      } catch (e) { if (e.code !== 'DOC_CLOSED') throw e; return send(res, 409, { ok: false, error: e.message, doc: finmgr.get(db, id) }); }
       if (r.ok && !r.replay) linkAll(who.username);
       return send(res, r.ok ? 200 : r.stale ? 409 : 422, Object.assign(r, { doc: finmgr.get(db, id) }));
     }
@@ -230,6 +234,21 @@ function createServer(cfg) {
     if (p === '/api/audit/anchor' && M === 'POST') { if (who.role !== 'owner') return denied(res, who, p, 'anchor'); if (!anchorFile) return send(res, 400, { ok: false, error: 'لم يُحدَّد ملف المراسي الخارجي في الإعداد.' }); return send(res, 200, { ok: true, anchor: audit.anchor(db, anchorFile, who.username) }); }
     if (p === '/api/audit' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'audit'); const n = Math.min(500, Number(url.searchParams.get('limit')) || 100); return send(res, 200, { ok: true, rows: db.prepare('SELECT seq, ts, actor, role, device, action, target, reason, result, state_version FROM audit_log ORDER BY seq DESC LIMIT ?').all(n) }); }
     if (p === '/api/admin/users' && M === 'GET') { if (who.role !== 'owner') return denied(res, who, p, 'users'); return send(res, 200, { ok: true, users: auth.listUsers(db), devices: auth.listDevices(db) }); }
+    // المرحلة الثالثة: تغيير كلمة المرور من المستخدم نفسه (بكلمة المرور الحالية)، وإيقاف/تفعيل حساب من المالك — دون الحاجة لسطر الأوامر
+    if (p === '/api/me/password' && M === 'POST') { if (limited('pw:' + who.username, 10)) return send(res, 429, { ok: false, error: 'محاولات كثيرة. انتظر قليلاً.' }); const b = await json(req); const u = db.prepare('SELECT pass FROM users WHERE id = ?').get(who.id);
+      if (!auth.checkPass(String(b.current || ''), u.pass)) { dbm.tx(db, () => audit.append(db, { action: 'user.password.denied', actor: who.username, role: who.role, result: 'denied' })); return send(res, 400, { ok: false, error: 'كلمة المرور الحالية غير صحيحة.' }); }
+      if (String(b.next || '') === String(b.current || '')) return send(res, 400, { ok: false, error: 'اختر كلمة مرور جديدة تختلف عن الحالية.' });
+      try { auth.setPassword(db, who.username, String(b.next || ''), who.username); } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
+      return send(res, 200, { ok: true, msg: 'غُيّرت كلمة المرور. سُجّل خروجك من كل الأجهزة؛ ادخل بكلمة المرور الجديدة.' }, { 'Set-Cookie': setCookie('x', 0) }); }
+    if (p === '/api/admin/reset-password' && M === 'POST') { if (who.role !== 'owner') return denied(res, who, p, 'reset-password'); const b = await json(req); const un = String(b.username || '');
+      if (un === who.username) return send(res, 400, { ok: false, error: 'لتغيير كلمة مرورك استخدم «حسابي».' });
+      try { auth.setPassword(db, un, String(b.password || ''), who.username); } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
+      return send(res, 200, { ok: true, msg: 'عُيّنت كلمة مرور جديدة وسُجّل خروج المستخدم من كل أجهزته. أبلغه بها ليغيّرها.' }); }
+    if (p === '/api/admin/user-active' && M === 'POST') { if (who.role !== 'owner') return denied(res, who, p, 'user-active'); const b = await json(req); const un = String(b.username || ''); const tu = db.prepare('SELECT role, active FROM users WHERE username = ?').get(un);
+      if (!tu) return send(res, 404, { ok: false, error: 'المستخدم غير موجود.' });
+      if (un === who.username) return send(res, 400, { ok: false, error: 'لا يمكنك إيقاف حسابك أنت.' });
+      if (!b.active && tu.role === 'owner' && db.prepare("SELECT COUNT(*) n FROM users WHERE role = 'owner' AND active = 1").get().n <= 1) return send(res, 400, { ok: false, error: 'لا يمكن إيقاف آخر حساب مالك.' });
+      auth.setActive(db, un, !!b.active, who.username); return send(res, 200, { ok: true, msg: b.active ? 'فُعّل الحساب.' : 'أُوقف الحساب وسُجّل خروجه من كل الأجهزة.' }); }
     if (p === '/api/admin/revoke-device' && M === 'POST') { if (who.role !== 'owner') return denied(res, who, p, 'revoke'); const b = await json(req); try { auth.revokeDevice(db, String(b.deviceId || ''), who.username); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { ok: false, error: e.message }); } }
     if (p === '/api/admin/tech-submissions' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'tech-list'); return send(res, 200, { ok: true, rows: db.prepare('SELECT t.client_id, u.username, t.device_id, t.kind, t.status, t.result, t.received_at, t.updated_at, t.attempts FROM tech_submissions t JOIN users u ON u.id = t.user_id ORDER BY t.received_at DESC LIMIT 200').all() }); }
     if (p === '/api/export/browser-backup' && M === 'GET') {

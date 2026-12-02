@@ -198,11 +198,13 @@ function update(ctx, id, edits, who) {
   if (d.status === 'posted' || d.status === 'rejected') return { ok: false, error: 'المستند مغلق (' + (d.status === 'posted' ? 'مسجل' : 'مرفوض') + ').' };
   const sug = d.suggestion || { op: 'saveExpense', payload: {}, dims: {}, reasons: [] };
   const changed = {};
-  Object.keys(edits.payload || {}).forEach((k) => { if (['receipt'].includes(k)) return; if (JSON.stringify(sug.payload[k]) !== JSON.stringify(edits.payload[k])) { changed[k] = { from: sug.payload[k], to: edits.payload[k] }; sug.payload[k] = edits.payload[k]; } });
+  // الإجمالي حقل من المستند (لا يدخل في عملية المحرك): يصححه المراجع إن قُرئ خطأ أو صحح المورد فاتورته (المرحلة الثالثة)
+  if (edits.payload && edits.payload.total != null) { const tv = Math.round(Number(edits.payload.total) * 100) / 100; if (!(tv > 0)) return { ok: false, error: 'الإجمالي غير صالح.' }; if (!d.fields.total || d.fields.total.value !== tv) changed.total = { from: d.fields.total ? d.fields.total.value : null, to: tv }; }
+  Object.keys(edits.payload || {}).forEach((k) => { if (['receipt', 'total'].includes(k)) return; if (JSON.stringify(sug.payload[k]) !== JSON.stringify(edits.payload[k])) { changed[k] = { from: sug.payload[k], to: edits.payload[k] }; sug.payload[k] = edits.payload[k]; } });
   if (edits.dims) Object.keys(edits.dims).forEach((k) => { if (sug.dims[k] !== edits.dims[k]) { changed['dim.' + k] = { from: sug.dims[k], to: edits.dims[k] }; sug.dims[k] = edits.dims[k]; } });
   if (edits.op && edits.op !== sug.op && ['saveExpense', 'addCollection'].includes(edits.op)) { changed.op = { from: sug.op, to: edits.op }; sug.op = edits.op; }
   // الحقول التي صححها إنسان تُعلَّم بمصدرها
-  const F = d.fields; const map = { amount: 'amount', vat: 'vat', date: 'date', vendor: 'vendor', docRef: 'invoiceNo' };
+  const F = d.fields; const map = { amount: 'amount', vat: 'vat', date: 'date', vendor: 'vendor', docRef: 'invoiceNo', total: 'total' };
   Object.keys(changed).forEach((k) => { if (map[k]) F[map[k]] = { value: changed[k].to, conf: 1, source: 'user', how: 'صححه ' + who.username }; });
   const ck = checks(G, db, s, d, sug, F);
   db.prepare("UPDATE fin_docs SET suggestion = ?, fields = ?, checks = ?, status = 'suggested', updated_at = ? WHERE id = ?").run(JSON.stringify(sug), JSON.stringify(F), JSON.stringify(ck), nowISO(), id);
@@ -236,7 +238,9 @@ function approvalRequest(ctx, id, who, ack) {
   return { ok: true, doc: d, op: sug.op, payload, dims: sug.dims || {}, key: 'doc-approve:' + d.id };
 }
 function markPosted(db, id, who, op, coll, recId, key) {
-  db.prepare("UPDATE fin_docs SET status = 'posted', reviewed_by = ?, reviewed_at = ?, posted_op = ?, posted_coll = ?, posted_rec_id = ?, posted_key = ?, updated_at = ? WHERE id = ?").run(who.username, nowISO(), op, coll, recId, key, nowISO(), id);
+  // داخل معاملة القيد نفسها: إن سُجّل المستند من جهاز آخر في اللحظة نفسها يُلغى هذا القيد كله (لا ازدواج)
+  const r = db.prepare("UPDATE fin_docs SET status = 'posted', reviewed_by = ?, reviewed_at = ?, posted_op = ?, posted_coll = ?, posted_rec_id = ?, posted_key = ?, updated_at = ? WHERE id = ? AND status NOT IN ('posted', 'rejected')").run(who.username, nowISO(), op, coll, recId, key, nowISO(), id);
+  if (!r.changes) { const e = new Error('المستند سُجّل أو رُفض من جهاز آخر. حدّث الصفحة.'); e.code = 'DOC_CLOSED'; throw e; }
   event(db, id, who.username, 'posted', { op, coll, recId });
 }
 function events(db, id) { return db.prepare('SELECT ts, actor, action, detail FROM fin_doc_events WHERE doc_id = ? ORDER BY id').all(id).map((e) => Object.assign(e, { detail: e.detail ? JSON.parse(e.detail) : null })); }

@@ -23,7 +23,7 @@ function OwnerBoard() {
   const [from, to] = p5Range(s);
   const d = useMemo(() => G.dashboard(s, from, to, to), [s]);
   const pc = useMemo(() => P5.GA.projectCost(s, from, to), [s]);
-  const near = useMemo(() => G.obligations(s, to).filter((o) => o.remaining > 0 && o.due && G.daysBetween(to, o.due) <= 30).sort((a, b) => (a.due < b.due ? -1 : 1)), [s]);
+  const near = useMemo(() => G.obligations(s, to).filter((o) => o.amount > 0 && o.due && G.daysBetween(to, o.due) <= 30).sort((a, b) => (a.due < b.due ? -1 : 1)), [s]);
   const collected = useMemo(() => G.sum((s.collections || []).filter((c) => !c.cancelledDate && G.inRange(c.date, from, to)), (c) => c.amount), [s]);
   const receivable = useMemo(() => G.sum((s.extracts || []).map((x) => G.extractCalc(s, x, to)), (c) => (c.isApproved ? c.collectLimit : 0)), [s]);
   // غير المعتاد: مصروف معتمد في الفترة أكبر من 3 أضعاف وسيط تصنيفه (3 سجلات على الأقل)
@@ -33,6 +33,11 @@ function OwnerBoard() {
     return (s.expenses || []).filter((e) => e.status === 'approved' && G.inRange(e.date, from, to) && med[e.category] && e.amount > med[e.category] * 3).map((e) => Object.assign({ med: med[e.category] }, e)).sort((a, b) => b.amount - a.amount).slice(0, 8);
   }, [s]);
   const [ap] = useSrv('/api/p2/approvals', [s]);
+  // المرحلة الثالثة: بقية مؤشرات المالك من المحرك نفسه — الالتزامات كلها، العهد غير المسواة، مستحقات الشركاء ومساهماتهم
+  const oblAll = useMemo(() => G.obligations(s, to).filter((o) => o.amount > 0), [s]);
+  const custBal = useMemo(() => G.sum((d.accts || []).filter((a) => a.type === 'custody'), (a) => a.balance), [s]);
+  const [cu] = useSrv('/api/p2/custody', [s]);
+  const partnerContrib = useMemo(() => G.sum(s.partners || [], (p) => { const x = G.partnerSummary(s, p.id); return x.original + x.additional; }), [s]);
   const q = ap ? [['طلبات مصروف من الفنيين', ap.expenses.count, ap.expenses.amount, 'expenses'], ['مستندات واردة للمراجعة', ap.documents.count, null, 'inbox'], ['مساهمات شركاء مسودة', ap.contributions.count, ap.contributions.amount, 'partners'], ['مستخلصات مرفوعة للاعتماد', ap.extracts.count, null, 'extracts']] : [];
   return html`<div className="stack">
     <${PageIntro} text=${'من ' + sd(from) + ' إلى ' + sd(to) + '. كل رقم من المحرك نفسه؛ اضغط الرقم لعرض مصدره.'} />
@@ -41,8 +46,11 @@ function OwnerBoard() {
       <${Kpi} label="إجمالي المصروفات" value=${d.pnl.opex} src=${{ k: 'opex', from, to }} sub="تشغيلية، دون الرأسمالية" />
       <${Kpi} label="صافي الربح التشغيلي" value=${d.pnl.opProfit} src=${{ k: 'opProfit', from, to }} tone=${d.pnl.opProfit < 0 ? 'err' : null} />
       <${Kpi} label="رصيد النقد" value=${d.cash} src=${{ k: 'cash', from, to }} sub="البنك والصندوق والعهد الآن" />
-      <${Kpi} label="المستحق من العميل" value=${receivable} src=${{ k: 'receivable', from, to }} sub=${'المحصّل في الفترة ' + money(collected)} />
-      <${Kpi} label="التزامات خلال 30 يوماً" value=${G.sum(near, (o) => o.remaining)} sub=${near.length + ' التزام'} onGo=${() => go('liabilities')} />
+      <${Kpi} label="المستحق من العميل" value=${d.approvedUncollected} src=${{ k: 'receivable', from, to }} sub=${'قابل للتحصيل الآن ' + money(receivable) + ' · استبقاء محتجز ' + money(G.r2(d.approvedUncollected - receivable)) + ' · المحصّل في الفترة ' + money(collected)} />
+      <${Kpi} label="الالتزامات المفتوحة" value=${G.sum(oblAll, (o) => o.amount)} sub=${'منها خلال 30 يوماً ' + money(G.sum(near, (o) => o.amount)) + ' (' + near.length + ')'} onGo=${() => go('liabilities')} />
+      <${Kpi} label="عهد لدى الفنيين" value=${custBal} sub=${cu ? (cu.technicians.filter((x) => x.tracked && !x.settled).length + ' فني بعهدة غير مسواة' + (cu.unassigned ? ' · غير منسوب ' + money(cu.unassigned) : '')) : 'رصيد حسابات العهدة في الدفاتر'} onGo=${() => go('custody')} />
+      <${Kpi} label="مستحقات الشركاء" value=${G.r2((d.partnerLiab || 0) + (d.divUnpaid || 0))} src=${{ k: 'partnerLiab', from, to }} sub=${'قروض وسلف ومصروفات ' + money(d.partnerLiab || 0) + ' · أرباح غير مدفوعة ' + money(d.divUnpaid || 0)} />
+      <${Kpi} label="مساهمات الشركاء" value=${partnerContrib} sub="رأس المال الأصلي والإضافي المعتمد" onGo=${() => go('partners')} />
     </div>
     <${Panel} title="تحتاج قرارك" sub="عمليات بانتظار الاعتماد">
       ${!ap ? html`<p className="small muted">جارٍ التحميل…</p>` : html`<div className="grid g2">${q.map(([l, n, a, pg]) => html`<button key=${l} className="btn" style=${{ justifyContent: 'space-between' }} onClick=${() => go(pg)} disabled=${!n}><span>${l}</span><span className="num strong">${n}${a ? ' · ' + money(a) : ''}</span></button>`)}</div>`}
@@ -61,7 +69,7 @@ function OwnerBoard() {
         ${unusual.length ? html`<ul style=${{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>${unusual.map((e) => html`<li key=${e.id} className="row" style=${{ justifyContent: 'space-between' }}><button className="link" onClick=${() => go('expenses', e.id)}>${e.no} — ${e.desc}</button><span className="num">${money(e.amount)} <small className="muted">(المعتاد ${money(e.med)})</small></span></li>`)}</ul>` : html`<p className="small muted">لا توجد مصروفات غير معتادة في الفترة.</p>`}
       <//>
       <${Panel} title="التزامات قادمة" sub="خلال 30 يوماً">
-        ${near.length ? html`<ul style=${{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>${near.slice(0, 8).map((o, i) => html`<li key=${i} className="row" style=${{ justifyContent: 'space-between' }}><span>${o.label || o.desc || o.title || o.no}</span><span className="num">${money(o.remaining)} <small className="muted">${sd(o.due)}</small></span></li>`)}</ul>` : html`<p className="small muted">لا التزامات مستحقة خلال 30 يوماً.</p>`}
+        ${near.length ? html`<ul style=${{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>${near.slice(0, 8).map((o, i) => html`<li key=${i} className="row" style=${{ justifyContent: 'space-between' }}><span>${o.label || o.desc || o.title || o.no}</span><span className="num">${money(o.amount)} <small className="muted">${sd(o.due)}</small></span></li>`)}</ul>` : html`<p className="small muted">لا التزامات مستحقة خلال 30 يوماً.</p>`}
       <//>
     </div>
   </div>`;
@@ -142,7 +150,7 @@ function DocDetail({ id, onClose, onChanged }) {
   const [d, err, reload] = useSrv('/api/docs/' + id, []);
   const [p, setP] = useState(null); const [dims, setDims] = useState({}); const [op, setOp] = useState(null);
   const [rej, setRej] = useState(''); const [ack, setAck] = useState(''); const [msg, setMsg] = useState(null); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (d && d.doc && d.doc.suggestion) { setP(Object.assign({}, d.doc.suggestion.payload)); setDims(Object.assign({}, d.doc.suggestion.dims)); setOp(d.doc.suggestion.op); } }, [d]);
+  useEffect(() => { if (d && d.doc && d.doc.suggestion) { setP(Object.assign({}, d.doc.suggestion.payload, d.doc.fields && d.doc.fields.total && d.doc.fields.total.value != null ? { total: d.doc.fields.total.value } : {})); setDims(Object.assign({}, d.doc.suggestion.dims)); setOp(d.doc.suggestion.op); } }, [d]);
   if (err) return html`<${Modal} title="مستند" onClose=${onClose}><${Callout} kind="err">${err}<//><//>`;
   if (!d || !p) return html`<${Modal} title="مستند" onClose=${onClose}><p className="small muted">جارٍ التحميل…</p><//>`;
   const doc = d.doc; const open = doc.status === 'suggested' || doc.status === 'extracted';
@@ -177,6 +185,7 @@ function DocDetail({ id, onClose, onChanged }) {
             <${Field} label="الوصف" id="dd-ds" full><input id="dd-ds" value=${p.desc || ''} onInput=${set('desc')} /><//>
             <${Field} label="المبلغ قبل الضريبة" id="dd-a"><${MoneyIn} id="dd-a" value=${p.amount} onChange=${set('amount')} /><//>
             <${Field} label="الضريبة" id="dd-t"><${MoneyIn} id="dd-t" value=${p.vat} onChange=${set('vat')} /><//>
+            <${Field} label="الإجمالي في الفاتورة" id="dd-tot" hint="كما هو مطبوع في الفاتورة؛ يجب أن يساوي المبلغ + الضريبة"><${MoneyIn} id="dd-tot" value=${p.total} onChange=${set('total')} /><//>
             <${Field} label="رقم الفاتورة" id="dd-r"><input id="dd-r" value=${p.docRef || ''} onInput=${set('docRef')} /><//>
             <${Field} label="المشروع" id="dd-p"><${Sel} id="dd-p" value=${p.projectId || ''} onChange=${set('projectId')} placeholder="غير مرتبط (مصروف عام)" options=${s.projects.map((x) => [x.id, x.code + ' — ' + x.name])} /><//>
             <${Field} label="المركبة" id="dd-vh"><${Sel} id="dd-vh" value=${dims.vehicle || ''} onChange=${(v) => setDims((o) => Object.assign({}, o, { vehicle: v }))} placeholder="غير مرتبط" options=${[[(s.vehicle && s.vehicle.id) || 'V1', 'المركبة ' + ((s.vehicle && s.vehicle.plate) || '')]]} /><//>
