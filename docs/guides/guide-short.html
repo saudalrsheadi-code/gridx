@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل الاستخدام المختصر — GRID X</title>
+<style>
+/*FONTS*/
+:root { --navy: #0B5CAD; --cyan: #1CAAE8; --fg: #142033; --fg2: #5B6B80; --line: #E1E7EF; --soft: #F3F6FA; --tint: #EAF2FB; }
+@page { size: A4; margin: 16mm 16mm 20mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-family: 'Plex', sans-serif; color: var(--fg); font-size: 10.6pt; line-height: 1.75; }
+.latin { font-family: 'Plex', sans-serif; direction: ltr; unicode-bidi: isolate; }
+
+/* header */
+.head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 2px solid var(--navy); }
+.logo { display: flex; align-items: center; gap: 10px; direction: ltr; }
+.logo b { font-family: 'Mont', sans-serif; font-weight: 800; font-size: 25pt; color: var(--navy); letter-spacing: .01em; line-height: 1; }
+.org { text-align: right; }
+.org .n { font-weight: 700; font-size: 12pt; }
+.org .s { color: var(--fg2); font-size: 9pt; }
+
+.title { margin: 22px 0 4px; }
+.title h1 { margin: 0; font-size: 20pt; font-weight: 700; color: var(--navy); line-height: 1.4; }
+.title .meta { color: var(--fg2); font-size: 9.5pt; }
+
+/* key rule */
+.key { margin-top: 16px; background: var(--tint); border: 1px solid #C9DCF2; border-radius: 8px; padding: 12px 16px; }
+.key b { color: var(--navy); }
+.key ul { margin: 6px 0 0; padding-inline-start: 18px; }
+.key li { margin: 2px 0; }
+
+/* role flow */
+.flow { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: stretch; }
+.flow .box { border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 9.4pt; background: #fff; }
+.flow .box.center { border-color: var(--navy); background: var(--tint); }
+.flow .box b { display: block; font-size: 10pt; color: var(--fg); }
+.flow .box span { color: var(--fg2); }
+
+/* sections */
+h2 { display: flex; align-items: center; gap: 9px; font-size: 13.5pt; font-weight: 700; margin: 0 0 6px; color: var(--fg); }
+h2 .tile { width: 11px; height: 11px; border-radius: 2.5px; background: var(--navy); transform: rotate(45deg); flex: none; }
+h2 .tile.c { background: var(--cyan); }
+h2 small { font-size: 9pt; font-weight: 400; color: var(--fg2); margin-inline-start: 4px; }
+.role { border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px 12px; margin-top: 16px; break-inside: avoid; }
+.role .lead { color: var(--fg2); margin: 0 0 6px; }
+.role h3 { font-size: 10.4pt; margin: 10px 0 2px; color: var(--navy); font-weight: 600; }
+ol, ul { margin: 2px 0; padding-inline-start: 20px; }
+li { margin: 2px 0; }
+.note { margin-top: 8px; font-size: 9.4pt; background: var(--soft); border-radius: 6px; padding: 7px 11px; }
+.q { color: var(--navy); font-weight: 600; }
+code { font-family: 'Plex', sans-serif; direction: ltr; unicode-bidi: isolate; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 9.6pt; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 9.8pt; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: right; vertical-align: top; }
+th { background: var(--soft); font-weight: 600; }
+td:first-child { width: 32%; font-weight: 600; }
+
+.limits { margin-top: 14px; font-size: 9pt; color: var(--fg2); border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* repeating footer */
+.foot { position: fixed; bottom: -12mm; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; font-size: 8.4pt; color: var(--fg2); border-top: 1px solid var(--line); padding-top: 5px; }
+.foot .credit { color: var(--fg); font-weight: 600; }
+.foot .mini { display: flex; align-items: center; gap: 5px; direction: ltr; font-family: 'Mont', sans-serif; font-weight: 800; color: var(--navy); font-size: 9pt; }
+.pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="foot">
+  <span class="credit">إعداد وتطوير م. سعود بن خضر الرشيدي</span>
+  <span>دليل الاستخدام المختصر — الإصدار 1.0 — 31 أكتوبر 2026</span>
+  <span class="mini"><svg width="14" height="14" viewBox="0 0 40 40"><g transform="rotate(45 20 20)"><rect x="7.5" y="7.5" width="11.6" height="11.6" rx="2.6" fill="#0B5CAD"/><rect x="20.9" y="7.5" width="11.6" height="11.6" rx="2.6" fill="#1CAAE8"/><rect x="7.5" y="20.9" width="11.6" height="11.6" rx="2.6" fill="#1CAAE8"/><rect x="20.9" y="20.9" width="11.6" height="11.6" rx="2.6" fill="#0B5CAD"/></g></svg>GRIDX</span>
+</div>
+
+<header class="head">
+  <div class="org">
+    <div class="n">GRID X | جريد اكس</div>
+    <div class="s">تشغيل وصيانة شبكات التوزيع الكهربائية — المملكة العربية السعودية</div>
+  </div>
+  <div class="logo">
+    <svg width="46" height="46" viewBox="0 0 40 40"><g transform="rotate(45 20 20)"><rect x="7.5" y="7.5" width="11.6" height="11.6" rx="2.6" fill="#0B5CAD"/><rect x="20.9" y="7.5" width="11.6" height="11.6" rx="2.6" fill="#1CAAE8"/><rect x="7.5" y="20.9" width="11.6" height="11.6" rx="2.6" fill="#1CAAE8"/><rect x="20.9" y="20.9" width="11.6" height="11.6" rx="2.6" fill="#0B5CAD"/></g></svg>
+    <b>GRIDX</b>
+  </div>
+</header>
+
+<div class="title">
+  <h1>دليل الاستخدام المختصر لمنصة الإدارة والتشغيل والمحاسبة</h1>
+  <div class="meta">لكل مستخدم: المدير العام · المحاسب · الفني الميداني · الشريك &nbsp;|&nbsp; رابط المنصة: <span class="latin">saudalrsheadi-code.github.io/gridx</span></div>
+</div>
+
+<div class="key">
+  <b>القاعدة الأساسية:</b> بيانات المنصة تُحفظ في متصفح الجهاز الذي أُدخلت فيه فقط، ولا تنتقل تلقائياً إلى أي جهاز آخر. لذلك تُدار دفاتر الشركة على <b>جهاز معتمد واحد</b> (جهاز المحاسب أو المدير)، ويصل إليه ما يجمعه الآخرون عبر ملفات Excel.
+  <ul>
+    <li>اختر دورك من القائمة أعلى الصفحة. الدور يغيّر الواجهة فقط، وليس كلمة مرور ولا حماية.</li>
+    <li>لا تفتح المنصة في نافذتين معاً، ولا تستخدم التصفح الخاص، ولا تمسح بيانات المتصفح على الجهاز المعتمد.</li>
+    <li>العملية الخاطئة لا تُحذف؛ تُلغى بقيد عكسي ثم تُسجَّل الصحيحة.</li>
+  </ul>
+</div>
+
+<div class="flow">
+  <div class="box"><b>الفني الميداني</b><span>يعبّئ ملف Excel باسمه ويرسله مع صور الإيصالات</span></div>
+  <div class="box center"><b>الجهاز المعتمد</b><span>المحاسب والمدير: التسجيل والاعتماد والتقارير والنسخ الاحتياطي</span></div>
+  <div class="box"><b>الشريك</b><span>يستلم كشف حسابه ملف Excel للاطلاع فقط</span></div>
+</div>
+
+<section class="role">
+  <h2><span class="tile"></span>المدير العام<small>على الجهاز المعتمد</small></h2>
+  <p class="lead">وحده يرى «الإعدادات» ويستعيد النسخ الاحتياطية.</p>
+  <h3>أول مرة فقط</h3>
+  <ol>
+    <li>«الإعدادات»: اسم المؤسسة، السنة المالية، حالة التسجيل في ضريبة القيمة المضافة وتاريخ سريانها.</li>
+    <li>«الحسابات النقدية والبنكية»: البنك والصندوق والعهدة برصيدها الافتتاحي الفعلي.</li>
+    <li>«الشركاء والمساهمات»: الشركاء، ثم كل مساهمة بنوعها: رأس مال، قرض، سلفة، مصروف دفعه الشريك، أو مساهمة عينية.</li>
+    <li>«الفنيون» و«المركبة» و«المشاريع».</li>
+  </ol>
+  <h3>يومياً أو أسبوعياً</h3>
+  <ul>
+    <li>«لوحة صاحب العمل»: النقد المتاح، الربح، المستحقات، والتنبيهات.</li>
+    <li>«المشاريع والمهام»: إسناد أوامر العمل للفنيين ومتابعة الأعطال.</li>
+    <li>«الأرباح والتوزيعات»: لا توزيع قبل مراجعة الربح القابل للتوزيع والسيولة والالتزامات.</li>
+    <li>التأكد من تصدير نسخة احتياطية نهاية كل يوم إدخال.</li>
+  </ul>
+</section>
+
+<section class="role">
+  <h2><span class="tile c"></span>المحاسب<small>على الجهاز المعتمد</small></h2>
+  <p class="lead">يسجّل العمليات المالية، ويستقبل ملفات الفنيين، ويصدّر النسخ الاحتياطية.</p>
+  <h3>العمل اليومي</h3>
+  <ol>
+    <li>«المصروفات والفواتير»: كل فاتورة مع صورتها. الدفعة البنكية تحتاج مرجع الحوالة أو الشيك.</li>
+    <li>«المستخلصات والتحصيلات»: المستخلص أولاً، ثم كل تحصيل عند وصوله فعلاً للبنك. المستخلص وحده ليس نقداً.</li>
+    <li>«المصروفات ← بانتظار الاعتماد»: مراجعة طلبات الفنيين مقابل صور الإيصالات، ثم «اعتماد وخصم من العهدة» أو رفض.</li>
+    <li>«القروض والسلف» و«الالتزامات والمستحقات»: سداد قرض الشريك أو رد مصروفه يُسجَّل هنا، لا مصروفاً جديداً.</li>
+  </ol>
+  <h3>ملفات Excel — صفحة «البيانات: استيراد ونسخ احتياطي»</h3>
+  <ol>
+    <li>«تنزيل القالب»: اختر النوع (المحاسب، الفني باسمه، الإدارة) وأرسله لصاحبه.</li>
+    <li>عند عودة الملف: ارفعه، راجع المعاينة وخصوصاً التواريخ، ثم استورد السطور الصالحة. رفع الملف نفسه مرة ثانية لا يكرر شيئاً.</li>
+    <li>للشريك: «كشف حساب شريك» ثم تصدير، وأرسله له.</li>
+  </ol>
+  <div class="note"><span class="q">نهاية كل يوم إدخال:</span> «تصدير نسخة احتياطية» واحفظ الملف خارج الجهاز (مثل Google Drive). لا ترسل النسخة لشريك أو فني؛ فيها كل بيانات الشركة.</div>
+</section>
+
+<section class="role">
+  <h2><span class="tile"></span>الفني الميداني<small>من جواله عبر ملف Excel</small></h2>
+  <p class="lead">ما تسجّله في المنصة على جوالك يبقى في جوالك ولا يراه المحاسب. لتصل مصروفاتك استخدم ملف Excel الذي يرسله لك المحاسب باسمك.</p>
+  <ol>
+    <li>افتح ملفك، ولا تغيّر اسمه ولا العمود الأول «معرّف العملية».</li>
+    <li>ورقة «الوقود»: التاريخ، المبلغ، اللترات، قراءة العداد، رمز المشروع، رقم الإيصال.</li>
+    <li>ورقة «مصروفات ميدانية»: النوع من القائمة، الوصف، المبلغ، هل يشمل الضريبة، رقم الإيصال.</li>
+    <li>اكتب التاريخ بهذه الصيغة دائماً: <code>2026-10-31</code></li>
+    <li>احفظ الملف بصيغة xlsx، وأرسله مع صور الإيصالات للمحاسب.</li>
+  </ol>
+  <div class="note">ما ترسله يصل «بانتظار الاعتماد»، ولا يُخصم من عهدتك حتى يعتمده المحاسب. المبلغ من 1,000 ريال فأكثر بلا رقم إيصال يُرفض. بلاغ العطل العاجل يُبلغ به المدير هاتفياً أولاً.</div>
+</section>
+
+<section class="role">
+  <h2><span class="tile c"></span>الشريك<small>اطلاع فقط</small></h2>
+  <p class="lead">الشريك يطّلع ولا يسجّل. إذا فتح الرابط من جواله سيجد المنصة فارغة، لأن بيانات الشركة على الجهاز المعتمد.</p>
+  <ul>
+    <li>يستلم من المحاسب ملف «كشف حساب شريك» (Excel): رأس المال، القروض، السلف، المصروفات المستحقة له، والتوزيعات، كلٌّ برصيده.</li>
+    <li>الكشف للقراءة فقط؛ تعديله لا يغيّر شيئاً في دفاتر الشركة.</li>
+    <li>للاطلاع المباشر: على الجهاز المعتمد اختر دور «لوحة الشركاء»، فتظهر اللوحة والمساهمات والأرباح والتقارير دون إمكانية تعديل.</li>
+    <li>أي ملاحظة على رقم تُرسل للمحاسب مع مستندها.</li>
+  </ul>
+</section>
+
+<section class="role">
+  <h2><span class="tile"></span>عند الخطأ وعند تغيير الجهاز</h2>
+  <table>
+    <tr><th>الحالة</th><th>ما تفعله</th></tr>
+    <tr><td>عملية سُجّلت خطأ</td><td>افتحها ← «إلغاء بقيد عكسي» مع سبب مكتوب، ثم سجّل الصحيحة.</td></tr>
+    <tr><td>جهاز أو متصفح جديد</td><td>افتح الرابط ← دور المدير ← «استعادة من نسخة» ← اكتب «استعادة» للتأكيد. الاستعادة تستبدل كل ما في ذلك المتصفح.</td></tr>
+    <tr><td>المنصة ظهرت فارغة فجأة</td><td>لا تُدخل شيئاً؛ استعد آخر نسخة احتياطية.</td></tr>
+    <tr><td>رسالة بأن نافذة أخرى مفتوحة</td><td>أغلق النافذة الأخرى وأعد تحميل الصفحة.</td></tr>
+    <tr><td>عطل في المنصة نفسها</td><td>زر «الإبلاغ عن عطل»، أو لقطة شاشة للمدير.</td></tr>
+  </table>
+  <div class="limits">المنصة نموذج تشغيلي محلي في المتصفح، وليست نظاماً متعدد المستخدمين. لا تُصدر فواتير إلكترونية متوافقة مع «فاتورة» ولا تُعدّ الإقرار الضريبي، والمعالجة الضريبية فيها تحتاج اعتماد محاسب مؤهل.</div>
+</section>
+
+</body>
+</html>

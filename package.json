@@ -1,0 +1,20 @@
+{
+  "name": "gridx",
+  "private": true,
+  "description": "GRID X — منصة الإدارة والتشغيل والمحاسبة (ملف HTML واحد يُبنى من src)",
+  "scripts": {
+    "build": "python3 tools/build.py dist/index.html src",
+    "preview": "python3 tools/build.py dist/index.html && python3 tools/mklocal.py dist/index.html dist/demo.html demo && python3 tools/mklocal.py dist/index.html dist/clean.html && cd dist && python3 -m http.server 8765",
+    "test:engine": "sha256sum -c engine.sha256 && node tests/engcheck.js src",
+    "test:analytics": "node tests/analytics.js src",
+    "test:roundtrip": "python3 tests/roundtrip.py"
+  },
+  "devDependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "htm": "3.1.1",
+    "xlsx": "0.18.5",
+    "@fontsource/ibm-plex-sans-arabic": "^5.0.0",
+    "playwright": "^1.47.0"
+  }
+}
