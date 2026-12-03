@@ -8,7 +8,7 @@
 <meta name="description" content="نموذج أولي لمنصة إدارة العمليات والمالية لمؤسسة GRID X">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Montserrat:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@800&display=swap">
 <style>
 /* Layout: right-side collapsible rail + top bar + content canvas.
    Identity: GRID X logo — navy-blue + sky-cyan, four rotated tiles. The tile (rotated rounded square) is the system's mark:
@@ -18,18 +18,19 @@
   --fg: #142033; --fg-2: #5B6B80; --fg-3: #627389;
   --on-err: #FFFFFF;
   --line: #E1E7EF; --line-2: #C9D3DF;
-  --primary: #0B5CAD; --primary-50: #EAF2FB; --primary-100: #D3E4F6; --primary-700: #084A8C; --on-primary: #FFFFFF;
-  --cyan: #1CAAE8; --cyan-ink: #0274AE; --cyan-50: #E7F6FD; --cyan-100: #C9ECFB;
+  --logo-a: #0B5CAD; --logo-b: #1CAAE8;
+  --primary: #714B67; --primary-50: #F5F0F4; --primary-100: #EADDE7; --primary-700: #5A3B52; --on-primary: #FFFFFF;
+  --cyan: #017E84; --cyan-ink: #017E84; --cyan-50: #E6F2F3; --cyan-100: #C5E3E4;
   --teal: var(--cyan-ink); --teal-50: var(--cyan-50); --teal-100: var(--cyan-100);
   --ok: #157A3E; --ok-50: #EDF8F1; --warn: #A65A06; --warn-50: #FFF6E8; --err: #B42318; --err-50: #FDF0EE; --info-50: #EEF4FC;
   --ok-line: #BFE3CC; --warn-line: #F1D7AE; --err-line: #F2C4BE; --info-line: #CADBF2;
-  --chart-a: #0B5CAD; --chart-b: #1CAAE8; --chart-muted: #B7C3D2; --chart-grid: #E4EAF1; --chart-axis: #8A99AD; --chart-ink: #142033;
+  --chart-a: #714B67; --chart-b: #017E84; --chart-muted: #B7C3D2; --chart-grid: #E4EAF1; --chart-axis: #8A99AD; --chart-ink: #142033;
   --ring-track: #E7EDF4;
-  --cat-1: #0B5CAD; --cat-2: #1CAAE8; --cat-3: #5B84C4; --cat-4: #86D3F2; --cat-5: #1E3F6E; --cat-6: #A9BCD6; --cat-7: #0C86BA;
+  --cat-1: #714B67; --cat-2: #017E84; --cat-3: #A07A97; --cat-4: #5FB8BC; --cat-5: #43293D; --cat-6: #C9B3C4; --cat-7: #8F8F8F;
   --overlay: rgba(10, 22, 40, .44);
   --topbar: rgba(255, 255, 255, .94);
-  --f-body: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
-  --f-num: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --f-body: 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, Arial, sans-serif;
+  --f-num: 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, Arial, sans-serif;
   --f-brand: 'Montserrat', 'Segoe UI', Arial, sans-serif;
   --fs-meta: 12px; --fs-sec: 13px; --fs-body: 14px;
   --r: 8px; --r-lg: 12px;
@@ -44,12 +45,12 @@
     --bg: #0F1012; --surface: #17181B; --surface-2: #131417; --surface-3: #232529;
     --fg: #EDEEF0; --fg-2: #AEB3BA; --fg-3: #9096A0;
     --on-err: #2A0A06; --line: #2A2C31; --line-2: #3B3E45;
-    --primary: #5AA2F0; --primary-50: rgba(90, 162, 240, .12); --primary-100: rgba(90, 162, 240, .26); --primary-700: #7DB6F4; --on-primary: #06111F;
-    --cyan: #3BC0F5; --cyan-ink: #5CCBF7; --cyan-50: rgba(59, 192, 245, .12); --cyan-100: rgba(59, 192, 245, .24);
+    --logo-a: #5AA2F0; --logo-b: #3BC0F5; --primary: #D4A9CA; --primary-50: rgba(212, 169, 202, .12); --primary-100: rgba(212, 169, 202, .24); --primary-700: #E3C3DB; --on-primary: #2A1726;
+    --cyan: #3DBEC4; --cyan-ink: #5CCFD4; --cyan-50: rgba(61, 190, 196, .12); --cyan-100: rgba(61, 190, 196, .24);
     --ok: #4CC27A; --ok-50: rgba(76, 194, 122, .12); --warn: #F0A54A; --warn-50: rgba(240, 165, 74, .12); --err: #F27466; --err-50: rgba(242, 116, 102, .12); --info-50: rgba(90, 162, 240, .1);
     --ok-line: rgba(76, 194, 122, .3); --warn-line: rgba(240, 165, 74, .3); --err-line: rgba(242, 116, 102, .32); --info-line: rgba(90, 162, 240, .3);
-    --chart-a: #5AA2F0; --chart-b: #3BC0F5; --chart-muted: #4A4E56; --chart-grid: #2A2C31; --chart-axis: #9096A0; --chart-ink: #EDEEF0; --ring-track: #26282D;
-    --cat-1: #5AA2F0; --cat-2: #3BC0F5; --cat-3: #8DB4E6; --cat-4: #9EE1FA; --cat-5: #2F64A8; --cat-6: #6B7280; --cat-7: #1D93C7;
+    --chart-a: #D4A9CA; --chart-b: #3DBEC4; --chart-muted: #4A4E56; --chart-grid: #2A2C31; --chart-axis: #9096A0; --chart-ink: #EDEEF0; --ring-track: #26282D;
+    --cat-1: #D4A9CA; --cat-2: #3DBEC4; --cat-3: #A9839F; --cat-4: #8FD8DB; --cat-5: #8C6283; --cat-6: #6B7280; --cat-7: #1E9CA2;
     --overlay: rgba(0, 0, 0, .6); --topbar: rgba(23, 24, 27, .96);
     --sh: none; --sh-pop: 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 40px rgba(0, 0, 0, .45); --edge: inset 0 1px 0 rgba(255, 255, 255, .04);
     color-scheme: dark;
@@ -59,12 +60,12 @@
   --bg: #0F1012; --surface: #17181B; --surface-2: #131417; --surface-3: #232529;
   --fg: #EDEEF0; --fg-2: #AEB3BA; --fg-3: #9096A0;
     --on-err: #2A0A06; --line: #2A2C31; --line-2: #3B3E45;
-  --primary: #5AA2F0; --primary-50: rgba(90, 162, 240, .12); --primary-100: rgba(90, 162, 240, .26); --primary-700: #7DB6F4; --on-primary: #06111F;
-  --cyan: #3BC0F5; --cyan-ink: #5CCBF7; --cyan-50: rgba(59, 192, 245, .12); --cyan-100: rgba(59, 192, 245, .24);
+  --logo-a: #5AA2F0; --logo-b: #3BC0F5; --primary: #D4A9CA; --primary-50: rgba(212, 169, 202, .12); --primary-100: rgba(212, 169, 202, .24); --primary-700: #E3C3DB; --on-primary: #2A1726;
+  --cyan: #3DBEC4; --cyan-ink: #5CCFD4; --cyan-50: rgba(61, 190, 196, .12); --cyan-100: rgba(61, 190, 196, .24);
   --ok: #4CC27A; --ok-50: rgba(76, 194, 122, .12); --warn: #F0A54A; --warn-50: rgba(240, 165, 74, .12); --err: #F27466; --err-50: rgba(242, 116, 102, .12); --info-50: rgba(90, 162, 240, .1);
   --ok-line: rgba(76, 194, 122, .3); --warn-line: rgba(240, 165, 74, .3); --err-line: rgba(242, 116, 102, .32); --info-line: rgba(90, 162, 240, .3);
-  --chart-a: #5AA2F0; --chart-b: #3BC0F5; --chart-muted: #4A4E56; --chart-grid: #2A2C31; --chart-axis: #9096A0; --chart-ink: #EDEEF0; --ring-track: #26282D;
-    --cat-1: #5AA2F0; --cat-2: #3BC0F5; --cat-3: #8DB4E6; --cat-4: #9EE1FA; --cat-5: #2F64A8; --cat-6: #6B7280; --cat-7: #1D93C7;
+  --chart-a: #D4A9CA; --chart-b: #3DBEC4; --chart-muted: #4A4E56; --chart-grid: #2A2C31; --chart-axis: #9096A0; --chart-ink: #EDEEF0; --ring-track: #26282D;
+    --cat-1: #D4A9CA; --cat-2: #3DBEC4; --cat-3: #A9839F; --cat-4: #8FD8DB; --cat-5: #8C6283; --cat-6: #6B7280; --cat-7: #1E9CA2;
   --overlay: rgba(0, 0, 0, .6); --topbar: rgba(23, 24, 27, .96);
   --sh: none; --sh-pop: 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 40px rgba(0, 0, 0, .45); --edge: inset 0 1px 0 rgba(255, 255, 255, .04);
   color-scheme: dark;
@@ -83,7 +84,7 @@ span.num, .kpi-v .num, .big .num { direction: ltr; unicode-bidi: isolate; }
 /* ---------- identity: the tile ---------- */
 .tile { display: inline-block; width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); background: currentColor; flex: 0 0 auto; }
 .brand-svg { display: block; }
-.wordmark { font-family: var(--f-brand); font-weight: 800; letter-spacing: .01em; color: var(--primary); direction: ltr; line-height: 1; }
+.wordmark { font-family: var(--f-brand); font-weight: 800; letter-spacing: .01em; color: var(--logo-a); direction: ltr; line-height: 1; }
 .watermark { position: absolute; inset-inline-start: -40px; top: -50px; width: 260px; height: 260px; opacity: .05; pointer-events: none; }
 
 /* ---------- shell ---------- */
@@ -383,8 +384,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-body); }
 
 /* ---------- documents (always paper-white) ---------- */
 .doc { background: #fff; color: #111827; border: 1px solid #E5E7EB; border-radius: 6px; padding: 28px 30px; max-width: 760px; margin: 0 auto; font-size: 13px; }
-.doc-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #0B5CAD; padding-bottom: 12px; }
-.doc-title { text-align: center; font-size: 18px; font-weight: 600; margin: 18px 0 4px; color: #0B5CAD; }
+.doc-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #714B67; padding-bottom: 12px; }
+.doc-title { text-align: center; font-size: 18px; font-weight: 600; margin: 18px 0 4px; color: #714B67; }
 .doc table { width: 100%; border-collapse: collapse; margin-top: 12px; }
 .doc td, .doc th { border: 1px solid #D1D5DB; padding: 7px 10px; text-align: start; color: #111827; }
 .doc th { background: #F3F6FA; font-weight: 600; width: 34%; }
@@ -397,7 +398,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-body); }
 /* ---------- technician portal ---------- */
 .tech-wrap { min-height: 100%; background: var(--surface-3); display: flex; justify-content: center; padding-block: 0 32px; }
 .phone { width: 100%; max-width: 440px; background: var(--bg); min-height: 100%; display: flex; flex-direction: column; }
-.tech-top { background: #0B5CAD; color: #fff; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); position: relative; overflow: hidden; }
+.tech-top { background: #714B67; color: #fff; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); position: relative; overflow: hidden; }
 .tech-top .watermark { opacity: .12; inset-inline-start: -60px; top: -40px; }
 .tech-top .wordmark { color: #fff; font-size: 18px; }
 .tech-top select { background: rgba(255, 255, 255, .14); color: #fff; border: 1px solid rgba(255, 255, 255, .3); border-radius: 7px; padding: 6px 8px; font-size: var(--fs-sec); min-height: 34px; }
@@ -747,9 +748,9 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 /* رأس هادئ: سطح فاتح وحد سفلي بدل لوح أزرق كامل (كان 21% من الشاشة لوناً مشبعاً) */
 .tech-top { background: var(--surface); color: var(--fg); border-bottom: 1px solid var(--line); padding-bottom: 16px; }
 .tech-top .watermark { display: none; }
-.tech-top .wordmark { color: var(--primary); }
-.tech-top .brand-svg rect:nth-child(1), .tech-top .brand-svg rect:nth-child(4) { fill: var(--primary) !important; }
-.tech-top .brand-svg rect:nth-child(2), .tech-top .brand-svg rect:nth-child(3) { fill: var(--cyan) !important; }
+.tech-top .wordmark { color: var(--logo-a); }
+.tech-top .brand-svg rect:nth-child(1), .tech-top .brand-svg rect:nth-child(4) { fill: var(--logo-a) !important; }
+.tech-top .brand-svg rect:nth-child(2), .tech-top .brand-svg rect:nth-child(3) { fill: var(--logo-b) !important; }
 .tech-top select { background: var(--surface); color: var(--fg); border: 1px solid var(--line-2); font-size: 15px; }
 .tech-top > div[style]:not(.row) { opacity: 1 !important; color: var(--fg-2); font-size: 13px !important; }
 .tech-body { margin-top: 0; padding-top: 16px; }
@@ -838,7 +839,7 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 /* ===================================================================================
    v23 — Fluent 2 داخل هوية GRID X (2 نوفمبر 2026)
    القيم من حزمة Microsoft الرسمية @fluentui/tokens (webLightTheme / webDarkTheme)
-   ومكونات @fluentui/react-button/input/tabs/dialog/card. تبقى: الأزرق #0B5CAD، السماوي، الشعار، IBM Plex Sans Arabic.
+   ومكونات @fluentui/react-button/input/tabs/dialog/card. (v29: الألوان والخط بنمط Odoo بطلب المالك).
    =================================================================================== */
 :root {
   /* المحايدات: colorNeutralBackground3/1/2/4، Foreground1/3، Stroke2/1 */
@@ -846,7 +847,7 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
   --fg: #242424; --fg-2: #616161; --fg-3: #616161;
   --line: #E0E0E0; --line-2: #D1D1D1; --stroke-acc: #616161;
   --hover: #F5F5F5; --pressed: #E0E0E0; --selected: #EBEBEB;
-  --primary-hover: #094E93; --primary-pressed: #073A6E;
+  --primary-hover: #5A3B52; --primary-pressed: #43293D;
   /* الزوايا: borderRadiusMedium للعناصر، XLarge للبطاقات والنوافذ */
   --r: 4px; --r-lg: 8px;
   /* الارتفاع: shadow16 للقوائم والإشعارات، shadow64 للنوافذ */
@@ -861,7 +862,7 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
   :root[data-gx-theme="auto"]:not([data-theme="light"]) {
     --bg: #1F1F1F; --surface: #292929; --surface-2: #242424; --surface-3: #333333;
     --fg: #FFFFFF; --fg-2: #ADADAD; --fg-3: #ADADAD; --line: #3D3D3D; --line-2: #666666; --stroke-acc: #ADADAD;
-    --hover: #3D3D3D; --pressed: #1F1F1F; --selected: #383838; --primary-hover: #7DB6F4; --primary-pressed: #3F8CDB;
+    --hover: #3D3D3D; --pressed: #1F1F1F; --selected: #383838; --primary-hover: #E3C3DB; --primary-pressed: #B98CAE;
     --sh-pop: 0 0 2px rgba(0, 0, 0, .24), 0 8px 16px rgba(0, 0, 0, .28); --sh-dialog: 0 0 8px rgba(0, 0, 0, .24), 0 32px 64px rgba(0, 0, 0, .28);
     --overlay: rgba(0, 0, 0, .5); --topbar: rgba(41, 41, 41, .96); --edge: inset 0 0 0 0 transparent;
   }
@@ -869,7 +870,7 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 :root[data-gx-theme="dark"], :root[data-gx-theme="auto"][data-theme="dark"] {
   --bg: #1F1F1F; --surface: #292929; --surface-2: #242424; --surface-3: #333333;
   --fg: #FFFFFF; --fg-2: #ADADAD; --fg-3: #ADADAD; --line: #3D3D3D; --line-2: #666666; --stroke-acc: #ADADAD;
-  --hover: #3D3D3D; --pressed: #1F1F1F; --selected: #383838; --primary-hover: #7DB6F4; --primary-pressed: #3F8CDB;
+  --hover: #3D3D3D; --pressed: #1F1F1F; --selected: #383838; --primary-hover: #E3C3DB; --primary-pressed: #B98CAE;
   --sh-pop: 0 0 2px rgba(0, 0, 0, .24), 0 8px 16px rgba(0, 0, 0, .28); --sh-dialog: 0 0 8px rgba(0, 0, 0, .24), 0 32px 64px rgba(0, 0, 0, .28);
   --overlay: rgba(0, 0, 0, .5); --topbar: rgba(41, 41, 41, .96); --edge: inset 0 0 0 0 transparent;
 }
@@ -953,8 +954,8 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 
 /* ===================================================================================
    v25 — تبسيط (2 ديسمبر 2026): قائمة جانبية مسطحة بمستوى واحد، ولوحة تحكم ببطاقات ورسمين.
-   مستلهم من نظام إدارة مقاولات (Stunning) في البنية فقط؛ الهوية كما هي: خلفية فاتحة، #0B5CAD للتفاعل،
-   #1CAAE8 للهوية والبيانات، حدود 1px قبل الظلال.
+   مستلهم من نظام إدارة مقاولات (Stunning) في البنية فقط؛ الهوية كما هي: خلفية فاتحة، #714B67 للتفاعل،
+   #017E84 للهوية والبيانات، حدود 1px قبل الظلال.
    =================================================================================== */
 .side { width: 244px; flex-basis: 244px; }
 .nav { padding: 12px 10px; gap: 2px; }
@@ -1030,7 +1031,7 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 .ana-grid { margin-bottom: 14px; }
 .ana-card .st-s { font-size: var(--fs-meta); margin: 0; }
 .ana-card .st-v .num { font-size: 19px; }
-.ana-doc-sec h3 { font-size: 14px; color: #0B5CAD; margin: 16px 0 4px; }
+.ana-doc-sec h3 { font-size: 14px; color: #714B67; margin: 16px 0 4px; }
 .ana-doc-sec table { margin-top: 4px; }
 .tbl td.ana-est, .tbl tfoot td.ana-est { background: var(--surface-2); color: var(--fg-2); }
 .ana-est-tag { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1.5; padding: 0 6px; border: 1px dashed var(--line-2); border-radius: 4px; color: var(--fg-2); background: var(--surface); vertical-align: middle; }
@@ -1039,63 +1040,156 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 .ana-legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line-2); background: var(--surface); }
 .ana-legend .sw.est { background: var(--surface-2); border-style: dashed; }
 #doc-print td.ana-est, #doc-print th.ana-est { background: #F1F3F6; border-style: dashed; }
-/* v27 — المخطط أحادي الخط لحركة المال (لوحة التحكم): المصادر ← قضيب النقد ← الأحمال */
-.ml { padding: 18px 20px 16px; }
-.ml-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; }
-.ml-head h2 { margin: 0; font-size: 17px; font-weight: 600; text-wrap: balance; }
-.ml-head p { margin: 0; color: var(--fg-2); font-size: 13px; }
-.ml-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 210px) minmax(0, 1fr); align-items: center; }
-.ml-side { display: grid; gap: 12px; }
-.ml-cap { font-size: 12.5px; color: var(--fg-2); margin: 0 0 2px; padding-inline: 10px; }
-.ml-side.out .ml-cap { text-align: end; }
-.ml-feed { display: flex; align-items: center; min-height: 52px; }
-.ml-feed::after { content: ""; flex: 1 1 auto; min-width: 18px; height: 2px; background: var(--cyan); order: 2; transform-origin: inline-end; }
-.ml.anim .ml-feed::after { animation: ml-draw .6s cubic-bezier(.23, 1, .32, 1) both; }
-.ml-side.out .ml-feed::after { order: 0; transform-origin: inline-start; }
-.ml-side.out .ml-feed .ml-term { order: 3; }
-.ml-node { order: 1; display: grid; gap: 1px; text-align: start; padding: 6px 10px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--fg); font: inherit; cursor: pointer; min-width: 0; }
-.ml-side.out .ml-node { order: 4; }
-@media (hover: hover) { .ml-node:hover { border-color: var(--line-2); background: var(--surface-2); } }
-.ml-node:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.ml-node .t { font-size: 13px; color: var(--fg-2); }
-.ml-node .v { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; direction: ltr; text-align: end; unicode-bidi: plaintext; }
-.ml-node .n { font-size: 12px; color: var(--fg-3); }
-.ml-node .n.bad { color: var(--err); font-weight: 600; }
-.ml-term { order: 3; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); flex: none; }
-.ml-side.in .ml-term { order: 3; }
-.ml-brk { order: 2; flex: none; width: 14px; height: 14px; border: 2px solid var(--cyan-ink); background: var(--surface); margin-inline: -2px; position: relative; z-index: 1; }
-.ml-brk.open { border-color: var(--err); background: var(--err); }
-.ml-side.out .ml-brk { order: 1; }
-.ml-bus { align-self: stretch; display: flex; align-items: stretch; justify-content: center; }
-.ml-bar { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 14px 10px; border-inline: 6px solid var(--primary); border-block: 1px solid var(--primary-100); border-radius: 2px; background: var(--primary-50); color: var(--fg); font: inherit; cursor: pointer; text-align: center; }
-@media (hover: hover) { .ml-bar:hover { background: var(--primary-100); } }
-.ml-bar:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-.ml-bar .t { font-size: 13px; color: var(--fg-2); }
-.ml-bar .v { font-size: 26px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: plaintext; line-height: 1.15; }
-.ml-bar .n { font-size: 12.5px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
-.ml-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-.ml-foot .btn { min-height: 44px; }
-.ml-foot .lead { margin-inline-end: auto; align-self: center; font-size: 13px; color: var(--fg-2); }
-@keyframes ml-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ml-node, .ml-bar { transition: transform 120ms ease-out; }
-.ml-node:active, .ml-bar:active { transform: scale(.98); }
 @media (max-width: 360px) { .st-v { font-size: 22px; flex-wrap: wrap; } }
-@media (prefers-reduced-motion: reduce) { .ml.anim .ml-feed::after { animation: none; } .ml-node, .ml-bar { transition: none; } .ml-node:active, .ml-bar:active { transform: none; } }
+
+/* v28: «اكتب ما حدث» (Ctrl+K) و«يحتاج منك» */
+.cmd-open { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px 0 8px; min-width: 260px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--fg-2); font-size: 14px; cursor: text; }
+.cmd-open:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (hover: hover) { .cmd-open:hover { border-color: var(--primary); color: var(--fg); } }
+.cmd-open-l { flex: 1; }
+.cmd-open-k, .cmd kbd { font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1; direction: ltr; padding: 4px 6px; border: 1px solid var(--line-2); border-radius: 4px; color: var(--fg-2); background: var(--surface-2); }
+.cmd-scrim { position: fixed; inset: 0; z-index: 80; background: rgba(9, 20, 36, .38); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
+.cmd { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 18px 48px rgba(9, 20, 36, .22); overflow: hidden; animation: cmd-in .16s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes cmd-in { from { opacity: 0; transform: translateY(-6px) scale(.985); } to { opacity: 1; transform: none; } }
+.cmd-in { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line); color: var(--fg-2); }
+.cmd-in input { all: unset; flex: 1; min-width: 0; height: 56px; font-size: 18px; color: var(--fg); }
+.cmd-help { padding: 14px 16px 16px; color: var(--fg-2); font-size: 14px; }
+.cmd-help p { margin: 0 0 10px; }
+.cmd-ex { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmd-ex button { all: unset; box-sizing: border-box; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 14px; color: var(--fg); cursor: pointer; }
+.cmd-ex button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (hover: hover) { .cmd-ex button:hover { border-color: var(--primary); color: var(--primary); } }
+.cmd-list { list-style: none; margin: 0; padding: 6px; max-height: min(60vh, 460px); overflow-y: auto; overscroll-behavior: contain; }
+.cmd-list li { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 8px; cursor: pointer; min-height: 44px; }
+.cmd-list li.on { background: var(--primary-50); }
+.cmd-k { flex: none; min-width: 52px; font-size: 12px; color: var(--fg-2); }
+.cmd-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.cmd-t b { font-weight: 600; font-size: 15px; color: var(--fg); overflow-wrap: anywhere; }
+.cmd-t small { font-size: 12.5px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.cmd-list li.on .cmd-t b { color: var(--primary); }
+.nav-n { margin-inline-start: auto; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--err); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.side.collapsed .nav-n { position: absolute; top: 2px; inset-inline-end: 2px; min-width: 16px; height: 16px; font-size: 10.5px; padding: 0 4px; }
+.inbox { padding: 0; }
+.inbox-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.inbox-head p { margin: 0; color: var(--fg-2); font-size: 14px; }
+.inbox-list { list-style: none; margin: 0; padding: 0; }
+.ib { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.ib:last-child { border-bottom: 0; }
+.ib.late { box-shadow: inset -3px 0 0 var(--err); }
+.ib-tag { justify-self: start; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--fg-2); }
+.ib-tag.err { color: var(--err); background: var(--err-50); border-color: var(--err-line); }
+.ib-tag.warn { color: var(--warn); background: var(--warn-50); border-color: var(--warn-line); }
+.ib-tag.info { color: var(--primary); background: var(--info-50); border-color: var(--info-line); }
+.ib-t { display: grid; gap: 2px; min-width: 0; }
+.ib-t b { font-weight: 600; font-size: 15px; }
+.ib-t small { color: var(--fg-2); font-size: 13px; overflow-wrap: anywhere; }
+.ib-v { font-weight: 600; font-size: 15px; direction: ltr; font-variant-numeric: tabular-nums; }
+.ib .btn { min-height: 40px; min-width: 108px; justify-content: center; }
+.inbox-empty { text-align: center; padding: 40px 16px; color: var(--fg-2); }
+.inbox-empty svg { color: var(--ok); }
+.inbox-empty h2 { margin: 8px 0 4px; font-size: 18px; color: var(--fg); }
+.inbox-empty p { margin: 0 auto 16px; max-width: 46ch; }
 @media (max-width: 760px) {
-  .ml { padding: 14px; }
-  .ml-grid { grid-template-columns: 1fr; gap: 10px; }
-  .ml-side { gap: 6px; border-inline-start: 2px solid var(--cyan); padding-inline-start: 10px; margin-inline-start: 8px; }
-  .ml-feed { min-height: 0; }
-  .ml-feed::after, .ml-term { display: none; }
-  .ml-node { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
-  .ml-node .n { flex-basis: 100%; }
-  .ml-side.out .ml-brk, .ml-side.in .ml-brk { order: 0; margin-inline-end: 8px; }
-  .ml-bar { flex-direction: row; flex-wrap: wrap; justify-content: space-between; border-inline: 0; border-block: 5px solid var(--primary); padding: 10px 12px; }
-  .ml-side.out .ml-cap { text-align: start; }
-  .ml-bar .n { flex-basis: 100%; text-align: start; }
-  .ml-foot .btn { flex: 1 1 calc(50% - 8px); justify-content: center; }
-  .ml-foot .lead { flex-basis: 100%; }
+  .cmd-open { min-width: 0; width: 40px; padding: 0; justify-content: center; }
+  .cmd-open-l, .cmd-open-k { display: none; }
+  .cmd-scrim { padding: 8px; align-items: flex-start; }
+  .cmd-in input { font-size: 16px; height: 52px; }
+  .cmd-in kbd { display: none; }
+  .ib { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px; }
+  .ib-tag { grid-column: 1 / -1; }
+  .ib .btn { grid-column: 1 / -1; min-height: 44px; width: 100%; }
 }
+@media (prefers-reduced-motion: reduce) { .cmd { animation: none; } }
+
+/* v29: لوحة صاحب العمل — بطاقة لكل قسم (البنك، المستخلصات، المصروفات، الربح) على نمط لوحات أنظمة ERP */
+.home { display: grid; gap: 16px; }
+.jc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.jc { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.jc-h { display: flex; align-items: center; gap: 10px; }
+.jc-h h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.jc-ic { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: var(--primary-50); color: var(--primary); flex: none; }
+.jc-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+.jc-main { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.jc-main .st-l { font-size: 12.5px; color: var(--fg-2); }
+.jc-main .st-v { justify-self: start; }
+.jc .st-v .num { font-size: 24px; }
+.jc-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.jc-acts .btn { min-height: 36px; }
+.jc-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; min-width: 0; }
+.jc-rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+.jc-rows li:last-child { border-bottom: 0; }
+.jc-rows li:has(> button) { padding: 0; }
+.jc-rows li > span:first-child { color: var(--fg-2); }
+.jc-rows li > button { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; padding: 6px; border-radius: 4px; cursor: pointer; }
+.jc-rows li > button > span:first-child { color: var(--primary); }
+.jc-rows li > button:focus-visible { outline: 2px solid var(--primary); }
+@media (hover: hover) { .jc-rows li > button:hover { background: var(--primary-50); } }
+.jc-rows li.bad .num { color: var(--err); font-weight: 600; }
+.jc-rows .num { direction: ltr; white-space: nowrap; font-weight: 500; }
+.mbars { display: flex; align-items: flex-end; gap: 8px; height: 70px; padding-top: 10px; border-top: 1px solid var(--line); margin-top: auto; }
+.mb { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
+.mb i { display: block; border-radius: 2px 2px 0 0; opacity: .35; min-height: 3px; }
+.mb.now i { opacity: 1; }
+.mb small { font-size: 11px; color: var(--fg-3); text-align: center; line-height: 1.6; white-space: nowrap; }
+.mb-empty { font-size: 12px; color: var(--fg-3); border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; }
+.home-row { display: grid; gap: 16px; align-items: start; }
+.home-row.r21 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.home-row > .panel { margin: 0; min-width: 0; }
+.hi-list, .mv-list { padding-inline: 16px !important; }
+.home .tbl-wrap { padding-inline: 8px; }
+.hi-empty { padding-inline: 16px !important; }
+.hi-list { list-style: none; margin: 0; padding: 0; }
+.hi-list li { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.hi-list li:last-child { border-bottom: 0; }
+.hi-t { display: grid; gap: 1px; min-width: 0; }
+.hi-t b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hi-t small { font-size: 12.5px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hi-v { font-weight: 600; direction: ltr; white-space: nowrap; }
+.hi-list .btn { min-width: 92px; justify-content: center; }
+.hi-empty { display: flex; align-items: center; gap: 8px; color: var(--ok); padding: 8px 0; }
+.hi-empty p { margin: 0; color: var(--fg-2); }
+.tbl-wrap { overflow-x: auto; }
+.pj-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.pj-table th { text-align: start; font-weight: 600; color: var(--fg-2); font-size: 12.5px; padding: 8px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.pj-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.pj-table tr:last-child td { border-bottom: 0; }
+.pj-table td small { display: block; color: var(--fg-3); font-size: 12px; }
+.pj-table td.num { direction: ltr; text-align: end; white-space: nowrap; }
+.pj-table td.neg { color: var(--err); }
+.mg { display: flex; align-items: center; gap: 8px; }
+.mg-bar { flex: 1; min-width: 50px; height: 6px; border-radius: 3px; background: var(--surface-3, var(--line)); overflow: hidden; }
+.mg-bar > span { display: block; height: 100%; }
+.mv-list { list-style: none; margin: 0; padding: 0; }
+.mv-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.mv-list li:last-child { border-bottom: 0; }
+.mv-t { flex: 1; min-width: 0; display: grid; }
+.mv-t b { font-weight: 500; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-t small { font-size: 12px; color: var(--fg-3); }
+.mv-v { direction: ltr; font-weight: 600; white-space: nowrap; }
+.mv-v.in { color: var(--ok); }
+@media (max-width: 1100px) { .home-row.r21 { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .jc-grid { grid-template-columns: 1fr; }
+  .jc-body { grid-template-columns: 1fr; gap: 10px; }
+  .jc-acts .btn { min-height: 44px; flex: 1 1 auto; justify-content: center; }
+  .hi-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .hi-list .ib-tag { grid-column: 1 / -1; justify-self: start; }
+  .hi-list .btn { grid-column: 1 / -1; min-height: 44px; }
+  .pj-table th:nth-child(3), .pj-table td:nth-child(3), .pj-table th:nth-child(5), .pj-table td:nth-child(5) { display: none; }
+}
+/* v29 — صقل (taste skill): ضغط الأزرار، دخول واحد للبطاقات، أهداف لمس 44px */
+.btn { transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 100ms ease-out; }
+.btn:active { transform: scale(.97); }
+.jc-grid > .jc { animation: jc-in 320ms cubic-bezier(.23, 1, .32, 1) both; }
+.jc-grid > .jc:nth-child(2) { animation-delay: 40ms; }
+.jc-grid > .jc:nth-child(3) { animation-delay: 80ms; }
+.jc-grid > .jc:nth-child(4) { animation-delay: 120ms; }
+@keyframes jc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.mb i { transition: opacity 120ms ease-out; }
+@media (hover: hover) { .mb:hover i { opacity: .8; } .mb.now:hover i { opacity: 1; } }
+.jc .st-v .num, .hi-v, .mv-v, .pj-table td.num, .jc-rows .num { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .jc-rows li > button { min-height: 44px; align-items: center; } .home-row .panel-h .btn { min-height: 44px; } .jc .st-v { min-height: 44px; align-items: center; } .home .panel button:not(.btn) { min-height: 44px; } .pj-table td .link { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .jc-grid > .jc { animation: none; } .btn:active { transform: none; } }
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -5352,7 +5446,7 @@ function Icon({ n, s = 18, w = 1.8 }) {
 }
 /* شعار GRID X: أربع بلاطات مدوّرة مُدارة 45° — العلوية والسفلية كحلية، الجانبيتان سماويتان */
 function BrandMark({ s = 34, mono }) {
-  const navy = mono ? '#FFFFFF' : 'var(--primary)', cyan = mono ? '#8FD9FA' : 'var(--cyan)';
+  const navy = mono ? '#FFFFFF' : 'var(--logo-a)', cyan = mono ? '#8FD9FA' : 'var(--logo-b)';
   return html`<svg className="brand-svg" width=${s} height=${s} viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(45 20 20)">
     <rect x="7.5" y="7.5" width="11.6" height="11.6" rx="2.6" style=${{ fill: navy }} /><rect x="20.9" y="7.5" width="11.6" height="11.6" rx="2.6" style=${{ fill: cyan }} />
     <rect x="7.5" y="20.9" width="11.6" height="11.6" rx="2.6" style=${{ fill: cyan }} /><rect x="20.9" y="20.9" width="11.6" height="11.6" rx="2.6" style=${{ fill: navy }} /></g></svg>`;
@@ -5967,10 +6061,10 @@ function ExtractStatusForm({ onClose, x }) {
 }
 
 /* ---------- التحصيل ---------- */
-function CollectionForm({ onClose, x }) {
+function CollectionForm({ onClose, x, amount: amount0 }) {
   const { state: s, act, openDoc } = useApp();
   const approved = s.extracts.filter((e) => { const c = G.extractCalc(s, e); return c.isApproved && c.collectLimit > 0; });
-  const [f, set] = useForm({ extractId: x ? x.id : (approved[0] || {}).id || '', amount: '', date: today(), accountId: defAcc(s, 'bank'), method: 'تحويل بنكي', ref: '', notes: '' });
+  const [f, set] = useForm({ extractId: x ? x.id : (approved[0] || {}).id || '', amount: amount0 || '', date: today(), accountId: defAcc(s, 'bank'), method: 'تحويل بنكي', ref: '', notes: '' });
   const ex = s.extracts.find((e) => e.id === f.extractId);
   const c = ex ? G.extractCalc(s, ex) : null;
   const over = c && f.amount !== '' && G.C(f.amount) > G.C(c.collectLimit);
@@ -5999,7 +6093,7 @@ function ExpenseForm({ onClose, e, preset, quick }) {
   const { state: s, act } = useApp();
   const p = preset || {};
   const [f, set, setF, draft] = useForm(e ? { id: e.id, date: e.date, category: e.category, projectId: e.projectId || '', vendor: e.vendor, desc: e.desc, amount: e.amount, vat: e.vat, vatReason: e.vatReason || '', dueDate: e.dueDate || '', capex: e.capex, docRef: e.docRef, notes: e.notes, receipt: e.receipt, funding: e.funding }
-    : { date: p.date || today(), category: p.category || '', projectId: '', vendor: p.vendor || '', desc: p.desc || '', amount: p.amount || '', vat: p.vat != null ? p.vat : '', vatAuto: p.vat == null, vatReason: '', dupConfirm: false, dupReason: '', dueDate: p.dueDate || '', capex: false, docRef: '', notes: '', receipt: null, funding: 'company', partnerId: '', payNow: true, accountId: defAcc(s, 'bank'), method: 'تحويل بنكي', obligationId: p.obligationId || null, odometer: '', liters: '' }, (e || preset) ? null : 'expense');
+    : { date: p.date || today(), category: p.category || '', projectId: '', vendor: p.vendor || '', desc: p.desc || '', amount: p.amount || '', vat: p.vat != null ? p.vat : '', vatAuto: p.vat == null, vatReason: '', dupConfirm: false, dupReason: '', dueDate: p.dueDate || '', capex: false, docRef: '', notes: '', receipt: null, funding: p.funding || 'company', partnerId: p.partnerId || '', payNow: true, accountId: defAcc(s, 'bank'), method: 'تحويل بنكي', obligationId: p.obligationId || null, odometer: '', liters: '' }, (e || preset) ? null : 'expense');
   const vR = s.settings.vatRate == null || s.settings.vatRate === '' ? 15 : Number(s.settings.vatRate);
   const vatVal = f.vatAuto && G.vatRegAt(s, f.date || today()) ? G.r2((Number(f.amount) || 0) * vR / 100) : f.vat;
   const vExp = G.r2((Number(f.amount) || 0) * vR / 100), vTol = Math.max(0.10, G.r2(vExp * 0.002));
@@ -6097,9 +6191,9 @@ function ReviewExpense({ onClose, e }) {
 }
 
 /* ---------- الشركاء ---------- */
-function ContributionForm({ onClose, partnerId, type: type0 }) {
+function ContributionForm({ onClose, partnerId, type: type0, amount: amount0 }) {
   const { state: s, act, can, openDoc } = useApp();
-  const [f, set, , draft] = useForm({ partnerId: partnerId || '', date: today(), amount: '', currency: 'SAR', type: type0 || 'capital', purpose: '', method: 'تحويل بنكي', accountId: defAcc(s, 'bank'), ref: '', notes: '', attachment: null, status: can('approveContrib') ? 'approved' : 'draft', dueDate: '', interest: 'بدون فوائد', schedule: '', valuation: '' }, partnerId || type0 ? null : 'contribution');
+  const [f, set, , draft] = useForm({ partnerId: partnerId || '', date: today(), amount: amount0 || '', currency: 'SAR', type: type0 || 'capital', purpose: '', method: 'تحويل بنكي', accountId: defAcc(s, 'bank'), ref: '', notes: '', attachment: null, status: can('approveContrib') ? 'approved' : 'draft', dueDate: '', interest: 'بدون فوائد', schedule: '', valuation: '' }, partnerId || type0 ? null : 'contribution');
   const types = [['capital', 'زيادة رأس المال', 'حقوق ملكية — لا تُرد كقرض ولا تغيّر النسب تلقائياً'], ['loan', 'قرض للمؤسسة', 'التزام مستقل له تاريخ استحقاق'], ['advance', 'سلفة مؤقتة', 'تُسترد أو تُسوّى لاحقاً'], ['in_kind', 'مساهمة غير نقدية', 'معدات أو أدوات بقيمة مقدّرة']];
   const submit = () => { const r = act('addContribution', f); if (r.ok) { draft.clear(); onClose(); openDoc(Docs.contribution(r.state, r.state.contributions.find((k) => k.id === r.id))); } };
   return html`<${Modal} title=${type0 === 'loan' ? 'تسجيل قرض شريك' : type0 === 'advance' ? 'تسجيل سلفة شريك' : 'تسجيل مساهمة من شريك'} size="wide" onClose=${onClose} footer=${html`<button className="btn primary" onClick=${submit}>حفظ وإصدار سند مساهمة</button><button className="btn" onClick=${onClose}>إلغاء</button>`}>
@@ -6453,10 +6547,10 @@ function PartnerForm({ onClose, p }) {
 }
 
 /* اختيار فاتورة لتسجيل سدادها (زر «تسجيل سداد مصروف») — يفتح نموذج السداد الأصلي */
-function PayPickForm({ onClose }) {
+function PayPickForm({ onClose, pick }) {
   const { state: s, openModal } = useApp();
   const list = s.expenses.filter((e) => e.status === 'approved' && G.expenseCalc(s, e).remaining > 0);
-  const [id, setId] = useState((list[0] || {}).id || '');
+  const [id, setId] = useState(((pick && list.find((x) => x.id === pick)) || list[0] || {}).id || '');
   const e = list.find((x) => x.id === id);
   const c = e ? G.expenseCalc(s, e) : null;
   const next = () => { if (!e) return; onClose(); openModal('pay', { e, quick: 'pay' }); };
@@ -6874,57 +6968,98 @@ function StartGuide() {
     <div className="row">${can('settings') ? html`<button className="btn primary sm" onClick=${() => go('settings')}>فتح الإعدادات</button><button className="btn sm" onClick=${() => go('accounts')}>الحسابات النقدية</button>` : null}<button className="btn sm" onClick=${() => go('data')}>النسخ الاحتياطي والاستيراد</button></div>
   </div></div>`;
 }
-/* المخطط أحادي الخط لحركة المال (v27): ما دخل من المصادر في الفترة ← النقد الآن ← ما خرج إلى الأحمال.
-   كل رقم من حركات النقد في المحرك نفسه (cashMovements)، والقاطع الأحمر = التزام متأخر. */
-const ML_SAL = 'الرواتب والأجور';
-function MoneyLine({ d, from, to }) {
-  const { state: s, go, openModal, can } = useApp();
-  const t = G.todayISO();
-  const x = useMemo(() => {
-    const mv = G.cashMovements(s, to).filter((m) => m.date >= from && m.date <= to);
-    const sum = (f) => G.r2(G.sum(mv.filter(f), (m) => m.amount));
-    const obl = G.obligations(s, t).filter((o) => o.amount > 0 && o.due && o.due < t);
-    const late = (srcs) => obl.filter((o) => srcs.includes(o.src));
-    return {
-      col: sum((m) => m.kind === 'collection'), con: sum((m) => m.kind === 'contribution'),
-      sal: -sum((m) => m.kind === 'payment' && m.category === ML_SAL), exp: -sum((m) => m.kind === 'payment' && m.category !== ML_SAL),
-      par: -sum((m) => m.kind === 'settlement'), adj: sum((m) => m.kind === 'adjustment'),
-      lateBills: late(['bill', 'scheduled']), latePart: late(['partner', 'dividend']),
-    };
-  }, [s, from, to]);
-  const net = G.r2(x.col + x.con - x.sal - x.exp - x.par + x.adj);
-  const lateWord = (n) => (n === 1 ? 'التزام متأخر' : n === 2 ? 'التزامان متأخران' : n <= 10 ? n + ' التزامات متأخرة' : n + ' التزاماً متأخراً');
-  const lateN = (l) => (l.length ? html`<span className="n bad">${lateWord(l.length)}: ${money(G.sum(l, (o) => o.amount))}</span>` : null);
-  const feed = (side, label, v, note, onClick, brk) => html`<div className="ml-feed">
-    ${brk !== undefined ? html`<span className=${'ml-brk' + (brk ? ' open' : '')} aria-hidden="true" title=${brk ? 'يوجد التزام متأخر' : 'لا متأخرات'}></span>` : null}
-    <button type="button" className="ml-node" onClick=${onClick}><span className="t">${label}</span><span className="v">${money(v)}</span>${note || null}</button>
-    <span className="ml-term" aria-hidden="true"></span></div>`;
-  const edit = can('edit');
-  // خط الرسم يُرسم مرة واحدة في الجلسة فقط؛ اللوحة تُفتح كثيراً ولا تحتاج حركة كل مرة.
-  const [anim] = useState(() => { try { if (sessionStorage.getItem('gridx.mlSeen')) return false; sessionStorage.setItem('gridx.mlSeen', '1'); return true; } catch (e) { return false; } });
-  return html`<section className=${'panel ml' + (anim ? ' anim' : '')} aria-label="حركة المال في الفترة">
-    <div className="ml-head"><h2>من أين جاء المال وإلى أين ذهب</h2><p>من ${sd(from)} إلى ${sd(to)}. اضغط أي رقم لرؤية العمليات.</p></div>
-    <div className="ml-grid">
-      <div className="ml-side in"><p className="ml-cap">دخل</p>
-        ${feed('in', 'من العميل', x.col, d.approvedUncollected > 0 ? html`<span className="n">ينتظر التحصيل ${money(d.approvedUncollected)}</span>` : null, () => go('extracts', 'tab:cols'))}
-        ${feed('in', 'من الشركاء', x.con, html`<span className="n">رأس مال وقروض — ليست إيراداً</span>`, () => go('partners'))}
+/* v29: لوحة صاحب العمل الجديدة — هيكل لوحات أنظمة ERP (Odoo المحاسبة، Xero، QuickBooks):
+   بطاقة لكل قسم (البنك، المستخلصات، المصروفات، الربح) فيها الرقم الرئيسي وأرقام مساندة ورسم صغير وأزرار الإجراء،
+   ثم «يحتاج منك» وأداء المشاريع وآخر الحركات. كل رقم من المحرك ويُضغط فيعرض مصدره؛ لا حسابات مالية جديدة هنا. */
+function MiniBars({ values, labels, color, neg }) {
+  const n = values.length; if (!n || !values.some((v) => v)) return html`<div className="mb-empty">لا حركة في آخر ستة أشهر</div>`;
+  const mx = Math.max(1, ...values.map((v) => Math.abs(v)));
+  return html`<div className="mbars" role="img" aria-label=${labels.map((l, i) => l + ' ' + money(values[i])).join('، ')}>${values.map((v, i) => html`<span key=${i} className=${'mb' + (i === n - 1 ? ' now' : '')} title=${labels[i] + ': ' + money(v)}>
+    <i style=${{ height: Math.max(3, (Math.abs(v) / mx) * 100) + '%', background: v < 0 ? (neg || 'var(--err)') : color }}></i><small>${labels[i]}</small></span>`)}</div>`;
+}
+function JCard({ icon, title, c, rows, acts, chart, bad }) {
+  const { openModal } = useApp();
+  return html`<article className=${'st jc' + (bad ? ' st-bad' : '')} aria-label=${c.label}>
+    <header className="jc-h"><span className="jc-ic" aria-hidden="true"><${Icon} n=${icon} s=${18} /></span><h2>${title}</h2></header>
+    <div className="jc-body">
+      <div className="jc-main"><span className="st-l">${c.label}</span>
+        <button className="st-v" onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم"><span className="num">${money(c.value)}</span><small>ر.س</small></button>
+        ${acts && acts.length ? html`<div className="jc-acts">${acts.map((a, i) => html`<button key=${a[0]} className=${'btn sm' + (i ? ' ghost' : ' primary')} onClick=${a[1]}>${a[0]}</button>`)}</div>` : null}
       </div>
-      <div className="ml-bus"><button type="button" className="ml-bar" onClick=${() => openModal('source', { k: 'cash' })} aria-label=${'النقد الآن ' + money(d.cash) + '. عرض مصدره'}>
-        <span className="t">النقد الآن</span><span className="v">${money(d.cash)}</span>
-        <span className="n">${net >= 0 ? 'زاد' : 'نقص'} في الفترة ${money(Math.abs(net))}</span>
-        ${x.adj ? html`<span className="n">منها تسويات ${money(x.adj)}</span>` : null}</button></div>
-      <div className="ml-side out"><p className="ml-cap">خرج</p>
-        ${feed('out', 'الرواتب', x.sal, null, () => go('expenses', 'tab:pays'))}
-        ${feed('out', 'الموردون والمصروفات', x.exp, lateN(x.lateBills), () => (x.lateBills.length ? go('liabilities') : go('expenses', 'tab:pays')), x.lateBills.length > 0)}
-        ${feed('out', 'للشركاء', x.par, lateN(x.latePart), () => (x.latePart.length ? go('liabilities') : go('partners')), x.latePart.length > 0)}
-      </div>
+      <ul className="jc-rows">${rows.map((r) => html`<li key=${r[0]} className=${r[2] ? 'bad' : ''}>${r[3] ? html`<button type="button" onClick=${r[3]}><span>${r[0]}</span><span className="num">${r[1]}</span></button>` : html`<span>${r[0]}</span><span className="num">${r[1]}</span>`}</li>`)}</ul>
     </div>
-    ${edit ? html`<div className="ml-foot"><span className="lead">سجّل ما حدث بكلماتك:</span>
-      <button className="btn primary" onClick=${() => openModal('expense', { quick: 'expense' })}><${Icon} n="plus" s=${16} />صرفت</button>
-      <button className="btn" onClick=${() => openModal('collection', { quick: 'collection' })}>استلمت من العميل</button>
-      <button className="btn" onClick=${() => openModal('payPick', {})}>سددت فاتورة</button>
-      <button className="btn" onClick=${() => openModal('contribution', {})}>الشريك دفع</button></div>` : null}
-  </section>`;
+    ${chart}
+  </article>`;
+}
+function OwnerHome({ d, from, to }) {
+  const app = useApp(); const { state: s, go, can, role, openModal } = app;
+  const t = today();
+  const staff = role === 'manager' || role === 'accountant';
+  const edit = can('edit');
+  const series = useMemo(() => G.monthlySeries(s, 6), [s]);
+  const ml = series.map((m) => monthL(m.key));
+  const ex = useMemo(() => ({ afterNear: G.explain(s, 'afterNear', from, to), payables: G.explain(s, 'payables', from, to), dist: G.explain(s, 'distributable', from, to) }), [s, from, to]);
+  const calcs = s.extracts.map((x) => Object.assign({ x }, G.extractCalc(s, x))).filter((c) => !['cancelled', 'rejected'].includes(c.display));
+  const appr = calcs.filter((c) => c.isApproved);
+  const nowC = G.sum(appr, (c) => c.dueNow), held = G.sum(appr, (c) => c.retentionHeld);
+  const cards = useMemo(() => ownerCards(s, d, ex, nowC, held, { from, to }), [s, d, ex, nowC, held, from, to]);
+  const card = (k) => cards.find((c) => c.key === k);
+  const items = useMemo(() => (staff ? inboxItems(s, app.can) : []), [s, role]);
+  const overdue = appr.filter((c) => c.overdue);
+  const overdueRecv = G.sum(overdue, (c) => c.dueNow);
+  const lateOb = items.filter((i) => i.g === 'late' && i.id.startsWith('ob-'));
+  const lateOwe = G.sum(lateOb, (i) => i.amount);
+  const pending = s.expenses.filter((e) => e.status === 'pending');
+  const mv = useMemo(() => G.cashMovements(s, t), [s]);
+  const collectedP = G.r2(G.sum(mv.filter((m) => m.kind === 'collection' && m.date >= from && m.date <= to), (m) => m.amount));
+  const submittedN = calcs.filter((c) => c.x.status === 'submitted').length;
+  const nTxt = (n, one, two, many) => (n === 1 ? one : n === 2 ? two : n + ' ' + many);
+  const projects = useMemo(() => s.projects.map((p) => Object.assign({ p }, G.projectStats(s, p, t))).filter((x) => x.grossRevenue > 0 || x.cost > 0).sort((a, b) => b.revenue - a.revenue).slice(0, 5), [s]);
+  const recent = mv.filter((m) => !m.reversal && m.kind !== 'transfer').slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 6);
+  const KL = { collection: 'تحصيل', payment: 'مصروف', contribution: 'من شريك', settlement: 'لشريك', adjustment: 'تسوية' };
+  const op = d.pnl.opProfit, rev = d.pnl.revenue;
+  return html`<div className="home">
+    <div className="jc-grid">
+      <${JCard} icon="wallet" title="البنك والصندوق" c=${card('cash')}
+        rows=${d.accts.slice(0, 3).map((a) => [a.name, money(a.balance)]).concat(d.accts.length > 3 ? [['حسابات أخرى', money(G.sum(d.accts.slice(3), (a) => a.balance))]] : [])}
+        acts=${staff ? [['كشف الحسابات', () => go('accounts')]] : []}
+        chart=${html`<${MiniBars} values=${series.map((m) => m.cashEnd)} labels=${ml} color="var(--primary)" />`} />
+      <${JCard} icon="extracts" title="المستخلصات والتحصيل" c=${card('recv')} bad=${overdueRecv > 0}
+        rows=${[['متأخر السداد', overdue.length ? money(overdueRecv) : '—', overdueRecv > 0, overdue.length ? () => go('inbox') : null], ['قيد اعتماد العميل', money(d.submitted) + (submittedN ? ' (' + submittedN + ')' : ''), false, () => openModal('source', { k: 'submitted' })], ['محصّل في الفترة', money(collectedP)]]}
+        acts=${edit ? [['سجّل تحصيل', () => openModal('collection', { quick: 'collection' })], ['مستخلص جديد', () => go('extracts', 'new:extract')]] : []}
+        chart=${html`<${MiniBars} values=${series.map((m) => m.collected)} labels=${ml} color="var(--cyan-ink)" />`} />
+      <${JCard} icon="expenses" title="المصروفات والفواتير" c=${card('pay')} bad=${lateOwe > 0}
+        rows=${[['التزامات متأخرة', lateOb.length ? money(lateOwe) + ' (' + lateOb.length + ')' : '—', lateOwe > 0, lateOb.length ? () => go('inbox') : null], ['طلبات تنتظر الاعتماد', pending.length ? nTxt(pending.length, 'طلب واحد', 'طلبان', 'طلبات') : '—', false, pending.length ? () => go('inbox') : null], ['مصروفات الفترة', money(d.pnl.opex)]]}
+        acts=${edit ? [['صرفت', () => openModal('expense', { quick: 'expense' })], ['سددت فاتورة', () => openModal('payPick', {})]] : []}
+        chart=${html`<${MiniBars} values=${series.map((m) => m.opex)} labels=${ml} color="var(--warn)" />`} />
+      <${JCard} icon="reports" title="الربح" c=${card('op')}
+        rows=${[['الإيرادات المعتمدة', money(rev)], ['المصروفات التشغيلية', money(d.pnl.opex)], ['هامش الربح', rev ? pct(op / rev) : '—', op < 0]]}
+        acts=${[['التقارير', () => go('reports')]]}
+        chart=${html`<${MiniBars} values=${series.map((m) => G.r2(m.revenue - m.opex))} labels=${ml} color="var(--ok)" />`} />
+    </div>
+    <div className="home-row r21">
+      ${staff ? html`<section className="panel home-inbox" aria-label="يحتاج منك">
+        <div className="panel-h"><h2>يحتاج منك</h2>${items.length ? html`<button className="btn ghost sm" onClick=${() => go('inbox')}>عرض الكل (${items.length})</button>` : null}</div>
+        ${items.length ? html`<ul className="hi-list">${items.slice(0, 6).map((x) => html`<li key=${x.id}><span className=${'ib-tag ' + INBOX_G[x.g][1]}>${x.tag || INBOX_G[x.g][0]}</span><span className="hi-t"><b>${x.title}</b><small>${x.sub}</small></span><span className="hi-v num">${money(x.amount)}</span><button className="btn sm" onClick=${() => x.act[1](app)}>${x.act[0]}</button></li>`)}</ul>`
+        : html`<div className="hi-empty"><${Icon} n="check" s=${22} /><p>لا شيء ينتظرك الآن.</p></div>`}
+      </section>` : html`<${Panel} title="الدخل والمصروف" sub="آخر ستة أشهر"><${MonthChart} series=${series} /><//>`}
+      <${Panel} title="المصروفات حسب الفئة" sub="الفترة المختارة — قبل الضريبة"><${CatBars} byCat=${d.pnl.byCat} /><//>
+    </div>
+    <div className="home-row r21">
+      <section className="panel" aria-label="أداء المشاريع">
+        <div className="panel-h"><h2>أداء المشاريع</h2><span className="sub">منذ البداية — قبل الضريبة</span></div>
+        ${projects.length ? html`<div className="tbl-wrap"><table className="pj-table"><thead><tr><th>المشروع</th><th>الإيراد</th><th>التكلفة</th><th>الربح</th><th>الهامش</th></tr></thead>
+          <tbody>${projects.map((x) => { const pr = G.r2(x.revenue - x.cost); const m = x.revenue > 0 ? pr / x.revenue : null; return html`<tr key=${x.p.id}><td><button type="button" className="link" onClick=${() => go('projects')}>${x.p.name}</button><small>${x.p.code}</small></td><td className="num">${money0(x.revenue)}</td><td className="num">${money0(x.cost)}</td><td className=${'num' + (pr < 0 ? ' neg' : '')}>${money0(pr)}</td>
+            <td><span className="mg"><span className="mg-bar"><span style=${{ width: (m == null ? 0 : Math.max(0, Math.min(1, m)) * 100) + '%', background: m != null && m < 0 ? 'var(--err)' : 'var(--ok)' }}></span></span><span className="num">${m == null ? '—' : pct(m)}</span></span></td></tr>`; })}</tbody></table></div>`
+        : html`<p className="small muted" style=${{ margin: 0 }}>لا توجد مستخلصات معتمدة أو مصروفات مرتبطة بمشروع بعد.</p>`}
+      </section>
+      <section className="panel" aria-label="آخر الحركات">
+        <div className="panel-h"><h2>آخر الحركات النقدية</h2>${staff ? html`<button className="btn ghost sm" onClick=${() => go('accounts')}>الكل</button>` : null}</div>
+        ${recent.length ? html`<ul className="mv-list">${recent.map((m) => html`<li key=${m.id}><span className="mv-t"><b>${m.desc || m.ref || KL[m.kind] || ''}</b><small>${KL[m.kind] || ''} · ${sd(m.date)}</small></span><span className=${'mv-v num ' + (m.amount < 0 ? 'out' : 'in')}>${m.amount < 0 ? '−' : '+'}${money(Math.abs(m.amount))}</span></li>`)}</ul>`
+        : html`<p className="small muted" style=${{ margin: 0 }}>لا حركات نقدية بعد.</p>`}
+      </section>
+    </div>
+  </div>`;
 }
 function Dashboard({ forceMode }) {
   const { state: s, go, openModal, role } = useApp();
@@ -6974,8 +7109,7 @@ function Dashboard({ forceMode }) {
     ${s.meta && s.meta.clean && !s.expenses.length && !s.extracts.length && !s.contributions.length ? html`<${StartGuide} />` : null}
     <div className="row period-row">${forceMode ? null : html`<${Seg} value=${mode} onChange=${setMode} options=${[['owner', 'وضع صاحب العمل'], ['full', 'العرض التفصيلي']]} label="طريقة العرض" />`}<${Seg} value=${pk} onChange=${setPk} options=${PERIODS} label="الفترة" /><span className="small muted">${fdate(from)} — ${fdate(to)}</span><span className="sp"></span>
       <span className="small muted">الأرصدة والالتزامات حتى اليوم؛ الربح والتدفقات للفترة المختارة. اضغط أي رقم لعرض مصدره.</span></div>
-    <${MoneyLine} d=${d} from=${from} to=${to} />
-    ${mode === 'owner' ? html`<${OwnerView} d=${d} from=${from} to=${to} />` : html`<${Fragment}>
+    ${mode === 'owner' ? html`<${OwnerHome} d=${d} from=${from} to=${to} />` : html`<${Fragment}>
 
 
     <section className="panel cash-hero" aria-label="الوضع النقدي">
@@ -10083,6 +10217,7 @@ const R_M = ['manager'], R_MA = ['manager', 'accountant'], R_MAP = ['manager', '
 const NAV = [
   ['dashboard', 'لوحة صاحب العمل', Dashboard, R_MAP, 'home', { forceMode: 'owner' }],
   ['alerts', 'كل التنبيهات', Alerts, R_MA, 'home'],
+  ['inbox', 'يحتاج منك', Inbox, R_MA, 'home'],
   ['projects', 'المشاريع والمهام', Projects, R_MA, 'ops'],
   ['faults', 'الأعطال والطوارئ', Projects, R_MA, 'ops', { focus: 'tab:faults' }],
   ['technicians', 'الفنيون والموارد البشرية', Technicians, R_MA, 'ops'],
@@ -10110,14 +10245,14 @@ const NAV = [
    الصفحات ومفاتيحها وصلاحياتها في NAV كما هي؛ هذا ترتيب عرض فقط. الأعطال والمراجعة والأدوات والتنبيهات
    تبقى روابط تعمل وتفتح داخل صفحتها الأم (المشاريع، التقارير، اللوحة). */
 const SIDE = [
-  [null, ['dashboard']],
+  [null, ['dashboard', 'inbox']],
   ['العمليات', ['projects', 'extracts', 'expenses', 'accounts']],
   ['الشركاء', ['partners', 'loans', 'liabilities', 'distributions']],
   ['الموارد', ['technicians', 'vehicles']],
   [null, ['analytics', 'reports', 'settings', 'data']]
 ];
-const SHORT = { dashboard: 'لوحة التحكم', projects: 'المشاريع والمهام', extracts: 'المستخلصات', expenses: 'المصروفات', accounts: 'الحسابات', partners: 'الشركاء', loans: 'القروض والسلف', liabilities: 'الالتزامات', distributions: 'الأرباح والتوزيعات', technicians: 'العمالة', vehicles: 'المركبة', analytics: 'التحليل المالي', reports: 'التقارير', settings: 'الإعدادات', data: 'البيانات' };
-const SIDE_IC = { dashboard: 'dashboard', projects: 'projects', extracts: 'extracts', expenses: 'expenses', accounts: 'wallet', partners: 'partners', loans: 'transfer', liabilities: 'liabilities', distributions: 'distributions', technicians: 'technicians', vehicles: 'vehicles', analytics: 'distributions', reports: 'reports', settings: 'settings', data: 'copy' };
+const SHORT = { dashboard: 'لوحة التحكم', inbox: 'يحتاج منك', projects: 'المشاريع والمهام', extracts: 'المستخلصات', expenses: 'المصروفات', accounts: 'الحسابات', partners: 'الشركاء', loans: 'القروض والسلف', liabilities: 'الالتزامات', distributions: 'الأرباح والتوزيعات', technicians: 'العمالة', vehicles: 'المركبة', analytics: 'التحليل المالي', reports: 'التقارير', settings: 'الإعدادات', data: 'البيانات' };
+const SIDE_IC = { dashboard: 'dashboard', inbox: 'check', projects: 'projects', extracts: 'extracts', expenses: 'expenses', accounts: 'wallet', partners: 'partners', loans: 'transfer', liabilities: 'liabilities', distributions: 'distributions', technicians: 'technicians', vehicles: 'vehicles', analytics: 'distributions', reports: 'reports', settings: 'settings', data: 'copy' };
 const SIDE_OF = { alerts: 'dashboard', faults: 'projects', review: 'reports', tools: 'reports', acceptance: 'reports', health: 'reports', advanced: 'reports', data: 'settings' };
 // عناصر القائمة لكل دور: «البيانات» تظهر وحدها للمحاسب لأن الإعدادات للمدير فقط وتضمّها
 function sideFor(role) {
@@ -10391,6 +10526,157 @@ function SaveAlert({ e, toast, onClose }) {
 function SiteFoot() {
   return html`<footer className="site-foot"><div>البيانات محفوظة في متصفحك على هذا الجهاز فقط ولا تُرسل إلى أي خادم. لنقلها إلى جهاز آخر صدّر نسخة احتياطية واستعدها هناك.</div>${window.GX_CLEAN_START ? html`<div><a className="link" href="usage.html">دليل الاستخدام وحفظ البيانات</a></div>` : null}<div className="site-credit">إعداد وتطوير م. سعود بن خضر الرشيدي</div></footer>`;
 }
+/* ======================= v28: «اكتب ما حدث» و«يحتاج منك» =======================
+   مستلهم من شريط الأوامر في Linear وصندوق المهام في Ramp وQonto.
+   لا منطق مالي هنا: الجملة تُفهم بقواعد بسيطة داخل المتصفح ثم يُفتح النموذج الأصلي معبّأً،
+   والمستخدم يراجعه ويحفظه، والحفظ يمر بعمليات المحرك نفسها. */
+const CMD_AR = (t) => String(t || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+  .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/٫/g, '.').replace(/[٬,]/g, '').trim();
+// الأرقام في الجملة: «50 الف» = 50000، «الف» وحدها = 1000. الرقم بعد «مستخلص/رقم/#» مرجع لا مبلغ.
+function cmdNumbers(n) {
+  const out = []; const re = /(\d+(?:\.\d+)?)\s*(مليون|الاف|الف)?|(مليون|الاف|الف)/g; let m;
+  while ((m = re.exec(n))) {
+    const num = m[1], mul = m[2] || m[3];
+    const before = n.slice(Math.max(0, m.index - 9), m.index);
+    const ref = !!num && !mul && /(مستخلص|رقم|#|-)\s*$/.test(before);
+    out.push({ v: (num ? Number(num) : 1) * (mul === 'مليون' ? 1e6 : mul ? 1000 : 1), ref, raw: num || '' });
+  }
+  return out;
+}
+const CMD_CATS = [
+  ['الوقود', /(وقود|بنزين|ديزل|عبيت|محطه)/],
+  ['الرواتب والأجور', /(راتب|رواتب|اجور|اجره)/],
+  ['صيانة المركبات', /(ورشه|زيت|كفر|اطار|بنشر|صيانه\s*(ال)?(سياره|مركبه|ونيت))/],
+  ['الأدوات والمعدات', /(ادوات|معدات|عده)/],
+  ['الاتصالات والإنترنت', /(جوال|انترنت|اتصالات|شريحه|باقه)/],
+  ['التأمين', /تامين/],
+  ['مستلزمات التشغيل', /(مستلزمات|كابل|نهايات|مواد)/],
+  ['المصروفات الإدارية', /(قرطاسيه|طباعه|اداري)/]
+];
+// يحوّل الجملة إلى اقتراحات: [{ id, kind, title, sub, run }]. لا يُحفظ شيء من هنا.
+function parseCmd(s, text, ctx) {
+  const { openModal, go, can, role } = ctx;
+  const n = CMD_AR(text); if (n.length < 2) return [];
+  const out = []; const nums = cmdNumbers(n);
+  const amt = nums.filter((x) => !x.ref).reduce((a, x) => Math.max(a, x.v), 0) || 0;
+  const refs = nums.filter((x) => x.ref).map((x) => x.raw);
+  const edit = can('edit');
+  const vR = s.settings.vatRate == null || s.settings.vatRate === '' ? 15 : Number(s.settings.vatRate);
+  const vatOn = G.vatRegAt(s, today());
+  const partner = s.partners.find((p) => p.name.split(/\s+/).filter((w) => w.length > 2).some((w) => n.includes(CMD_AR(w))));
+  const saysPartner = /(الشريك|شريك)/.test(n) || !!partner;
+  const cat = (CMD_CATS.find(([c, re]) => re.test(n) && (s.settings.categories || []).includes(c)) || [])[0] || '';
+  const mny = amt ? money(amt) + ' ر.س' : '';
+  // 1) الشريك
+  if (edit && saysPartner && /(دفع|حول|اودع|ساهم|اقرض|قرض|سلف|راس مال|راسمال)/.test(n)) {
+    const pid = partner ? partner.id : '';
+    const who = partner ? partner.name : 'الشريك';
+    if (/(عن|نيابه|فاتوره|مصروف)/.test(n)) out.push({ id: 'p-exp', kind: 'مصروف', title: who + ' دفع مصروفاً عن المؤسسة' + (mny ? ' — ' + mny : ''), sub: 'يُسجَّل المصروف مرة واحدة ويُثبت مستحق للشريك', run: () => openModal('expense', { preset: { amount: amt || '', category: cat, desc: text.trim(), funding: 'partner', partnerId: pid, vat: 0 } }) });
+    const types = /(اقرض|قرض)/.test(n) ? [['loan', 'قرض للمؤسسة']] : /سلف/.test(n) ? [['advance', 'سلفة مؤقتة']] : /(ساهم|راس مال|راسمال)/.test(n) ? [['capital', 'زيادة رأس المال']] : [['capital', 'زيادة رأس المال'], ['loan', 'قرض للمؤسسة']];
+    types.forEach(([t, l]) => out.push({ id: 'p-' + t, kind: 'شريك', title: who + ': ' + l + (mny ? ' — ' + mny : ''), sub: types.length > 1 ? 'اختر النوع الصحيح: رأس المال لا يُرد، والقرض يُرد' : 'سند مساهمة بعد الحفظ', run: () => openModal('contribution', { partnerId: pid, type: t, amount: amt || '' }) }));
+  }
+  // 2) سداد فاتورة
+  if (edit && /(سددت|سداد|سدد)/.test(n)) {
+    const bills = s.expenses.filter((e) => e.status === 'approved' && G.expenseCalc(s, e).remaining > 0);
+    const hit = bills.filter((e) => { const v = CMD_AR(e.vendor + ' ' + e.desc + ' ' + e.no); return n.split(/\s+/).some((w) => w.length > 2 && !/(سددت|سداد|سدد|فاتوره|ريال)/.test(w) && v.includes(w)); });
+    hit.slice(0, 3).forEach((e) => out.push({ id: 'pay-' + e.id, kind: 'سداد', title: e.no + ' — ' + (e.vendor || e.desc), sub: 'المتبقي ' + money(G.expenseCalc(s, e).remaining) + ' ر.س', run: () => openModal('pay', { e, quick: 'pay' }) }));
+    out.push({ id: 'paypick', kind: 'سداد', title: hit.length ? 'اختر فاتورة أخرى' : 'اختر الفاتورة التي سددتها', sub: bills.length + ' فاتورة غير مسددة', run: () => openModal('payPick', {}) });
+  }
+  // 3) تحصيل من العميل
+  if (edit && !saysPartner && /(استلمت|قبضت|حصلت|تحصيل|وصلني|وصل|من العميل)/.test(n)) {
+    const ex = s.extracts.filter((x) => { const c = G.extractCalc(s, x); return c.isApproved && c.collectLimit > 0; });
+    const pick = refs.length ? ex.filter((x) => refs.some((r) => String(x.no).replace(/\D/g, '').replace(/^0+/, '').endsWith(r.replace(/^0+/, '')))) : [];
+    const list = (pick.length ? pick : ex).slice().sort((a, b) => { const la = G.extractCalc(s, a).collectLimit, lb = G.extractCalc(s, b).collectLimit; return amt ? ((lb >= amt) - (la >= amt)) || Math.abs(la - amt) - Math.abs(lb - amt) : 0; }).slice(0, 3);
+    if (!list.length) out.push({ id: 'col-none', kind: 'تحصيل', title: 'لا يوجد مستخلص معتمد ينتظر التحصيل', sub: 'اعتمد المستخلص أولاً من صفحة المستخلصات', run: () => go('extracts') });
+    list.forEach((x) => out.push({ id: 'col-' + x.id, kind: 'تحصيل', title: x.no + ' — ' + prName(s, x.projectId) + (mny ? ' — ' + mny : ''), sub: 'المتبقي للتحصيل ' + money(G.extractCalc(s, x).collectLimit) + ' ر.س' + (amt && amt > G.extractCalc(s, x).collectLimit ? ' — أقل من المبلغ المكتوب' : ''), run: () => openModal('collection', { x, amount: amt || '', quick: 'collection' }) }));
+  }
+  // 4) مصروف
+  if (edit && !out.some((o) => o.kind === 'مصروف') && (/(صرفت|دفعت|اشتريت|شريت|عبيت|خرج)/.test(n) || (amt && /مصروف/.test(n)) || (cat && amt && !out.length))) {
+    const clean = text.replace(/[\d٠-٩۰-۹.,٬٫]+/g, ' ').replace(/(^|\s)(صرفت|دفعت|اشتريت|شريت|عبّيت|عبيت|ريال|ر\.?س|ألف|الف|آلاف|الاف|مليون)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+    const base = { category: cat, desc: clean || cat || text.trim() };
+    const label = (cat ? cat : 'مصروف') + (mny ? ' — ' + mny : '');
+    if (amt && vatOn && cat !== 'الرواتب والأجور') {
+      const net = G.r2(amt / (1 + vR / 100));
+      out.push({ id: 'exp-inc', kind: 'مصروف', title: label + ' شامل الضريبة', sub: 'قبل الضريبة ' + money(net) + ' + ضريبة ' + money(G.r2(amt - net)), run: () => openModal('expense', { preset: Object.assign({ amount: net, vat: G.r2(amt - net) }, base) }) });
+      out.push({ id: 'exp-net', kind: 'مصروف', title: label + ' قبل الضريبة', sub: 'تُضاف ضريبة ' + vR + '%: الإجمالي ' + money(G.r2(amt * (1 + vR / 100))), run: () => openModal('expense', { preset: Object.assign({ amount: amt }, base) }) });
+    } else out.push({ id: 'exp', kind: 'مصروف', title: label, sub: cat === 'الرواتب والأجور' ? 'بلا ضريبة' : 'يفتح نموذج المصروف معبّأً', run: () => openModal('expense', { preset: Object.assign({ amount: amt || '' }, cat === 'الرواتب والأجور' || !vatOn ? { vat: 0 } : {}, base) }) });
+  }
+  // 5) الصفحات
+  routeFor(role).filter((x) => !x[6]).forEach((x) => { const lb = SHORT[x[0]] || x[1]; if (CMD_AR(lb + ' ' + x[1]).includes(n)) out.push({ id: 'go-' + x[0], kind: 'صفحة', title: 'فتح ' + lb, sub: x[1], run: () => go(x[0]) }); });
+  // 6) السجلات (البحث السريع السابق)
+  if (n.length >= 2) {
+    const k = text.trim(); const rec = [];
+    s.extracts.forEach((x) => { if ((x.no + ' ' + prName(s, x.projectId)).includes(k)) rec.push(['extracts', x.id, x.no + ' — ' + prName(s, x.projectId), 'مستخلص']); });
+    s.expenses.forEach((e) => { if ((e.no + ' ' + e.desc + ' ' + e.vendor).includes(k)) rec.push(['expenses', e.id, e.no + ' — ' + e.desc, 'مصروف']); });
+    s.partners.forEach((p) => { if (p.name.includes(k)) rec.push(['partners', p.id, p.name, 'شريك']); });
+    s.projects.forEach((p) => { if ((p.code + ' ' + p.name).includes(k)) rec.push(['projects', null, p.name, 'مشروع']); });
+    rec.slice(0, 5).forEach((r, i) => out.push({ id: 'rec-' + i, kind: r[3], title: r[2], sub: 'فتح السجل', run: () => go(r[0], r[1]) }));
+  }
+  return out.slice(0, 9);
+}
+const CMD_EX = ['صرفت 230 وقود', 'استلمت 50 ألف من العميل', 'سددت فاتورة', 'الشريك أقرض 20 ألف', 'المصروفات'];
+function CommandBar({ onClose }) {
+  const app = useApp();
+  const [q, setQ] = useState(''); const [i, setI] = useState(0);
+  const inRef = useRef(null); const back = useRef(document.activeElement);
+  const res = useMemo(() => parseCmd(app.state, q, app), [q, app.state, app.role]);
+  useEffect(() => { setI(0); }, [q]);
+  useEffect(() => { const t = setTimeout(() => inRef.current && inRef.current.focus(), 0); return () => { clearTimeout(t); try { back.current && back.current.focus && back.current.focus(); } catch (e) {} }; }, []);
+  const run = (r) => { if (!r) return; onClose(); setTimeout(r.run, 0); };
+  const key = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); onClose(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.min(res.length - 1, x + 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setI((x) => Math.max(0, x - 1)); }
+    else if (e.key === 'Enter') { e.preventDefault(); run(res[i]); }
+    else if (e.key === 'Tab') e.preventDefault();
+  };
+  return html`<div className="cmd-scrim" onMouseDown=${(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="cmd" role="dialog" aria-modal="true" aria-label="اكتب ما حدث">
+      <div className="cmd-in"><${Icon} n="search" s=${18} /><input ref=${inRef} value=${q} onInput=${(e) => setQ(e.target.value)} onKeyDown=${key} placeholder="اكتب ما حدث… مثل: صرفت 230 وقود" aria-label="اكتب ما حدث" role="combobox" aria-expanded=${res.length > 0} aria-controls="cmd-list" aria-activedescendant=${res[i] ? 'cmd-' + res[i].id : undefined} autoComplete="off" spellCheck=${false} /><kbd>Esc</kbd></div>
+      ${q.trim().length < 2 ? html`<div className="cmd-help"><p>اكتب بكلامك، ونفتح لك النموذج معبّأً لتراجعه وتحفظه. لا يُسجَّل شيء قبل أن تضغط حفظ.</p>
+        <div className="cmd-ex">${CMD_EX.map((x) => html`<button key=${x} type="button" onClick=${() => { setQ(x); inRef.current && inRef.current.focus(); }}>${x}</button>`)}</div></div>`
+      : res.length ? html`<ul className="cmd-list" id="cmd-list" role="listbox">${res.map((r, k) => html`<li key=${r.id} id=${'cmd-' + r.id} role="option" aria-selected=${k === i} className=${k === i ? 'on' : ''} onMouseEnter=${() => setI(k)} onMouseDown=${(e) => e.preventDefault()} onClick=${() => run(r)}>
+          <span className="cmd-k">${r.kind}</span><span className="cmd-t"><b>${r.title}</b><small>${r.sub}</small></span>${k === i ? html`<kbd>Enter</kbd>` : null}</li>`)}</ul>`
+      : html`<div className="cmd-help"><p>لم أفهم «${q}». ابدأ بفعل: صرفت، استلمت، سددت، الشريك دفع — أو اكتب اسم صفحة أو رقم فاتورة.</p></div>`}
+    </div></div>`;
+}
+
+/* «يحتاج منك»: كل ما ينتظر قراراً أو إجراءً في قائمة واحدة، بزر واحد لكل بند.
+   البنود من حسابات المحرك نفسها (المصروفات المعلقة، الالتزامات، تأخر المستخلص، المستند الناقص). */
+const lateTag = (d) => 'متأخر ' + (d === 1 ? 'يوماً' : d === 2 ? 'يومين' : d <= 10 ? d + ' أيام' : d + ' يوماً');
+function inboxItems(s, can) {
+  const t = today(); const items = [];
+  const dl = G.docLimit(s.settings);
+  s.expenses.filter((e) => e.status === 'pending').forEach((e) => { const c = G.expenseCalc(s, e); items.push({ id: 'pe-' + e.id, g: 'decide', title: 'طلب مصروف ينتظر اعتمادك', sub: e.no + ' — ' + e.desc + (e.vendor ? ' — ' + e.vendor : ''), amount: c.total, date: e.date, act: can('approveExpense') ? ['راجع واعتمد', (o) => o.openModal('review', { e })] : ['فتح', (o) => o.go('expenses', e.id)] }); });
+  if (can('edit')) oblRows(s).filter((o) => o.remaining > 0 && o.due && (o.src !== 'vat' || can('settings'))).forEach((o) => {
+    const d = G.daysBetween(t, o.due);
+    if (d > 7) return;
+    items.push({ id: 'ob-' + o.src + o.id, g: d < 0 ? 'late' : 'soon', tag: d < 0 ? lateTag(-d) : d === 0 ? 'اليوم' : d === 1 ? 'غداً' : 'بعد ' + d + ' أيام', title: o.type + (o.party ? ' — ' + o.party : ''), sub: o.label + (o.ref ? ' — ' + o.ref : ''), amount: o.remaining, date: o.due, act: [o.src === 'scheduled' ? 'سجّل الفاتورة' : 'سدّد', (x) => openOblPay(s, o, x.openModal)] });
+  });
+  s.extracts.forEach((x) => { const c = G.extractCalc(s, x); if (c.overdue && c.collectLimit > 0) items.push({ id: 'ex-' + x.id, g: 'late', tag: lateTag(G.daysBetween(x.dueDate, t)), title: 'العميل لم يسدد المستخلص ' + x.no, sub: prName(s, x.projectId) + ' — موعد السداد ' + fdate(x.dueDate), amount: c.dueNow, date: x.dueDate, act: can('edit') ? ['سجّل التحصيل', (o) => o.openModal('collection', { x, quick: 'collection' })] : ['فتح', (o) => o.go('extracts', x.id)] }); });
+  s.expenses.filter((e) => e.status === 'approved' && !e.docRef && !e.receipt).forEach((e) => { const c = G.expenseCalc(s, e); if (G.C(c.total) >= G.C(dl)) items.push({ id: 'dc-' + e.id, g: 'missing', title: 'مصروف بلا فاتورة أو صورة', sub: e.no + ' — ' + e.desc, amount: c.total, date: e.date, act: ['أرفق المستند', (o) => o.go('expenses', e.id)] }); });
+  const order = { late: 0, decide: 1, soon: 2, missing: 3 };
+  return items.sort((a, b) => order[a.g] - order[b.g] || String(a.date || '').localeCompare(String(b.date || '')));
+}
+const INBOX_G = { late: ['متأخر', 'err'], decide: ['ينتظر قرارك', 'warn'], soon: ['خلال 7 أيام', 'info'], missing: ['ناقص', 'gray'] };
+function Inbox() {
+  const app = useApp(); const { state: s, can } = app;
+  const all = useMemo(() => inboxItems(s, can), [s, app.role]);
+  const [g, setG] = useState('');
+  const rows = all.filter((x) => !g || x.g === g);
+  const cnt = (k) => all.filter((x) => x.g === k).length;
+  if (!all.length) return html`<div className="panel inbox-empty"><${Icon} n="check" s=${28} /><h2>لا شيء ينتظرك الآن</h2><p>كل الطلبات معتمدة، ولا التزامات متأخرة أو مستحقة خلال 7 أيام، ولا مستندات ناقصة.</p><button className="btn" onClick=${() => app.go('dashboard')}>العودة إلى لوحة التحكم</button></div>`;
+  return html`<div className="panel inbox">
+    <div className="inbox-head"><p>${all.length} ${all.length === 1 ? 'بند' : all.length === 2 ? 'بندان' : all.length <= 10 ? 'بنود' : 'بنداً'} تحتاج إجراءً منك. ابدأ من الأعلى: المتأخر أولاً.</p>
+      <${Seg} value=${g} onChange=${setG} options=${[['', 'الكل ' + all.length]].concat(Object.keys(INBOX_G).filter((k) => cnt(k)).map((k) => [k, INBOX_G[k][0] + ' ' + cnt(k)]))} /></div>
+    <ul className="inbox-list">${rows.map((x) => html`<li key=${x.id} className=${'ib ' + x.g}>
+      <span className=${'ib-tag ' + INBOX_G[x.g][1]}>${x.tag || INBOX_G[x.g][0]}</span>
+      <div className="ib-t"><b>${x.title}</b><small>${x.sub}</small></div>
+      <span className="ib-v num">${money(x.amount)}</span>
+      <button className="btn sm" onClick=${() => x.act[1](app)}>${x.act[0]}</button></li>`)}</ul>
+  </div>`;
+}
+
 function App() {
   const init = useMemo(loadInitial, []);
   const [state, setStateRaw] = useState(init.s);
@@ -10401,6 +10687,7 @@ function App() {
   const [mobOpen, setMobOpen] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [modal, setModal] = useState(null);
+  const [cmd, setCmd] = useState(false);
   // الإجراءات السريعة: بعد الحفظ تبقى داخل القسم مع رسالة نجاح وخيارات «إضافة عملية أخرى» و«عرض السجل»
   const [quick, setQuick] = useState(null);
   const lastOkRef = useRef(null);
@@ -10493,8 +10780,14 @@ function App() {
     window.addEventListener('storage', f); return () => window.removeEventListener('storage', f);
   }, [nav.page]);
   const confirm = (c) => setConf(c);
+  // Ctrl+K أو ⌘K يفتح «اكتب ما حدث» من أي صفحة (ليس في بوابة الفني ولا واجهة الشريك)
+  useEffect(() => {
+    const f = (e) => { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) { if (role === 'technician' || role === 'partner') return; e.preventDefault(); setModal(null); setCmd((x) => !x); } };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  }, [role]);
   const ctx = { state, setState, guard, act, role, setRole, can, go, toast, openModal, openDoc: setDoc, confirm, registerModal, theme, setTheme, isDark, notice };
   const alertsN = useMemo(() => uiAlerts(state).filter((a) => a.sev === 'danger' || a.sev === 'warning').length, [state]);
+  const inboxN = useMemo(() => (role === 'manager' || role === 'accountant' ? inboxItems(state, can).length : 0), [state, role]);
   const cur = NAV.find((n) => n[0] === page);
   const Page = cur[2];
   const pageProps = Object.assign({ focus: nav.focus }, cur[5] || {});
@@ -10504,6 +10797,7 @@ function App() {
   const ModalC = modal ? MODALS[modal.k] : null;
   const overlays = html`
     ${ModalC ? html`<${ModalC} ...${modal.p} onClose=${closeModal} />` : null}
+    ${cmd ? html`<${CommandBar} onClose=${() => setCmd(false)} />` : null}
     ${doc ? html`<${DocModal} d=${doc} onClose=${() => setDoc(null)} />` : null}
     ${conf ? html`<${Confirm} title=${conf.title} typed=${conf.typed} confirmLabel=${conf.label} danger=${conf.danger} onClose=${() => setConf(null)} onConfirm=${() => { const c = conf; const r = c.run(); if (!r || r.ok !== false) setConf(null); }}><p style=${{ margin: 0 }}>${conf.body}</p><//>` : null}
     <div className="toasts" aria-live="polite">${toasts.map((t) => html`<div key=${t.id} className=${'toast ' + (t.kind === 'err' ? 'err' : t.kind === 'warn' ? 'warn' : '')} role=${t.kind === 'err' ? 'alert' : 'status'}><${Icon} n=${t.kind === 'err' ? 'warn' : t.kind === 'warn' ? 'info' : 'check'} s=${16} /><span>${t.msg}</span><button aria-label="إغلاق" onClick=${() => setToasts((x) => x.filter((y) => y.id !== t.id))}><${Icon} n="x" s=${14} /></button></div>`)}</div>`;
@@ -10518,7 +10812,7 @@ function App() {
         <nav className="nav">
           ${sideFor(role).map(([sec, keys], si) => html`<${Fragment} key=${'s' + si}>
             ${sec ? html`<div className="nav-sec">${sec}</div>` : si ? html`<div className="nav-sep" aria-hidden="true"></div>` : null}
-            ${keys.map((k) => { const on = sideActive(page, role) === k; const lb = SHORT[k]; return html`<button key=${k} className=${on ? 'on' : ''} aria-current=${on ? 'page' : undefined} onClick=${() => { go(k); setMobOpen(false); }} title=${collapsed ? lb : undefined} aria-label=${collapsed ? lb : undefined}><${Icon} n=${SIDE_IC[k]} s=${18} /><span className="nav-l">${lb}</span></button>`; })}
+            ${keys.map((k) => { const on = sideActive(page, role) === k; const lb = SHORT[k]; return html`<button key=${k} className=${on ? 'on' : ''} aria-current=${on ? 'page' : undefined} onClick=${() => { go(k); setMobOpen(false); }} title=${collapsed ? lb : undefined} aria-label=${collapsed ? lb : undefined}><${Icon} n=${SIDE_IC[k]} s=${18} /><span className="nav-l">${lb}</span>${k === 'inbox' && inboxN ? html`<span className="nav-n" aria-label=${inboxN + ' بنداً'}>${inboxN}</span>` : null}</button>`; })}
           <//>`)}
         </nav>
         <div className="side-foot">
@@ -10531,7 +10825,7 @@ function App() {
           <button className="icon-btn mob-only" onClick=${() => setMobOpen(true)} aria-label="فتح القائمة" data-tip="فتح القائمة"><${Icon} n="menu" s=${18} /></button>
           <div className="top-title"><div className="crumb"><b>GRID X</b><span>/</span><span>${ROLES[role]}</span><span>/</span><span>${(sideFor(role).find((x) => x[1].includes(sideActive(page, role))) || [])[0] || SHORT[sideActive(page, role)] || curGroup[1]}</span></div><h1>${cur[1]}</h1></div>
           <div className="top-actions">
-            <${QuickSearch} go=${go} />
+            ${role !== 'partner' ? html`<button className="cmd-open" onClick=${() => setCmd(true)} aria-label="اكتب ما حدث (Ctrl+K)"><${Icon} n="search" s=${16} /><span className="cmd-open-l">اكتب ما حدث…</span><kbd className="cmd-open-k">Ctrl K</kbd></button>` : html`<${QuickSearch} go=${go} />`}
             <span className=${'save-state' + (saved.ok ? '' : ' off')}><i className="tile"></i><span>${saved.ok ? 'محفوظ محلياً' + (saved.at ? ' ' + saved.at : '') : 'لم يُحفظ'}</span></span>
             <button className="icon-btn" onClick=${toggleTheme} aria-label=${isDark ? 'تفعيل الوضع النهاري' : 'تفعيل الوضع الليلي'} data-tip=${isDark ? 'الوضع النهاري' : 'الوضع الليلي'}><${Icon} n=${isDark ? 'sun' : 'moon'} s=${18} /></button>
             ${role !== 'partner' ? html`<button className="icon-btn" onClick=${() => go('alerts')} aria-label=${'فتح التنبيهات (' + alertsN + ')'} data-tip="فتح التنبيهات"><${Icon} n="alerts" s=${18} />${alertsN ? html`<span className="dot">${alertsN}</span>` : null}</button>` : null}
