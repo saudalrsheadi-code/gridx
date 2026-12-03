@@ -1346,6 +1346,12 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 @keyframes nav-open { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 .sc-list { animation: nav-open 160ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .content > *, .nav-gb, .sc-list { animation: none; } .sc, .hk { transition: none; } }
+
+/* v31: قسم المبلغ داخل «إضافة شريك» + حساب يُنشأ تلقائياً */
+.pt-cap{border:1px solid var(--line);border-radius:12px;padding:12px 14px 6px;margin:14px 0 0;min-width:0}
+.pt-cap legend{padding:0 6px;font-weight:600;font-size:14px;color:var(--ink)}
+.acc-new{display:flex;flex-direction:column;gap:4px}
+.acc-new .hint{font-size:12.5px;color:var(--muted)}
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -6110,6 +6116,26 @@ const accOptions = (s, onlyActive = true) => G.accountBalances(s).filter((a) => 
 const defAcc = (s, type) => { const a = s.accounts.filter((x) => x.active !== false); const m = a.find((x) => x.type === type) || a[0]; return m ? m.id : ''; };
 const METHODS = ['تحويل بنكي', 'نقداً', 'شيك', 'بطاقة مدى', 'عهدة ميدانية'];
 
+/* v31: الإدخال لا يتوقف لعدم وجود حساب: إن لم يوجد حساب نشط يظهر اسم مقترح ويُنشأ الحساب به برصيد افتتاحي صفر عند الحفظ
+   (عملية saveAccount نفسها)، ثم تُسجَّل العملية عليه. لا منطق مالي جديد هنا. */
+const accKind = (m) => (m === 'نقداً' ? 'cash' : m === 'عهدة ميدانية' ? 'custody' : 'bank');
+const ACC_DEF = { bank: 'الحساب البنكي', cash: 'الصندوق النقدي', custody: 'عهدة الفنيين' };
+function AccPick({ id, value, onChange, method, newName, onName }) {
+  const { state: s } = useApp();
+  const opts = accOptions(s);
+  if (opts.length) return html`<${Sel} id=${id} value=${value} onChange=${onChange} options=${opts} />`;
+  return html`<div className="acc-new"><input id=${id} value=${newName != null ? newName : ACC_DEF[accKind(method)]} onInput=${(e) => onName(e.target.value)} /><span className="hint">لا يوجد حساب بعد؛ سيُنشأ بهذا الاسم برصيد افتتاحي صفر عند الحفظ، ويمكنك تعديله لاحقاً.</span></div>`;
+}
+function ensureAcc(act, s, f) {
+  if (f.accountId || s.accounts.some((a) => a.active !== false)) return f;
+  const name = String(f.newAcc != null && f.newAcc.trim() ? f.newAcc : ACC_DEF[accKind(f.method)]).trim();
+  const r = act('saveAccount', { name, type: accKind(f.method), opening: 0 });
+  if (!r.ok) return null;
+  const a = r.state.accounts.find((x) => x.name === name);
+  return a ? Object.assign({}, f, { accountId: a.id }) : null;
+}
+const CT_PURPOSE = { capital: 'زيادة رأس المال', loan: 'قرض للمؤسسة', advance: 'سلفة مؤقتة', in_kind: 'مساهمة غير نقدية' };
+
 /* ---------- منشئات المستندات ---------- */
 const Docs = {
   receipt(s, c) {
@@ -6224,7 +6250,7 @@ function CollectionForm({ onClose, x, amount: amount0 }) {
   const ex = s.extracts.find((e) => e.id === f.extractId);
   const c = ex ? G.extractCalc(s, ex) : null;
   const over = c && f.amount !== '' && G.C(f.amount) > G.C(c.collectLimit);
-  const submit = () => { const r = act('addCollection', f); if (r.ok) { onClose(); const col = r.state.collections.find((k) => k.id === r.id); openDoc(Docs.receipt(r.state, col)); } };
+  const submit = () => { const g = ensureAcc(act, s, f); if (!g) return; const r = act('addCollection', g); if (r.ok) { onClose(); const col = r.state.collections.find((k) => k.id === r.id); openDoc(Docs.receipt(r.state, col)); } };
   return html`<${Modal} title="تسجيل تحصيل مستخلص" onClose=${onClose} footer=${html`<button className="btn primary" onClick=${submit}>تسجيل التحصيل وإصدار سند قبض</button><button className="btn" onClick=${onClose}>إلغاء</button>`}>
     ${!approved.length && !x ? html`<${Callout} kind="warn">لا توجد مستخلصات معتمدة بأرصدة متبقية. اعتمد مستخلصاً أولاً.<//>` : null}
     <div className="form">
@@ -6237,7 +6263,7 @@ function CollectionForm({ onClose, x, amount: amount0 }) {
       </div>` : null}
       <${Field} label="مبلغ التحصيل" req id="co-a" f="amount" err=${over ? 'المبلغ أكبر من المتبقي في المستخلص. المتبقي حالياً هو: ' + money(c.collectLimit) + ' ر.س.' : null}><${MoneyIn} id="co-a" value=${f.amount} onChange=${set('amount')} /><//>
       <${Field} label="تاريخ التحصيل" req id="co-d" f="date" past><input id="co-d" type="date" value=${f.date} onInput=${set('date')} /><//>
-      <${Field} label="الحساب المستلِم" req id="co-ac" f="accountId"><${Sel} id="co-ac" value=${f.accountId} onChange=${set('accountId')} options=${accOptions(s)} /><//>
+      <${Field} label="الحساب المستلِم" req id="co-ac" f="accountId"><${AccPick} id="co-ac" value=${f.accountId} onChange=${set('accountId')} method=${f.method} newName=${f.newAcc} onName=${set('newAcc')} /><//>
       <${Field} label="طريقة الدفع" id="co-m"><${Sel} id="co-m" value=${f.method} onChange=${set('method')} placeholder=${false} options=${METHODS} /><//>
       <${Field} label="رقم المرجع / الحوالة" id="co-r" full f="ref"><input id="co-r" value=${f.ref} onInput=${set('ref')} /><//>
     </div>
@@ -6256,7 +6282,7 @@ function ExpenseForm({ onClose, e, preset, quick }) {
   const vatLow = !f.vatAuto && Number(vatVal) > 0 && Number(vatVal) < vExp - vTol;
   const total = G.r2((Number(f.amount) || 0) + (Number(vatVal) || 0));
   const sim = !e ? G.similarExpense(s, Object.assign({}, f, { vat: vatVal })) : null;
-  const submit = () => { const r = act('saveExpense', Object.assign({}, f, { vat: vatVal })); if (r.ok) { draft.clear(); onClose(); } };
+  const submit = () => { const g = !e && f.funding === 'company' && f.payNow ? ensureAcc(act, s, f) : f; if (!g) return; const r = act('saveExpense', Object.assign({}, g, { vat: vatVal })); if (r.ok) { draft.clear(); onClose(); } };
   const fund = (v) => setF((o) => Object.assign({}, o, { funding: v }));
   return html`<${Modal} title=${e ? 'تعديل ' + e.no : quick === 'fuel' ? 'تسجيل وقود' : 'تسجيل مصروف / فاتورة'} size="wide" onClose=${onClose} footer=${html`<button className="btn primary" onClick=${submit}>${e ? 'حفظ التعديلات' : 'حفظ المصروف'}</button><button className="btn" onClick=${onClose}>إلغاء</button><span className="sp"></span><span className="strong num" style=${{ alignSelf: 'center' }}>الإجمالي: ${money(total)} ر.س</span>`}>
     <${DraftNote} draft=${draft} />
@@ -6283,7 +6309,7 @@ function ExpenseForm({ onClose, e, preset, quick }) {
         </div></div>` : null}
       ${!e && f.funding === 'partner' ? html`<${Field} label="الشريك" req id="e-pp" f="partnerId"><${Sel} id="e-pp" value=${f.partnerId} onChange=${set('partnerId')} options=${s.partners.map((x) => [x.id, x.name])} /><//>` : null}
       ${!e && f.funding === 'company' ? html`<label className="check full"><input type="checkbox" checked=${!!f.payNow} onChange=${set('payNow')} /><span>سُدّد بالكامل الآن</span></label>` : null}
-      ${!e && f.funding === 'company' && f.payNow ? html`<${Field} label="من حساب" req id="e-acc" f="accountId"><${Sel} id="e-acc" value=${f.accountId} onChange=${set('accountId')} options=${accOptions(s)} /><//><${Field} label="طريقة الدفع" id="e-m"><${Sel} id="e-m" value=${f.method} onChange=${set('method')} placeholder=${false} options=${METHODS} /><//>` : null}
+      ${!e && f.funding === 'company' && f.payNow ? html`<${Field} label="من حساب" req id="e-acc" f="accountId"><${AccPick} id="e-acc" value=${f.accountId} onChange=${set('accountId')} method=${f.method} newName=${f.newAcc} onName=${set('newAcc')} /><//><${Field} label="طريقة الدفع" id="e-m"><${Sel} id="e-m" value=${f.method} onChange=${set('method')} placeholder=${false} options=${METHODS} /><//>` : null}
       <div className="full"><${Upload} value=${f.receipt} onChange=${set('receipt')} label="صورة الفاتورة" id="e-up" /></div>
       <${Field} label="ملاحظات" id="e-n" full><textarea id="e-n" value=${f.notes} onInput=${set('notes')}></textarea><//>
     </div>
@@ -6298,13 +6324,13 @@ function PayForm({ onClose, e }) {
   const { state: s, act, openDoc } = useApp();
   const c = G.expenseCalc(s, e);
   const [f, set] = useForm({ expenseId: e.id, amount: c.remaining, date: today(), accountId: defAcc(s, 'bank'), method: 'تحويل بنكي', ref: '' });
-  const submit = () => { const r = act('payExpense', f); if (r.ok) { onClose(); openDoc(Docs.payment(r.state, r.state.payments.find((p) => p.id === r.id))); } };
+  const submit = () => { const g = ensureAcc(act, s, f); if (!g) return; const r = act('payExpense', g); if (r.ok) { onClose(); openDoc(Docs.payment(r.state, r.state.payments.find((p) => p.id === r.id))); } };
   return html`<${Modal} title=${'سداد ' + e.no} sub=${e.vendor + ' — ' + e.desc} onClose=${onClose} footer=${html`<button className="btn primary" onClick=${submit}>تسجيل السداد وإصدار سند صرف</button><button className="btn" onClick=${onClose}>إلغاء</button>`}>
     <div className="calc-box"><div className="kv"><span>إجمالي الفاتورة</span><${M} v=${c.total} /></div><div className="kv"><span>المدفوع سابقاً</span><${M} v=${c.paid} /></div><div className="kv tot"><span>المتبقي</span><${M} v=${c.remaining} /></div></div>
     <div className="form">
       <${Field} label="مبلغ السداد" req id="p-a" f="amount"><${MoneyIn} id="p-a" value=${f.amount} onChange=${set('amount')} /><//>
       <${Field} label="التاريخ" req id="p-d" f="date" past><input id="p-d" type="date" value=${f.date} onInput=${set('date')} /><//>
-      <${Field} label="من حساب" req id="p-acc" f="accountId"><${Sel} id="p-acc" value=${f.accountId} onChange=${set('accountId')} options=${accOptions(s)} /><//>
+      <${Field} label="من حساب" req id="p-acc" f="accountId"><${AccPick} id="p-acc" value=${f.accountId} onChange=${set('accountId')} method=${f.method} newName=${f.newAcc} onName=${set('newAcc')} /><//>
       <${Field} label="طريقة الدفع" id="p-m"><${Sel} id="p-m" value=${f.method} onChange=${set('method')} placeholder=${false} options=${METHODS} /><//>
       <${Field} label="المرجع" id="p-r" full f="ref"><input id="p-r" value=${f.ref} onInput=${set('ref')} /><//>
     </div>
@@ -6349,9 +6375,9 @@ function ReviewExpense({ onClose, e }) {
 /* ---------- الشركاء ---------- */
 function ContributionForm({ onClose, partnerId, type: type0, amount: amount0 }) {
   const { state: s, act, can, openDoc } = useApp();
-  const [f, set, , draft] = useForm({ partnerId: partnerId || '', date: today(), amount: amount0 || '', currency: 'SAR', type: type0 || 'capital', purpose: '', method: 'تحويل بنكي', accountId: defAcc(s, 'bank'), ref: '', notes: '', attachment: null, status: can('approveContrib') ? 'approved' : 'draft', dueDate: '', interest: 'بدون فوائد', schedule: '', valuation: '' }, partnerId || type0 ? null : 'contribution');
+  const [f, set, , draft] = useForm({ partnerId: partnerId || (s.partners.length === 1 ? s.partners[0].id : ''), date: today(), amount: amount0 || '', currency: 'SAR', type: type0 || 'capital', purpose: '', method: 'تحويل بنكي', accountId: defAcc(s, 'bank'), ref: '', notes: '', attachment: null, status: can('approveContrib') ? 'approved' : 'draft', dueDate: '', interest: 'بدون فوائد', schedule: '', valuation: '' }, partnerId || type0 ? null : 'contribution');
   const types = [['capital', 'زيادة رأس المال', 'حقوق ملكية — لا تُرد كقرض ولا تغيّر النسب تلقائياً'], ['loan', 'قرض للمؤسسة', 'التزام مستقل له تاريخ استحقاق'], ['advance', 'سلفة مؤقتة', 'تُسترد أو تُسوّى لاحقاً'], ['in_kind', 'مساهمة غير نقدية', 'معدات أو أدوات بقيمة مقدّرة']];
-  const submit = () => { const r = act('addContribution', f); if (r.ok) { draft.clear(); onClose(); openDoc(Docs.contribution(r.state, r.state.contributions.find((k) => k.id === r.id))); } };
+  const submit = () => { const g = ensureAcc(act, s, Object.assign({}, f, { purpose: f.purpose && f.purpose.trim() ? f.purpose : CT_PURPOSE[f.type] || 'مساهمة شريك' })); if (!g) return; const r = act('addContribution', g); if (r.ok) { draft.clear(); onClose(); openDoc(Docs.contribution(r.state, r.state.contributions.find((k) => k.id === r.id))); } };
   return html`<${Modal} title=${type0 === 'loan' ? 'تسجيل قرض شريك' : type0 === 'advance' ? 'تسجيل سلفة شريك' : 'تسجيل مساهمة من شريك'} size="wide" onClose=${onClose} footer=${html`<button className="btn primary" onClick=${submit}>حفظ وإصدار سند مساهمة</button><button className="btn" onClick=${onClose}>إلغاء</button>`}>
     <${DraftNote} draft=${draft} />
     <div className="field"><span className="flabel">نوع المساهمة <span className="req">*</span></span>
@@ -6363,10 +6389,10 @@ function ContributionForm({ onClose, partnerId, type: type0, amount: amount0 }) 
       <${Field} label="تاريخ العملية" req id="c-d" f="date" past><input id="c-d" type="date" value=${f.date} onInput=${set('date')} /><//>
       <${Field} label=${f.type === 'in_kind' ? 'القيمة المقدّرة' : 'مبلغ المساهمة'} req id="c-a" f="amount"><${MoneyIn} id="c-a" value=${f.amount} onChange=${set('amount')} /><//>
       <${Field} label="العملة" id="c-cur"><${Sel} id="c-cur" value="SAR" onChange=${() => {}} placeholder=${false} options=${[['SAR', 'ريال سعودي (SAR)']]} /><//>
-      <${Field} label="الغرض من المساهمة" req id="c-pu" full><input id="c-pu" value=${f.purpose} onInput=${set('purpose')} /><//>
+      <${Field} label="الغرض من المساهمة" id="c-pu" full hint=${'إن تركته فارغاً يُكتب: ' + (CT_PURPOSE[f.type] || 'مساهمة شريك')}><input id="c-pu" value=${f.purpose} onInput=${set('purpose')} placeholder=${CT_PURPOSE[f.type] || ''} /><//>
       ${f.type !== 'in_kind' ? html`
         <${Field} label="طريقة الدفع" id="c-m"><${Sel} id="c-m" value=${f.method} onChange=${set('method')} placeholder=${false} options=${METHODS.slice(0, 4)} /><//>
-        <${Field} label="الحساب الذي استلم المبلغ" req id="c-acc" f="accountId"><${Sel} id="c-acc" value=${f.accountId} onChange=${set('accountId')} options=${accOptions(s)} /><//>` : html`
+        <${Field} label="الحساب الذي استلم المبلغ" req id="c-acc" f="accountId"><${AccPick} id="c-acc" value=${f.accountId} onChange=${set('accountId')} method=${f.method} newName=${f.newAcc} onName=${set('newAcc')} /><//>` : html`
         <div className="full"><${Callout} kind="warn">${G.IN_KIND_MSG} لن تُعتمد ولن ترفع رأس المال قبل اكتمالها، ولا تُعد نقداً في البنك أو الصندوق ولا إيراداً.<//></div>
         <${Field} label="وصف الأصل" req id="c-ad" f="assetDesc" full hint="مثال: جهاز قياس مقاومة العزل 5 ك.ف — الرقم التسلسلي ..."><input id="c-ad" value=${f.assetDesc || ''} onInput=${set('assetDesc')} /><//>
         <${Field} label="طريقة التقييم" req id="c-val" f="valuation" full hint="مثال: فاتورة الشراء الأصلية، أو تقييم مختص."><input id="c-val" value=${f.valuation} onInput=${set('valuation')} /><//>`}
@@ -6394,7 +6420,7 @@ function SettleForm({ onClose, preset }) {
   const before = f.kind === 'capital_return' ? capBal : src ? src.remaining : null;
   const kinds = Object.entries(G.SETTLE_KINDS).filter(([k]) => k !== 'capital_return' || can('capitalReturn'));
   const over = before != null && Number(f.amount) > before;
-  const submit = () => { const r = act('settlePartner', f); if (r.ok) { onClose(); openDoc(Docs.settlement(r.state, r.state.settlements.find((t) => t.id === r.id))); } };
+  const submit = () => { const g = ensureAcc(act, s, f); if (!g) return; const r = act('settlePartner', g); if (r.ok) { onClose(); openDoc(Docs.settlement(r.state, r.state.settlements.find((t) => t.id === r.id))); } };
   useEffect(() => { if (obl.length === 1 && !src) setF((o) => Object.assign({}, o, { sourceId: f.kind === 'dividend_pay' ? obl[0].distId : obl[0].id })); }, [f.partnerId, f.kind]);
   return html`<${Modal} title="سداد أو استرداد مستحقات شريك" size="wide" onClose=${onClose} footer=${html`<button className="btn primary" onClick=${submit}>تسجيل ${G.SETTLE_KINDS[f.kind]} وإصدار سند</button><button className="btn" onClick=${onClose}>إلغاء</button>`}>
     <div className="field"><span className="flabel">نوع العملية <span className="req">*</span></span>
@@ -6407,7 +6433,7 @@ function SettleForm({ onClose, preset }) {
       ${before != null ? html`<div className="full calc-box"><div className="kv"><span>الرصيد قبل السداد</span><${M} v=${before} /></div><div className="kv tot"><span>الرصيد بعد السداد</span><${M} v=${G.r2(before - Math.min(Number(f.amount) || 0, before))} /></div></div>` : null}
       <${Field} label="المبلغ" req id="s-a" err=${over && !f.allowExcess ? 'المبلغ يتجاوز الرصيد المستحق' : null} f="amount"><${MoneyIn} id="s-a" value=${f.amount} onChange=${set('amount')} /><//>
       <${Field} label="تاريخ السداد" req id="s-d" f="date" past><input id="s-d" type="date" value=${f.date} onInput=${set('date')} /><//>
-      <${Field} label="من حساب" req id="s-acc" f="accountId"><${Sel} id="s-acc" value=${f.accountId} onChange=${set('accountId')} options=${accOptions(s)} /><//>
+      <${Field} label="من حساب" req id="s-acc" f="accountId"><${AccPick} id="s-acc" value=${f.accountId} onChange=${set('accountId')} method=${f.method} newName=${f.newAcc} onName=${set('newAcc')} /><//>
       <${Field} label="طريقة الدفع" id="s-m"><${Sel} id="s-m" value=${f.method} onChange=${set('method')} placeholder=${false} options=${METHODS.slice(0, 4)} /><//>
       <${Field} label="رقم التحويل أو المرجع" id="s-r" full f="ref"><input id="s-r" value=${f.ref} onInput=${set('ref')} /><//>
       <div className="full"><${Upload} value=${f.attachment} onChange=${set('attachment')} label="إثبات التحويل" id="s-up" /></div>
@@ -6688,17 +6714,44 @@ function VehicleForm({ onClose }) {
 }
 
 function PartnerForm({ onClose, p }) {
-  const { state: s, act } = useApp();
-  const [f, set] = useForm(p ? { id: p.id, name: p.name, role: p.role, split: s.settings.capitalSplit[p.id] == null ? '' : s.settings.capitalSplit[p.id] } : { name: '', role: 'capital', split: '' });
+  const { state: s, act, can, openDoc } = useApp();
+  const [f, set] = useForm(p ? { id: p.id, name: p.name, role: p.role, split: s.settings.capitalSplit[p.id] == null ? '' : s.settings.capitalSplit[p.id] } : { name: '', role: 'capital', split: '', amount: '', date: today(), method: 'تحويل بنكي', accountId: defAcc(s, 'bank'), original: 'yes', ref: '', attachment: null });
   const others = s.partners.filter((x) => x.role === 'capital' && x.id !== (p && p.id));
   const tot = others.reduce((a, x) => a + Number(s.settings.capitalSplit[x.id] || 0), 0) + (f.role === 'capital' ? Number(f.split || 0) : 0);
-  return html`<${Modal} title=${p ? 'تعديل بيانات ' + p.name : 'إضافة شريك'} onClose=${onClose} footer=${html`<button className="btn primary" onClick=${() => { if (act('savePartner', f).ok) onClose(); }}>${p ? 'حفظ الشريك' : 'إضافة الشريك'}</button><button className="btn" onClick=${onClose}>إلغاء</button>`}>
+  const amt = Number(f.amount || 0);
+  const save = () => {
+    const pf = { name: f.name, role: f.role, split: f.split };
+    if (p) pf.id = p.id;
+    const r = act('savePartner', pf);
+    if (!r.ok) return;
+    if (p || !(amt > 0)) { onClose(); return; }
+    // تسجيل رأس المال المدفوع مع الإضافة: نفس عملية «مساهمة شريك» بنوع رأس المال.
+    const np = r.state.partners.find((x) => x.name === String(f.name).trim()) || r.state.partners[r.state.partners.length - 1];
+    const g = ensureAcc(act, r.state, f);
+    if (!g) return;
+    const r2 = act('addContribution', { partnerId: np.id, type: 'capital', original: f.original === 'yes', amount: amt, currency: 'SAR', date: f.date, method: f.method, accountId: g.accountId, ref: f.ref, attachment: f.attachment, purpose: f.original === 'yes' ? 'رأس المال التأسيسي' : 'زيادة رأس المال', status: can('approveContrib') ? 'approved' : 'draft' });
+    if (r2.ok) { onClose(); openDoc(Docs.contribution(r2.state, r2.state.contributions.find((k) => k.id === r2.id))); }
+  };
+  return html`<${Modal} title=${p ? 'تعديل بيانات ' + p.name : 'إضافة شريك'} onClose=${onClose} footer=${html`<button className="btn primary" onClick=${save}>${p ? 'حفظ الشريك' : amt > 0 ? 'إضافة الشريك وتسجيل المبلغ' : 'إضافة الشريك'}</button><button className="btn" onClick=${onClose}>إلغاء</button>`}>
     <div className="form">
       <${Field} label="اسم الشريك" req id="pt-n" full><input id="pt-n" value=${f.name} onInput=${set('name')} /><//>
       <${Field} label="الدور" req id="pt-r"><${Sel} id="pt-r" value=${f.role} onChange=${set('role')} placeholder=${false} options=${[['capital', 'شريك رأسمالي'], ['operating', 'شريك تشغيلي']]} /><//>
-      ${f.role === 'capital' ? html`<${Field} label="نسبته من حصة الرأسماليين %" req id="pt-s" hint=${'مجموع الرأسماليين بعد الحفظ: ' + G.r2(tot) + '%'} err=${Math.abs(tot - 100) > 0.001 && f.split !== '' ? 'المجموع يجب أن يصل إلى 100% قبل اعتماد أي توزيع' : null}><input id="pt-s" type="number" min="0" max="100" step="0.5" value=${f.split} onInput=${set('split')} /><//>` : html`<div className="note">حصة الشريك التشغيلي تُحدد في الإعدادات (حالياً ${s.settings.operatingPct}% من الأرباح القابلة للتوزيع).</div>`}
+      ${f.role === 'capital' ? html`<${Field} label="نسبته من حصة الرأسماليين %" id="pt-s" hint=${'مجموع الرأسماليين بعد الحفظ: ' + G.r2(tot) + '%' + (Math.abs(tot - 100) > 0.001 ? ' — أكمل النسب إلى 100% قبل أول توزيع أرباح، ويمكنك ذلك لاحقاً' : '')}><input id="pt-s" type="number" min="0" max="100" step="0.5" value=${f.split} onInput=${set('split')} /><//>` : html`<div className="note">حصة الشريك التشغيلي تُحدد في الإعدادات (حالياً ${s.settings.operatingPct}% من الأرباح القابلة للتوزيع).</div>`}
     </div>
-    <div className="note">إضافة الشريك لا تسجل أي مبلغ. رأس المال يُسجل من «تسجيل مساهمة إضافية» بنوع رأس المال، أو من استيراد البيانات.</div>
+    ${p ? html`<div className="note">لتسجيل مبلغ لشريك موجود استخدم «الشريك دفع أو أقرض».</div>` : html`
+    <fieldset className="pt-cap"><legend>المبلغ الذي دفعه الشريك (اختياري)</legend>
+      <div className="form">
+        <${Field} label="المبلغ (ريال)" id="pt-a"><input id="pt-a" type="number" min="0" step="0.01" inputMode="decimal" value=${f.amount} onInput=${set('amount')} placeholder="اتركه فارغاً إن لم يدفع بعد" /><//>
+        ${amt > 0 ? html`
+        <${Field} label="نوع المبلغ" id="pt-o"><${Sel} id="pt-o" value=${f.original} onChange=${set('original')} placeholder=${false} options=${[['yes', 'رأس مال تأسيسي (عند بداية الشراكة)'], ['no', 'زيادة رأس مال (بعد البداية)']]} /><//>
+        <${Field} label="تاريخ الدفع" id="pt-d" past><input id="pt-d" type="date" value=${f.date} onInput=${set('date')} /><//>
+        <${Field} label="طريقة الدفع" id="pt-m"><${Sel} id="pt-m" value=${f.method} onChange=${set('method')} placeholder=${false} options=${METHODS} /><//>
+        <${Field} label="الحساب الذي استلم المبلغ" id="pt-ac" f="accountId"><${AccPick} id="pt-ac" value=${f.accountId} onChange=${set('accountId')} method=${f.method} newName=${f.newAcc} onName=${set('newAcc')} /><//>
+        <${Field} label="رقم الحوالة أو الإيصال" id="pt-rf" f="ref" hint=${'مطلوب رقم أو مرفق للمبالغ من ' + money0(G.docLimit(s.settings)) + ' ريال فأكثر'}><input id="pt-rf" value=${f.ref} onInput=${set('ref')} /><//>
+        <div className="full"><${Upload} value=${f.attachment} onChange=${set('attachment')} label="صورة الحوالة أو الإيصال" id="pt-up" /></div>` : null}
+      </div>
+      <div className="note">إن أدخلت مبلغاً يُسجَّل تلقائياً كرأس مال لهذا الشريك ويُضاف إلى الحساب، دون أي قيد تكتبه بنفسك. نوع المبلغ تختاره أنت.</div>
+    </fieldset>`}
   <//>`;
 }
 
