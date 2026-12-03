@@ -1873,6 +1873,46 @@ table.tbl { font-size: 13.5px; }
   .modal-f { flex: none; position: static; }
 }
 
+/* ===================================================================================
+   v33 — ترتيب محتوى الصفحات الداخلية بأسلوب لوحة التحكم (عرض فقط)
+   =================================================================================== */
+/* رأس الصفحة: الوصف يلتصق بالعنوان كسطر تعريفي، والأزرار في صفه */
+.content > .page-intro { margin-top: -12px !important; align-items: flex-end; gap: 12px 24px; }
+.content > .page-intro p { font-size: 14px; color: var(--fg-2); max-width: 78ch; line-height: 1.7; }
+.content > .page-intro .pi-actions { gap: 8px; }
+.content > .pg-tabs { margin-top: 0; }
+
+/* شرائط المؤشرات: بطاقات منفصلة مثل بطاقات لوحة التحكم */
+.kpis { display: flex !important; flex-wrap: wrap; gap: 12px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
+.kpis > .kpi { flex: 1 1 190px; margin: 0 !important; border: 1px solid var(--line) !important; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; transition: border-color var(--d-base) var(--ease), box-shadow var(--d-base) var(--ease); }
+.kpis > .kpi.kpi-on { background: var(--primary-50); border-color: var(--primary) !important; box-shadow: var(--sh) !important; }
+.kpis > .kpi .kpi-v, .kpis > .kpi .kpi-link { font-size: 22px; color: var(--fg); }
+.kpis > .kpi.t-err .kpi-v { color: var(--err); }
+.kpis > .kpi.t-warn .kpi-v { color: var(--warn); }
+.kpis > .kpi .kpi-s { margin-top: 2px; }
+@media (hover: hover) { .kpis > .kpi:has(.kpi-link):hover { border-color: var(--line-2) !important; box-shadow: var(--sh-raise); } }
+.kpis[data-bal] > .kpi { flex: 1 1 calc((100% - (var(--per, 4) - 1) * 12px) / var(--per, 4)) !important; }
+
+/* اللوحات: رأس موحد، وجداول تبدأ من الحافة */
+.panel > .tabs { padding-inline: 14px; }
+.panel-h { min-height: 52px; }
+.panel .callout { margin: 0; }
+.panel-b > .callout:last-child, .panel > .callout:last-child { margin-top: 12px; }
+
+/* بطاقات الشركاء: الأزرار في أسفل كل بطاقة على خط واحد */
+.pcards { gap: 14px !important; }
+.pcard { border-radius: var(--r-lg) !important; padding: 16px !important; box-shadow: var(--sh); gap: 8px !important; }
+.pcard > details.adv { margin-top: auto; }
+.pcard > .row:last-child { padding-top: 4px; }
+
+@media (max-width: 760px) {
+  .content > .page-intro { margin-top: -8px !important; }
+  .kpis { gap: 10px !important; }
+  .kpis > .kpi, .kpis[data-bal] > .kpi { flex: 1 1 calc(50% - 5px) !important; }
+  .kpis > .kpi { padding: 12px 14px; }
+  .kpis > .kpi .kpi-v, .kpis > .kpi .kpi-link { font-size: 18px; }
+}
+
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
