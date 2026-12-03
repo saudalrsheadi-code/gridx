@@ -2141,7 +2141,7 @@ table.tbl { font-size: 13px !important; }
 .bal-g > *, .bal-side > .st, .bal-side .hk-t, .bal-head { min-width: 0 !important; }
 .bal-side .hk-s { overflow-wrap: anywhere; }
 @media (max-width: 400px) { .bal-side .hk-ic { display: none !important; } .bal-side > .st.hk { padding: 14px 16px !important; } .bal-main { padding: 18px 16px !important; } .bal-main .st-v { font-size: 30px; } }
-@media (max-width: 480px) { .hub-kh .seg { width: 100%; display: flex; } .hub-kh .seg button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.3; text-align: center; justify-content: center; padding: 8px 4px; } }
+@media (max-width: 480px) { .hub-kh .seg { width: 100%; display: flex; } .hub-kh .seg button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; justify-content: center; padding: 9px 4px; } .seg .seg-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @media (max-width: 480px) { .btn { white-space: normal; max-width: 100%; text-align: center; line-height: 1.35; } .row > .btn { min-width: 0; } }
 
 /* v34: مؤشرات ثابتة بدل النبض الزخرفي (Impeccable: pulsing-dot) */
@@ -7660,7 +7660,7 @@ function periodRange(s, key) {
   if (key === '90') return [G.addDays(t, -89), t];
   return [s.settings.fiscalYearStart, t > s.settings.fiscalYearEnd ? s.settings.fiscalYearEnd : t];
 }
-const PERIODS = [['month', 'الشهر الحالي'], ['90', 'آخر 90 يوماً'], ['fy', 'السنة المالية حتى اليوم']];
+const PERIODS = [['month', 'الشهر الحالي'], ['90', 'آخر 90 يوماً'], ['fy', html`السنة المالية<span className="seg-more"> حتى اليوم</span>`]];
 
 /* ======================= لوحة التحكم ======================= */
 /* قائمة عمل اليوم: عدّادات مشتقة من دوال المحرك نفسها (التنبيهات والالتزامات والمستخلصات) دون أي معادلة جديدة */
