@@ -1190,6 +1190,162 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 .jc .st-v .num, .hi-v, .mv-v, .pj-table td.num, .jc-rows .num { font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .jc-rows li > button { min-height: 44px; align-items: center; } .home-row .panel-h .btn { min-height: 44px; } .jc .st-v { min-height: 44px; align-items: center; } .home .panel button:not(.btn) { min-height: 44px; } .pj-table td .link { display: inline-flex; align-items: center; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .jc-grid > .jc { animation: none; } .btn:active { transform: none; } }
+
+/* v30: ترتيب منصة الإرشاد — رأس بعرض الصفحة فيه الشعار، قائمة بأقسام تُفتح، رأس صفحة بزر العودة والمسار والتبويبات */
+.app { flex-direction: column; }
+.top.top-wide { position: sticky; top: 0; z-index: 30; min-height: 72px; padding-inline: 24px; gap: 16px; justify-content: space-between; }
+.top-wide .brand { border: 0; padding: 0; min-height: 0; gap: 12px; }
+.top-wide .brand-txt .wordmark { font-size: 22px; }
+.top-wide .top-actions { margin-inline-start: auto; }
+.shell { display: flex; flex: 1; min-height: 0; }
+.shell > .side { top: 72px; height: calc(100vh - 72px); width: 264px; flex-basis: 264px; }
+.side-head { display: none; }
+.side .nav-acc { padding: 16px 12px; gap: 4px; }
+.side .nav-acc button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; cursor: pointer; border-radius: 8px; color: var(--fg); position: relative; }
+.side .nav-acc button svg { flex: none; color: var(--fg-2); }
+.side .nav-acc button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.side .nav-acc .nav-top, .side .nav-acc .nav-gh { min-height: 48px; padding: 10px 14px; font-size: 15px; font-weight: 500; }
+@media (hover: hover) { .side .nav-acc button:not(.on):hover { background: var(--surface-2); } }
+.side .nav-acc .nav-top.on { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.side .nav-acc .nav-top.on svg { color: var(--on-primary); }
+.side .nav-acc .nav-top.on .nav-n { background: var(--on-primary); color: var(--primary); }
+.side .nav-acc button::after { display: none !important; }
+.nav-chev { margin-inline-start: auto; transition: transform 160ms ease-out; }
+.nav-g.open .nav-chev { transform: rotate(180deg); }
+.nav-g.cur > .nav-gh { color: var(--primary); font-weight: 600; }
+.nav-g.cur > .nav-gh svg { color: var(--primary); }
+.nav-gb { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 8px; padding-inline-start: 26px; position: relative; }
+.nav-gb::before { content: ""; position: absolute; inset-inline-start: 23px; top: 4px; bottom: 4px; width: 1px; background: var(--line); }
+.side .nav-acc .nav-it { min-height: 42px; padding: 8px 14px; font-size: 14px; color: var(--fg-2); }
+.side .nav-acc .nav-it.on { background: var(--primary-50); color: var(--primary); font-weight: 600; }
+.side .nav-acc .nav-it.on::before { content: ""; position: absolute; inset-inline-start: -4px; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); transform: translateY(-50%); }
+/* رأس الصفحة */
+.content { padding-inline: 24px; padding-top: 28px; }
+.content > * { order: 4; }
+.content > .pg-head { order: 0; }
+.content > .page-intro { order: 1; }
+.content > .pg-tabs { order: 2; }
+.content > .quick-banner, .content > .qb { order: 3; }
+.pg-head { display: grid; gap: 14px; }
+.pg-crumbs { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pg-back { min-height: 40px; background: var(--surface); }
+.pg-path { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--fg-2); }
+.pg-path span[aria-current] { color: var(--fg); font-weight: 600; }
+.pg-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.pg-title { border-inline-start: 4px solid var(--primary); padding-inline-start: 14px; display: grid; gap: 6px; }
+.pg-title h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.pg-title p { margin: 0; color: var(--fg-2); font-size: 15px; line-height: 1.7; max-width: 62ch; }
+.pg-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pg-acts .btn { min-height: 44px; padding-inline: 16px; }
+.pg-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.pg-tabs::-webkit-scrollbar { display: none; }
+.pg-tabs button { all: unset; box-sizing: border-box; cursor: pointer; padding: 10px 16px; min-height: 46px; display: inline-flex; align-items: center; white-space: nowrap; color: var(--fg-2); font-size: 15px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.pg-tabs button.on { color: var(--fg); font-weight: 600; border-bottom-color: var(--primary); }
+@media (hover: hover) { .pg-tabs button:hover { color: var(--fg); } }
+.pg-tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.content > .page-intro { margin-bottom: 0; }
+/* الرئيسية */
+.home2 { display: grid; gap: 16px; }
+.hub-call { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--warn-line, var(--line)); background: var(--warn-50, var(--surface-2)); border-radius: 8px; color: var(--fg); }
+.hub-call > svg { color: var(--warn); flex: none; }
+.hub-call p { margin: 0; flex: 1; font-size: 14.5px; }
+.hub-call .btn { min-height: 40px; }
+.hub-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.hub-main { display: grid; gap: 14px; min-width: 0; }
+.hub-main > * { min-width: 0; }
+.hub-kh .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.hub-kh { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.hub-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.hk { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.hk-t { display: grid; gap: 6px; min-width: 0; }
+.hk .st-l { font-size: 13.5px; color: var(--fg-2); }
+.hk .st-v .num { font-size: 22px; color: var(--primary); }
+.hk.warn .st-v .num { color: var(--fg); }
+.hk .st-v small { font-size: 12px; color: var(--fg-2); font-weight: 500; }
+.hk-s { font-size: 12.5px; color: var(--fg-3); }
+.hk-s.bad { color: var(--err); font-weight: 600; }
+.hk-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--primary-50); color: var(--primary); }
+.svc-bar { display: flex; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.svc-q { flex: 1; display: flex; align-items: center; gap: 10px; padding-inline: 14px; color: var(--fg-3); min-width: 0; }
+.svc-q input { all: unset; flex: 1; min-height: 48px; color: var(--fg); font-size: 15px; min-width: 0; }
+.svc-q:focus-within { box-shadow: inset 0 0 0 2px var(--primary); border-radius: 10px 0 0 10px; }
+.svc-g { border-inline-start: 1px solid var(--line); display: flex; }
+.svc-g select { border: 0; background: transparent; color: var(--fg); font: inherit; font-size: 14px; padding-inline: 14px; min-height: 48px; cursor: pointer; max-width: 230px; }
+.svc-g select:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.svc-n { margin: -4px 0 0; }
+.svc-n kbd { font-family: inherit; font-size: 11px; font-weight: 600; border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px; background: var(--surface); }
+.sc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.sc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.sc-h { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 18px 18px 10px; border-radius: 10px 10px 0 0; }
+.sc-h:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.sc-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--primary-50); color: var(--primary); }
+.sc-t { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.sc-t b { font-size: 17px; font-weight: 700; }
+.sc-t small { font-size: 13.5px; color: var(--fg-2); line-height: 1.6; }
+.sc-go { color: var(--fg-3); align-self: center; transition: transform 120ms ease-out; }
+@media (hover: hover) { .sc-h:hover .sc-go { color: var(--primary); transform: translateX(-3px); } .sc-h:hover .sc-t b { color: var(--primary); } }
+.sc-meta { display: flex; justify-content: space-between; padding: 0 18px 12px; font-size: 12.5px; color: var(--fg-3); }
+.sc-tog { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 46px; padding: 0 18px; border-top: 1px solid var(--line); color: var(--primary); font-size: 14px; font-weight: 500; }
+.sc-tog:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+@media (hover: hover) { .sc-tog:hover { background: var(--primary-50); } }
+.sc.open .sc-tog { border-radius: 0; }
+.sc-list { list-style: none; margin: 0; padding: 4px 10px 10px; border-top: 1px solid var(--line); }
+.sc-list li + li { border-top: 1px solid var(--line); }
+.sc-list button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 8px; border-radius: 6px; font-size: 14.5px; }
+.sc-list button > svg:last-child { color: var(--fg-3); }
+.sc-list button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+@media (hover: hover) { .sc-list button:hover { background: var(--surface-2); } .sc-list button:hover > svg:last-child { color: var(--primary); } }
+.sc-li-ic { color: var(--primary); display: grid; place-items: center; }
+.sc-li-ic.add { width: 24px; height: 24px; border-radius: 6px; background: var(--primary); color: var(--on-primary); }
+.sc-li-t { flex: 1; min-width: 0; }
+.sc-tag { font-size: 11.5px; color: var(--primary); background: var(--primary-50); border-radius: 4px; padding: 1px 6px; font-weight: 600; }
+.hub-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; }
+.hub-empty p { margin: 0; color: var(--fg-2); }
+.hub-inbox .panel-h h2, .hub-side .panel-h h2 { display: flex; align-items: center; gap: 8px; }
+.hub-inbox .panel-h h2 svg, .hub-side .panel-h h2 svg { color: var(--primary); }
+.hub-side { position: sticky; top: 92px; min-width: 0; }
+.hub-side .panel { margin: 0; }
+.hub-side .mv-list li { flex-wrap: wrap; }
+.hub-side-empty { margin: 0; padding: 4px 16px 16px; color: var(--fg-2); font-size: 14px; line-height: 1.7; }
+.hub-side-f { border-top: 1px solid var(--line); padding: 12px 16px; }
+@media (max-width: 1280px) { .hub-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .hub-grid { grid-template-columns: minmax(0, 1fr); } .hub-side { position: static; } }
+@media (max-width: 900px) {
+  .top.top-wide { padding-inline: 12px; min-height: 64px; gap: 8px; }
+  .top-wide .brand-txt span:not(.wordmark) { display: none; }
+  .top-wide .brand-svg { width: 30px; height: 30px; }
+  .shell > .side { top: 0; height: 100%; }
+  .side-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .content { padding-inline: 14px; padding-top: 18px; }
+  .pg-title h1 { font-size: 23px; }
+}
+@media (max-width: 760px) {
+  .sc-grid { grid-template-columns: minmax(0, 1fr); }
+  .hub-kpis { grid-template-columns: minmax(0, 1fr); }
+  .svc-bar { flex-direction: column; }
+  .svc-g { border-inline-start: 0; border-top: 1px solid var(--line); }
+  .svc-g select { max-width: none; width: 100%; }
+  .pg-acts { width: 100%; }
+  .pg-acts .btn { flex: 1 1 auto; justify-content: center; }
+  .hub-call { flex-wrap: wrap; }
+  .hub-call .btn { width: 100%; justify-content: center; min-height: 44px; }
+  .pg-back { min-height: 44px; }
+  .pg-path .link { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-chev, .sc-go { transition: none; } }
+@media (max-width: 600px) { .top-wide .brand-txt { display: none; } .top-wide .top-actions { gap: 6px; } .top-wide .save-state { display: none; } }
+@media (max-width: 380px) { .top.top-wide { flex-wrap: wrap; } .top-wide .top-actions { width: 100%; justify-content: space-between; } }
+/* v30 — الانتقالات: ظهور خفيف لمحتوى الصفحة عند الانتقال، وتأثيرات تمرير هادئة على البطاقات */
+.content > * { animation: pg-in 220ms cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes pg-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.pg-title h1:focus { outline: none; }
+.pg-title h1:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 4px; }
+.sc, .hk { transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
+@media (hover: hover) { .sc:hover, .hk:hover { border-color: var(--line-2); box-shadow: 0 2px 8px rgba(0, 0, 0, .05); } }
+.nav-gb { animation: nav-open 160ms ease-out both; transform-origin: top; }
+@keyframes nav-open { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+.sc-list { animation: nav-open 160ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .content > *, .nav-gb, .sc-list { animation: none; } .sc, .hk { transition: none; } }
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -6843,7 +6999,7 @@ function ServicesHub() {
   return html`<section className="hub-wrap" aria-labelledby="hub-title">
     <h2 id="hub-title">الخدمات</h2>
     <p className="hub-sub">كل أقسام المنصة في مكان واحد؛ الرقم البرتقالي عدد ما ينتظر إجراءً منك.</p>
-    <div className="hub">${groups.map(([[gk, gl, gd, gic, gc], items]) => html`<section key=${gk} className=${'hub-g ' + gc} aria-label=${gl}>
+    <div className="home2">${groups.map(([[gk, gl, gd, gic, gc], items]) => html`<section key=${gk} className=${'hub-g ' + gc} aria-label=${gl}>
       <div className="hub-h"><span className="hub-ic"><${Icon} n=${gic} s=${22} /></span><div><h3>${gl}</h3><p>${gd}</p></div><span className="hub-n">${nServ(items.length)}</span></div>
       <div className="hub-list">${items.map(([k, l, d, ic, , ck]) => { const c = ck && counts[ck]; return html`<button key=${k} type="button" className="hub-i" onClick=${() => go(k)}>
         <span className="hub-iic"><${Icon} n=${ic} s=${19} /></span>
@@ -6968,36 +7124,30 @@ function StartGuide() {
     <div className="row">${can('settings') ? html`<button className="btn primary sm" onClick=${() => go('settings')}>فتح الإعدادات</button><button className="btn sm" onClick=${() => go('accounts')}>الحسابات النقدية</button>` : null}<button className="btn sm" onClick=${() => go('data')}>النسخ الاحتياطي والاستيراد</button></div>
   </div></div>`;
 }
-/* v29: لوحة صاحب العمل الجديدة — هيكل لوحات أنظمة ERP (Odoo المحاسبة، Xero، QuickBooks):
-   بطاقة لكل قسم (البنك، المستخلصات، المصروفات، الربح) فيها الرقم الرئيسي وأرقام مساندة ورسم صغير وأزرار الإجراء،
-   ثم «يحتاج منك» وأداء المشاريع وآخر الحركات. كل رقم من المحرك ويُضغط فيعرض مصدره؛ لا حسابات مالية جديدة هنا. */
-function MiniBars({ values, labels, color, neg }) {
-  const n = values.length; if (!n || !values.some((v) => v)) return html`<div className="mb-empty">لا حركة في آخر ستة أشهر</div>`;
-  const mx = Math.max(1, ...values.map((v) => Math.abs(v)));
-  return html`<div className="mbars" role="img" aria-label=${labels.map((l, i) => l + ' ' + money(values[i])).join('، ')}>${values.map((v, i) => html`<span key=${i} className=${'mb' + (i === n - 1 ? ' now' : '')} title=${labels[i] + ': ' + money(v)}>
-    <i style=${{ height: Math.max(3, (Math.abs(v) / mx) * 100) + '%', background: v < 0 ? (neg || 'var(--err)') : color }}></i><small>${labels[i]}</small></span>`)}</div>`;
-}
-function JCard({ icon, title, c, rows, acts, chart, bad }) {
-  const { openModal } = useApp();
-  return html`<article className=${'st jc' + (bad ? ' st-bad' : '')} aria-label=${c.label}>
-    <header className="jc-h"><span className="jc-ic" aria-hidden="true"><${Icon} n=${icon} s=${18} /></span><h2>${title}</h2></header>
-    <div className="jc-body">
-      <div className="jc-main"><span className="st-l">${c.label}</span>
-        <button className="st-v" onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم"><span className="num">${money(c.value)}</span><small>ر.س</small></button>
-        ${acts && acts.length ? html`<div className="jc-acts">${acts.map((a, i) => html`<button key=${a[0]} className=${'btn sm' + (i ? ' ghost' : ' primary')} onClick=${a[1]}>${a[0]}</button>`)}</div>` : null}
-      </div>
-      <ul className="jc-rows">${rows.map((r) => html`<li key=${r[0]} className=${r[2] ? 'bad' : ''}>${r[3] ? html`<button type="button" onClick=${r[3]}><span>${r[0]}</span><span className="num">${r[1]}</span></button>` : html`<span>${r[0]}</span><span className="num">${r[1]}</span>`}</li>`)}</ul>
-    </div>
-    ${chart}
+/* v30: لوحة التحكم بتصميم منصة الإرشاد: تنبيه واحد، أربع بطاقات أرقام، بحث في الخدمات،
+   بطاقات الأقسام تُفتح على خدماتها (إدخال بلغة يومية + صفحات)، «يحتاج منك»، وعمود جانبي لآخر الحركات.
+   كل رقم من المحرك ويُضغط فيعرض مصدره؛ الإدخال يفتح النماذج نفسها فتُولَّد القيود في الخلفية. */
+const SVC_ACTS = {
+  'العمليات': [['صرفت', (a) => a.openModal('expense', { quick: 'expense' })], ['سددت فاتورة', (a) => a.openModal('payPick', {})], ['استلمت من العميل', (a) => a.openModal('collection', { quick: 'collection' })], ['مستخلص جديد', (a) => a.go('extracts', 'new:extract')]],
+  'الشركاء': [['الشريك دفع أو أقرض', (a) => a.openModal('contribution', {})]]
+};
+function SecCard({ sec, items, forceOpen, app }) {
+  const [open, setOpen] = useState(false); const meta = SEC_META[sec] || ['list', ''];
+  const shown = forceOpen || open; const first = items.find((x) => x.page);
+  return html`<article className=${'sc' + (shown ? ' open' : '')}>
+    <button type="button" className="sc-h" onClick=${() => first && app.go(first.page)} aria-label=${'فتح قسم ' + sec}>
+      <span className="sc-ic" aria-hidden="true"><${Icon} n=${meta[0]} s=${22} /></span>
+      <span className="sc-t"><b>${sec}</b><small>${meta[1]}</small></span><span className="sc-go" aria-hidden="true"><${Icon} n="chevL" s=${16} /></span></button>
+    <div className="sc-meta"><span>${items.length === 1 ? 'خدمة واحدة' : items.length === 2 ? 'خدمتان' : items.length + ' خدمات'}</span><span>خدمات القسم</span></div>
+    ${forceOpen ? null : html`<button type="button" className="sc-tog" aria-expanded=${open} onClick=${() => setOpen(!open)}><span>عرض خدمات القسم</span><${Icon} n=${open ? 'chevR' : 'chevL'} s=${15} /></button>`}
+    ${shown ? html`<ul className="sc-list">${items.map((x) => html`<li key=${x.label}><button type="button" onClick=${() => x.run(app)}><span className=${'sc-li-ic' + (x.page ? '' : ' add')} aria-hidden="true"><${Icon} n=${x.page ? SIDE_IC[x.page] || 'list' : 'plus'} s=${16} /></span><span className="sc-li-t">${x.label}</span>${x.page ? null : html`<span className="sc-tag">إدخال</span>`}<${Icon} n="chevL" s=${14} /></button></li>`)}</ul>` : null}
   </article>`;
 }
-function OwnerHome({ d, from, to }) {
+function OwnerHome({ d, from, to, period }) {
   const app = useApp(); const { state: s, go, can, role, openModal } = app;
   const t = today();
   const staff = role === 'manager' || role === 'accountant';
   const edit = can('edit');
-  const series = useMemo(() => G.monthlySeries(s, 6), [s]);
-  const ml = series.map((m) => monthL(m.key));
   const ex = useMemo(() => ({ afterNear: G.explain(s, 'afterNear', from, to), payables: G.explain(s, 'payables', from, to), dist: G.explain(s, 'distributable', from, to) }), [s, from, to]);
   const calcs = s.extracts.map((x) => Object.assign({ x }, G.extractCalc(s, x))).filter((c) => !['cancelled', 'rejected'].includes(c.display));
   const appr = calcs.filter((c) => c.isApproved);
@@ -7005,59 +7155,56 @@ function OwnerHome({ d, from, to }) {
   const cards = useMemo(() => ownerCards(s, d, ex, nowC, held, { from, to }), [s, d, ex, nowC, held, from, to]);
   const card = (k) => cards.find((c) => c.key === k);
   const items = useMemo(() => (staff ? inboxItems(s, app.can) : []), [s, role]);
-  const overdue = appr.filter((c) => c.overdue);
-  const overdueRecv = G.sum(overdue, (c) => c.dueNow);
+  const overdueRecv = G.sum(appr.filter((c) => c.overdue), (c) => c.dueNow);
   const lateOb = items.filter((i) => i.g === 'late' && i.id.startsWith('ob-'));
   const lateOwe = G.sum(lateOb, (i) => i.amount);
-  const pending = s.expenses.filter((e) => e.status === 'pending');
+  const late = items.filter((i) => i.g === 'late');
   const mv = useMemo(() => G.cashMovements(s, t), [s]);
-  const collectedP = G.r2(G.sum(mv.filter((m) => m.kind === 'collection' && m.date >= from && m.date <= to), (m) => m.amount));
-  const submittedN = calcs.filter((c) => c.x.status === 'submitted').length;
-  const nTxt = (n, one, two, many) => (n === 1 ? one : n === 2 ? two : n + ' ' + many);
-  const projects = useMemo(() => s.projects.map((p) => Object.assign({ p }, G.projectStats(s, p, t))).filter((x) => x.grossRevenue > 0 || x.cost > 0).sort((a, b) => b.revenue - a.revenue).slice(0, 5), [s]);
   const recent = mv.filter((m) => !m.reversal && m.kind !== 'transfer').slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 6);
   const KL = { collection: 'تحصيل', payment: 'مصروف', contribution: 'من شريك', settlement: 'لشريك', adjustment: 'تسوية' };
   const op = d.pnl.opProfit, rev = d.pnl.revenue;
-  return html`<div className="home">
-    <div className="jc-grid">
-      <${JCard} icon="wallet" title="البنك والصندوق" c=${card('cash')}
-        rows=${d.accts.slice(0, 3).map((a) => [a.name, money(a.balance)]).concat(d.accts.length > 3 ? [['حسابات أخرى', money(G.sum(d.accts.slice(3), (a) => a.balance))]] : [])}
-        acts=${staff ? [['كشف الحسابات', () => go('accounts')]] : []}
-        chart=${html`<${MiniBars} values=${series.map((m) => m.cashEnd)} labels=${ml} color="var(--primary)" />`} />
-      <${JCard} icon="extracts" title="المستخلصات والتحصيل" c=${card('recv')} bad=${overdueRecv > 0}
-        rows=${[['متأخر السداد', overdue.length ? money(overdueRecv) : '—', overdueRecv > 0, overdue.length ? () => go('inbox') : null], ['قيد اعتماد العميل', money(d.submitted) + (submittedN ? ' (' + submittedN + ')' : ''), false, () => openModal('source', { k: 'submitted' })], ['محصّل في الفترة', money(collectedP)]]}
-        acts=${edit ? [['سجّل تحصيل', () => openModal('collection', { quick: 'collection' })], ['مستخلص جديد', () => go('extracts', 'new:extract')]] : []}
-        chart=${html`<${MiniBars} values=${series.map((m) => m.collected)} labels=${ml} color="var(--cyan-ink)" />`} />
-      <${JCard} icon="expenses" title="المصروفات والفواتير" c=${card('pay')} bad=${lateOwe > 0}
-        rows=${[['التزامات متأخرة', lateOb.length ? money(lateOwe) + ' (' + lateOb.length + ')' : '—', lateOwe > 0, lateOb.length ? () => go('inbox') : null], ['طلبات تنتظر الاعتماد', pending.length ? nTxt(pending.length, 'طلب واحد', 'طلبان', 'طلبات') : '—', false, pending.length ? () => go('inbox') : null], ['مصروفات الفترة', money(d.pnl.opex)]]}
-        acts=${edit ? [['صرفت', () => openModal('expense', { quick: 'expense' })], ['سددت فاتورة', () => openModal('payPick', {})]] : []}
-        chart=${html`<${MiniBars} values=${series.map((m) => m.opex)} labels=${ml} color="var(--warn)" />`} />
-      <${JCard} icon="reports" title="الربح" c=${card('op')}
-        rows=${[['الإيرادات المعتمدة', money(rev)], ['المصروفات التشغيلية', money(d.pnl.opex)], ['هامش الربح', rev ? pct(op / rev) : '—', op < 0]]}
-        acts=${[['التقارير', () => go('reports')]]}
-        chart=${html`<${MiniBars} values=${series.map((m) => G.r2(m.revenue - m.opex))} labels=${ml} color="var(--ok)" />`} />
-    </div>
-    <div className="home-row r21">
-      ${staff ? html`<section className="panel home-inbox" aria-label="يحتاج منك">
-        <div className="panel-h"><h2>يحتاج منك</h2>${items.length ? html`<button className="btn ghost sm" onClick=${() => go('inbox')}>عرض الكل (${items.length})</button>` : null}</div>
-        ${items.length ? html`<ul className="hi-list">${items.slice(0, 6).map((x) => html`<li key=${x.id}><span className=${'ib-tag ' + INBOX_G[x.g][1]}>${x.tag || INBOX_G[x.g][0]}</span><span className="hi-t"><b>${x.title}</b><small>${x.sub}</small></span><span className="hi-v num">${money(x.amount)}</span><button className="btn sm" onClick=${() => x.act[1](app)}>${x.act[0]}</button></li>`)}</ul>`
-        : html`<div className="hi-empty"><${Icon} n="check" s=${22} /><p>لا شيء ينتظرك الآن.</p></div>`}
-      </section>` : html`<${Panel} title="الدخل والمصروف" sub="آخر ستة أشهر"><${MonthChart} series=${series} /><//>`}
-      <${Panel} title="المصروفات حسب الفئة" sub="الفترة المختارة — قبل الضريبة"><${CatBars} byCat=${d.pnl.byCat} /><//>
-    </div>
-    <div className="home-row r21">
-      <section className="panel" aria-label="أداء المشاريع">
-        <div className="panel-h"><h2>أداء المشاريع</h2><span className="sub">منذ البداية — قبل الضريبة</span></div>
-        ${projects.length ? html`<div className="tbl-wrap"><table className="pj-table"><thead><tr><th>المشروع</th><th>الإيراد</th><th>التكلفة</th><th>الربح</th><th>الهامش</th></tr></thead>
-          <tbody>${projects.map((x) => { const pr = G.r2(x.revenue - x.cost); const m = x.revenue > 0 ? pr / x.revenue : null; return html`<tr key=${x.p.id}><td><button type="button" className="link" onClick=${() => go('projects')}>${x.p.name}</button><small>${x.p.code}</small></td><td className="num">${money0(x.revenue)}</td><td className="num">${money0(x.cost)}</td><td className=${'num' + (pr < 0 ? ' neg' : '')}>${money0(pr)}</td>
-            <td><span className="mg"><span className="mg-bar"><span style=${{ width: (m == null ? 0 : Math.max(0, Math.min(1, m)) * 100) + '%', background: m != null && m < 0 ? 'var(--err)' : 'var(--ok)' }}></span></span><span className="num">${m == null ? '—' : pct(m)}</span></span></td></tr>`; })}</tbody></table></div>`
-        : html`<p className="small muted" style=${{ margin: 0 }}>لا توجد مستخلصات معتمدة أو مصروفات مرتبطة بمشروع بعد.</p>`}
-      </section>
-      <section className="panel" aria-label="آخر الحركات">
-        <div className="panel-h"><h2>آخر الحركات النقدية</h2>${staff ? html`<button className="btn ghost sm" onClick=${() => go('accounts')}>الكل</button>` : null}</div>
-        ${recent.length ? html`<ul className="mv-list">${recent.map((m) => html`<li key=${m.id}><span className="mv-t"><b>${m.desc || m.ref || KL[m.kind] || ''}</b><small>${KL[m.kind] || ''} · ${sd(m.date)}</small></span><span className=${'mv-v num ' + (m.amount < 0 ? 'out' : 'in')}>${m.amount < 0 ? '−' : '+'}${money(Math.abs(m.amount))}</span></li>`)}</ul>`
-        : html`<p className="small muted" style=${{ margin: 0 }}>لا حركات نقدية بعد.</p>`}
-      </section>
+  const K = [
+    ['cash', 'wallet', d.accts.length ? 'في ' + (d.accts.length === 1 ? 'حساب واحد' : d.accts.length === 2 ? 'حسابين' : d.accts.length + ' حسابات') : 'لا حسابات بعد', false],
+    ['recv', 'extracts', overdueRecv > 0 ? 'متأخر السداد ' + money(overdueRecv) : 'لا متأخرات على العميل', overdueRecv > 0],
+    ['pay', 'expenses', lateOwe > 0 ? 'متأخر ' + money(lateOwe) : 'لا التزامات متأخرة', lateOwe > 0],
+    ['op', 'reports', rev ? 'هامش الربح ' + pct(op / rev) : 'لا إيرادات معتمدة في الفترة', op < 0]];
+  // الخدمات: الإدخال اليومي (لمن يملك الإدخال) ثم صفحات القسم كما في القائمة
+  const secs = useMemo(() => [].concat(...sideFor(role).map((g, i) => (g[0] ? [g] : i ? g[1].map((k) => [SHORT[k], [k]]) : []))).map(([sec, keys]) => [sec, (edit ? (SVC_ACTS[sec] || []).map(([label, run]) => ({ label, run })) : []).concat(keys.map((k) => ({ label: SHORT[k], page: k, run: (a) => a.go(k) })))]), [role, edit]);
+  const total = G.sum(secs, (x) => x[1].length);
+  const [q, setQ] = useState(''); const [g, setG] = useState('');
+  const nq = CMD_AR(q.trim());
+  const shown = secs.filter((x) => !g || x[0] === g).map(([sec, its]) => [sec, nq ? (CMD_AR(sec).includes(nq) ? its : its.filter((i) => CMD_AR(i.label).includes(nq))) : its]).filter((x) => x[1].length);
+  return html`<div className="home2">
+    ${staff && late.length ? html`<div className="hub-call" role="note"><${Icon} n="warn" s=${18} /><p>${late.length === 1 ? 'بند واحد متأخر يحتاج منك إجراء' : late.length === 2 ? 'بندان متأخران يحتاجان منك إجراء' : late.length + ' بنود متأخرة تحتاج منك إجراء'}. سجّل ما تم، والمحاسبة تتحدث تلقائياً.</p><button className="btn" onClick=${() => go('inbox')}>افتح «يحتاج منك»</button></div>` : null}
+    <div className="hub-grid">
+      <div className="hub-main">
+        <div className="hub-kh"><span className="small muted">الأرصدة حتى اليوم؛ الربح للفترة المختارة. اضغط أي رقم لعرض مصدره.</span>${period}</div>
+        <div className="hub-kpis">${K.map(([k, ic, sub, bad]) => { const c = card(k); return html`<article key=${k} className=${'st hk' + (bad ? ' warn' : '')} aria-label=${c.label}>
+          <div className="hk-t"><span className="st-l">${c.label}</span>
+            <button className="st-v" onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم"><span className="num">${money(c.value)}</span><small>ر.س</small></button>
+            <span className=${'hk-s' + (bad ? ' bad' : '')}>${sub}</span></div>
+          <span className="hk-ic" aria-hidden="true"><${Icon} n=${ic} s=${20} /></span></article>`; })}</div>
+        <div className="svc-bar">
+          <label className="svc-q"><${Icon} n="search" s=${17} /><span className="sr-only" style=${{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>ابحث عن خدمة</span><input type="search" value=${q} onInput=${(e) => setQ(e.target.value)} placeholder="ابحث عن خدمة: صرفت، المستخلصات، الشركاء…" /></label>
+          <label className="svc-g"><span className="sr-only" style=${{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>القسم</span><select value=${g} onChange=${(e) => setG(e.target.value)}><option value="">جميع الأقسام (${total})</option>${secs.map(([sec, its]) => html`<option key=${sec} value=${sec}>${sec} (${its.length})</option>`)}</select></label>
+        </div>
+        <p className="svc-n small muted">${nq || g ? G.sum(shown, (x) => x[1].length) + ' من ' + total + ' خدمة' : total + ' خدمة متاحة'}${staff ? html` · لكتابة عملية بكلماتك استخدم «اكتب ما حدث» <kbd>Ctrl K</kbd>` : null}</p>
+        ${shown.length ? html`<div className="sc-grid">${shown.map(([sec, its]) => html`<${SecCard} key=${sec} sec=${sec} items=${its} forceOpen=${!!nq} app=${app} />`)}</div>`
+          : html`<div className="panel hub-empty"><p>لا توجد خدمة بهذا الاسم.</p><button className="btn" onClick=${() => { setQ(''); setG(''); }}>مسح البحث</button></div>`}
+        ${staff ? html`<section className="panel hub-inbox" aria-label="يحتاج منك">
+          <div className="panel-h"><h2><${Icon} n="clock" s=${18} />يحتاج منك</h2>${items.length ? html`<button className="btn ghost sm" onClick=${() => go('inbox')}>عرض الكل (${items.length})</button>` : null}</div>
+          ${items.length ? html`<ul className="hi-list">${items.slice(0, 5).map((x) => html`<li key=${x.id}><span className=${'ib-tag ' + INBOX_G[x.g][1]}>${x.tag || INBOX_G[x.g][0]}</span><span className="hi-t"><b>${x.title}</b><small>${x.sub}</small></span><span className="hi-v num">${money(x.amount)}</span><button className="btn sm" onClick=${() => x.act[1](app)}>${x.act[0]}</button></li>`)}</ul>`
+          : html`<div className="hi-empty"><${Icon} n="check" s=${20} /><p>لا شيء ينتظرك الآن. سجّل ما يحدث أولاً بأول.</p></div>`}
+        </section>` : null}
+      </div>
+      <aside className="hub-side" aria-label="آخر الحركات">
+        <section className="panel">
+          <div className="panel-h"><h2><${Icon} n="list" s=${18} />آخر الحركات</h2></div>
+          ${recent.length ? html`<ul className="mv-list">${recent.map((m) => html`<li key=${m.id}><span className="mv-t"><b>${m.desc || m.ref || KL[m.kind] || ''}</b><small>${KL[m.kind] || ''} · ${sd(m.date)}</small></span><span className=${'mv-v num ' + (m.amount < 0 ? 'out' : 'in')}>${m.amount < 0 ? '−' : '+'}${money(Math.abs(m.amount))}</span></li>`)}</ul>`
+          : html`<p className="hub-side-empty">لم تُسجَّل حركة نقدية بعد. تظهر هنا بعد أول مصروف أو تحصيل.</p>`}
+          ${staff ? html`<div className="hub-side-f"><button type="button" className="link" onClick=${() => go('accounts')}>كشف الحسابات الكامل</button></div>` : null}
+        </section>
+      </aside>
     </div>
   </div>`;
 }
@@ -7107,9 +7254,9 @@ function Dashboard({ forceMode }) {
   const full = (k) => fmonth(k) + ' ' + k.slice(0, 4);
   return html`<${Fragment}>
     ${s.meta && s.meta.clean && !s.expenses.length && !s.extracts.length && !s.contributions.length ? html`<${StartGuide} />` : null}
-    <div className="row period-row">${forceMode ? null : html`<${Seg} value=${mode} onChange=${setMode} options=${[['owner', 'وضع صاحب العمل'], ['full', 'العرض التفصيلي']]} label="طريقة العرض" />`}<${Seg} value=${pk} onChange=${setPk} options=${PERIODS} label="الفترة" /><span className="small muted">${fdate(from)} — ${fdate(to)}</span><span className="sp"></span>
-      <span className="small muted">الأرصدة والالتزامات حتى اليوم؛ الربح والتدفقات للفترة المختارة. اضغط أي رقم لعرض مصدره.</span></div>
-    ${mode === 'owner' ? html`<${OwnerHome} d=${d} from=${from} to=${to} />` : html`<${Fragment}>
+    ${mode === 'owner' ? null : html`<div className="row period-row">${forceMode ? null : html`<${Seg} value=${mode} onChange=${setMode} options=${[['owner', 'وضع صاحب العمل'], ['full', 'العرض التفصيلي']]} label="طريقة العرض" />`}<${Seg} value=${pk} onChange=${setPk} options=${PERIODS} label="الفترة" /><span className="small muted">${fdate(from)} — ${fdate(to)}</span><span className="sp"></span>
+      <span className="small muted">الأرصدة والالتزامات حتى اليوم؛ الربح والتدفقات للفترة المختارة. اضغط أي رقم لعرض مصدره.</span></div>`}
+    ${mode === 'owner' ? html`<${OwnerHome} d=${d} from=${from} to=${to} period=${html`<${Seg} value=${pk} onChange=${setPk} options=${PERIODS} label="الفترة" />`} />` : html`<${Fragment}>
 
 
     <section className="panel cash-hero" aria-label="الوضع النقدي">
@@ -10251,6 +10398,16 @@ const SIDE = [
   ['الموارد', ['technicians', 'vehicles']],
   [null, ['analytics', 'reports', 'settings', 'data']]
 ];
+/* v30: تصميم منصة الإرشاد مع بقاء الأقسام وأسمائها كما هي: المجموعات تُفتح في القائمة، ولها أيقونة ووصف في بطاقات اللوحة */
+const SEC_META = {
+  'العمليات': ['projects', 'المشاريع والمستخلصات والمصروفات والحسابات'],
+  'الشركاء': ['partners', 'الشركاء والقروض والالتزامات والتوزيعات'],
+  'الموارد': ['technicians', 'العمالة والمركبة'],
+  'التحليل المالي': ['distributions', 'تحليل مالي للإدارة للاطلاع فقط'],
+  'التقارير': ['reports', 'التقارير الأساسية والمراجعة والأدوات'],
+  'الإعدادات': ['settings', 'الإعدادات والبيانات والنسخ الاحتياطي'],
+  'البيانات': ['copy', 'الاستيراد والنسخ الاحتياطي']
+};
 const SHORT = { dashboard: 'لوحة التحكم', inbox: 'يحتاج منك', projects: 'المشاريع والمهام', extracts: 'المستخلصات', expenses: 'المصروفات', accounts: 'الحسابات', partners: 'الشركاء', loans: 'القروض والسلف', liabilities: 'الالتزامات', distributions: 'الأرباح والتوزيعات', technicians: 'العمالة', vehicles: 'المركبة', analytics: 'التحليل المالي', reports: 'التقارير', settings: 'الإعدادات', data: 'البيانات' };
 const SIDE_IC = { dashboard: 'dashboard', inbox: 'check', projects: 'projects', extracts: 'extracts', expenses: 'expenses', accounts: 'wallet', partners: 'partners', loans: 'transfer', liabilities: 'liabilities', distributions: 'distributions', technicians: 'technicians', vehicles: 'vehicles', analytics: 'distributions', reports: 'reports', settings: 'settings', data: 'copy' };
 const SIDE_OF = { alerts: 'dashboard', faults: 'projects', review: 'reports', tools: 'reports', acceptance: 'reports', health: 'reports', advanced: 'reports', data: 'settings' };
@@ -10677,13 +10834,40 @@ function Inbox() {
   </div>`;
 }
 
+/* ======================= v30: القائمة والرأس بترتيب منصة الإرشاد ======================= */
+const Chev = () => html`<svg className="nav-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+function SideNav({ page, role, go, inboxN }) {
+  const groups = sideFor(role); const act = sideActive(page, role);
+  const curSec = (groups.find((g) => g[0] && g[1].includes(act)) || [])[0] || null;
+  const [open, setOpen] = useState(() => new Set(curSec ? [curSec] : []));
+  useEffect(() => { if (curSec) setOpen((o) => (o.has(curSec) ? o : new Set([...o, curSec]))); }, [curSec]);
+  const tog = (k) => setOpen((o) => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  const item = (k, sub) => { const on = act === k; return html`<button key=${k} type="button" className=${(sub ? 'nav-it' : 'nav-top') + (on ? ' on' : '')} aria-current=${on ? 'page' : undefined} onClick=${() => go(k)}>${sub ? null : html`<${Icon} n=${SIDE_IC[k]} s=${18} />`}<span className="nav-l">${SHORT[k]}</span>${k === 'inbox' && inboxN ? html`<span className="nav-n" aria-label=${inboxN + ' بنداً'}>${inboxN}</span>` : null}</button>`; };
+  return html`<nav className="nav nav-acc" aria-label="أقسام المنصة">${groups.map(([sec, keys], i) => (sec ? html`<div key=${sec} className=${'nav-g' + (open.has(sec) ? ' open' : '') + (sec === curSec ? ' cur' : '')}>
+      <button type="button" className="nav-gh" aria-expanded=${open.has(sec)} aria-controls=${'navg' + i} onClick=${() => tog(sec)}><${Icon} n=${(SEC_META[sec] || [])[0] || 'list'} s=${18} /><span className="nav-l">${sec}</span><${Chev} /></button>
+      ${open.has(sec) ? html`<div className="nav-gb" id=${'navg' + i}>${keys.map((k) => item(k, true))}</div>` : null}
+    </div>` : html`<${Fragment} key=${'t' + i}>${keys.map((k) => item(k))}<//>`))}</nav>`;
+}
+function PageHead({ page, role, cur, go, actions }) {
+  const act = sideActive(page, role); const grp = sideFor(role).find((g) => g[0] && g[1].includes(act)); const sec = grp ? grp[0] : null;
+  const home = page === 'dashboard';
+  const tabs = !home && grp && grp[1].length > 1 ? grp[1] : [];
+  return html`<${Fragment}>
+    <div className="pg-head">
+      ${home ? null : html`<div className="pg-crumbs"><button type="button" className="btn sm pg-back" onClick=${() => go('dashboard')}><${Icon} n="dashboard" s=${15} />العودة إلى لوحة التحكم</button>
+        <nav className="pg-path" aria-label="مسار الصفحة"><button type="button" className="link" onClick=${() => go('dashboard')}>لوحة التحكم</button>${sec ? html`<span aria-hidden="true">‹</span><span>${sec}</span>` : null}<span aria-hidden="true">‹</span><span aria-current="page">${cur[1]}</span></nav></div>`}
+      <div className="pg-title-row"><div className="pg-title"><h1 id="pageTitle" tabIndex="-1">${cur[1]}</h1>${home ? html`<p>سجّل ما حدث بكلماتك، والقيود والضريبة والأرصدة تُحسب تلقائياً في الخلفية.</p>` : null}</div>${actions ? html`<div className="pg-acts">${actions}</div>` : null}</div>
+    </div>
+    ${tabs.length ? html`<nav className="pg-tabs" aria-label=${'صفحات قسم ' + sec}>${tabs.map((k) => html`<button key=${k} type="button" className=${act === k ? 'on' : ''} aria-current=${act === k ? 'page' : undefined} onClick=${() => go(k)}>${SHORT[k]}</button>`)}</nav>` : null}
+  <//>`;
+}
+
 function App() {
   const init = useMemo(loadInitial, []);
   const [state, setStateRaw] = useState(init.s);
   const stateRef = useRef(state);
   const [role, setRoleRaw] = useState(() => { try { return localStorage.getItem('gridx.role') || 'manager'; } catch (e) { return 'manager'; } });
   const [nav, setNav] = useState(() => { let p = 'dashboard'; try { const h = (location.hash || '').replace('#', ''); if (NAV.some((n) => n[0] === h)) p = h; else p = localStorage.getItem('gridx.page') || 'dashboard'; } catch (e) {} return { page: p, focus: null, n: 0 }; });
-  const [collapsed, setCollapsed] = useState(false);
   const [mobOpen, setMobOpen] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [modal, setModal] = useState(null);
@@ -10766,7 +10950,10 @@ function App() {
     lastOkRef.current = { msg: r.msg, ts: Date.now() };
     toast('ok', r.msg); return r;
   };
-  const go = (p, focus) => { setNav((o) => ({ page: p, focus: focus || null, n: o.n + 1 })); setMobOpen(false); setModal(null); setQuick(null); try { history.replaceState(null, '', '#' + p); } catch (e) {} window.scrollTo(0, 0); };
+  // v30 (مثل منصة الإرشاد): كل انتقال يُسجَّل في سجل المتصفح فيعمل زر الرجوع، ويُنقل التركيز إلى عنوان الصفحة لقارئ الشاشة
+  const focusTitle = () => setTimeout(() => { const h = document.getElementById('pageTitle'); if (h) h.focus({ preventScroll: true }); }, 30);
+  const go = (p, focus) => { setNav((o) => ({ page: p, focus: focus || null, n: o.n + 1 })); setMobOpen(false); setModal(null); setQuick(null); try { if ((location.hash || '').slice(1) !== p) history.pushState(null, '', '#' + p); } catch (e) {} window.scrollTo(0, 0); focusTitle(); };
+  useEffect(() => { const f = () => { const h = (location.hash || '').slice(1) || 'dashboard'; if (NAV.some((n) => n[0] === h)) { setNav((o) => ({ page: h, focus: null, n: o.n + 1 })); setMobOpen(false); setModal(null); setQuick(null); window.scrollTo(0, 0); focusTitle(); } }; window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
   const setRole = (r) => { setRoleRaw(r); setModal(null); setDoc(null); toast('ok', 'تم التبديل إلى واجهة: ' + ROLES[r]); };
   const openModal = (k, p) => setModal({ k, p: p || {}, ts: Date.now() });
   const closeModal = () => {
@@ -10785,7 +10972,7 @@ function App() {
     const f = (e) => { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) { if (role === 'technician' || role === 'partner') return; e.preventDefault(); setModal(null); setCmd((x) => !x); } };
     window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
   }, [role]);
-  const ctx = { state, setState, guard, act, role, setRole, can, go, toast, openModal, openDoc: setDoc, confirm, registerModal, theme, setTheme, isDark, notice };
+  const ctx = { state, setState, guard, act, role, setRole, can, go, toast, openModal, openDoc: setDoc, confirm, registerModal, theme, setTheme, isDark, notice, openCmd: () => setCmd(true) };
   const alertsN = useMemo(() => uiAlerts(state).filter((a) => a.sev === 'danger' || a.sev === 'warning').length, [state]);
   const inboxN = useMemo(() => (role === 'manager' || role === 'accountant' ? inboxItems(state, can).length : 0), [state, role]);
   const cur = NAV.find((n) => n[0] === page);
@@ -10806,24 +10993,9 @@ function App() {
 
   return html`<${Ctx.Provider} value=${ctx}>
     <div className="app"><a className="skip-link" href="#main" onClick=${(e) => { e.preventDefault(); const m = document.getElementById('main'); if (m) { m.focus(); m.scrollIntoView(); } }}>تخطَّ إلى المحتوى</a>
-      ${mobOpen ? html`<div className="scrim" onClick=${() => setMobOpen(false)}></div>` : null}
-      <aside className=${'side' + (collapsed ? ' collapsed' : '') + (mobOpen ? ' open' : '')} aria-label="القائمة الرئيسية">
+      <header className="top top-wide">
+        <button className="icon-btn mob-only" onClick=${() => setMobOpen(true)} aria-label="فتح القائمة" data-tip="فتح القائمة"><${Icon} n="menu" s=${18} /></button>
         <div className="brand"><${BrandMark} s=${36} /><div className="brand-txt"><span className="wordmark">GRIDX</span><span>جريد اكس — التشغيل والمالية</span></div></div>
-        <nav className="nav">
-          ${sideFor(role).map(([sec, keys], si) => html`<${Fragment} key=${'s' + si}>
-            ${sec ? html`<div className="nav-sec">${sec}</div>` : si ? html`<div className="nav-sep" aria-hidden="true"></div>` : null}
-            ${keys.map((k) => { const on = sideActive(page, role) === k; const lb = SHORT[k]; return html`<button key=${k} className=${on ? 'on' : ''} aria-current=${on ? 'page' : undefined} onClick=${() => { go(k); setMobOpen(false); }} title=${collapsed ? lb : undefined} aria-label=${collapsed ? lb : undefined}><${Icon} n=${SIDE_IC[k]} s=${18} /><span className="nav-l">${lb}</span>${k === 'inbox' && inboxN ? html`<span className="nav-n" aria-label=${inboxN + ' بنداً'}>${inboxN}</span>` : null}</button>`; })}
-          <//>`)}
-        </nav>
-        <div className="side-foot">
-          <div className="side-foot-txt">بيانات افتراضية · حفظ محلي في هذا المتصفح</div>
-          <button className="icon-btn desk-only" style=${{ alignSelf: collapsed ? 'center' : 'flex-start' }} onClick=${() => setCollapsed(!collapsed)} aria-label=${collapsed ? 'توسيع القائمة' : 'طي القائمة'} data-tip=${collapsed ? 'توسيع القائمة' : 'طي القائمة'}><${Icon} n=${collapsed ? 'expand' : 'collapse'} s=${17} /></button>
-        </div>
-      </aside>
-      <div className="main">
-        <header className="top">
-          <button className="icon-btn mob-only" onClick=${() => setMobOpen(true)} aria-label="فتح القائمة" data-tip="فتح القائمة"><${Icon} n="menu" s=${18} /></button>
-          <div className="top-title"><div className="crumb"><b>GRID X</b><span>/</span><span>${ROLES[role]}</span><span>/</span><span>${(sideFor(role).find((x) => x[1].includes(sideActive(page, role))) || [])[0] || SHORT[sideActive(page, role)] || curGroup[1]}</span></div><h1>${cur[1]}</h1></div>
           <div className="top-actions">
             ${role !== 'partner' ? html`<button className="cmd-open" onClick=${() => setCmd(true)} aria-label="اكتب ما حدث (Ctrl+K)"><${Icon} n="search" s=${16} /><span className="cmd-open-l">اكتب ما حدث…</span><kbd className="cmd-open-k">Ctrl K</kbd></button>` : html`<${QuickSearch} go=${go} />`}
             <span className=${'save-state' + (saved.ok ? '' : ' off')}><i className="tile"></i><span>${saved.ok ? 'محفوظ محلياً' + (saved.at ? ' ' + saved.at : '') : 'لم يُحفظ'}</span></span>
@@ -10832,12 +11004,24 @@ function App() {
             <label className="role-sel"><span className="avatar">${ROLES[role].slice(0, 1)}</span><span className="sr-only" style=${{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>الدور</span><select value=${role} onChange=${(e) => setRole(e.target.value)} aria-label="تبديل الدور">${Object.entries(ROLES).map(([k, l]) => html`<option key=${k} value=${k}>${l}</option>`)}</select></label>
           </div>
         </header>
+      ${mobOpen ? html`<div className="scrim" onClick=${() => setMobOpen(false)}></div>` : null}
+      <div className="shell">
+      <aside className=${'side' + (mobOpen ? ' open' : '')} aria-label="القائمة الرئيسية">
+        <div className="side-head mob-only"><b>القائمة</b><button className="icon-btn" onClick=${() => setMobOpen(false)} aria-label="إغلاق القائمة"><${Icon} n="x" s=${18} /></button></div>
+        <${SideNav} page=${page} role=${role} go=${go} inboxN=${inboxN} />
+        <div className="side-foot">
+          <div className="side-foot-txt">${state.meta && state.meta.demo === false ? 'بيانات فعلية' : 'بيانات افتراضية'} · حفظ محلي في هذا المتصفح</div>
+        </div>
+      </aside>
+      <div className="main">
         ${saveErr ? html`<${SaveAlert} e=${saveErr} toast=${toast} onClose=${saveErr.info ? () => setSaveErr(null) : null} />` : null}
         <div className="demo-bar" role="note"><${Icon} n="info" s=${15} /><span>${state.meta && state.meta.demo === false ? html`<b>بيانات فعلية — نموذج أولي:</b> البيانات محفوظة في هذا المتصفح فقط؛ صدّر نسخة احتياطية بانتظام من صفحة «استيراد ونسخ احتياطي». تبديل الأدوار محاكاة للواجهات وليس حماية حقيقية.` : html`<b>نموذج أولي تجريبي:</b> جميع الأسماء والمبالغ والمشاريع افتراضية. البيانات محفوظة في هذا المتصفح فقط، وتبديل الأدوار محاكاة للواجهات وليس نظام صلاحيات آمناً.`}${role === 'partner' ? ' واجهة الشركاء للاطلاع فقط.' : ''}</span></div>
         <main className="content" id="main" tabIndex="-1">
           ${quick && quick.page === page ? html`<${QuickBanner} q=${quick} onAgain=${() => { const q = quick; setQuick(null); const ag = QUICK_REOPEN[q.p.quick]; if (ag) openModal(ag[0], ag[1]); else openModal(q.k, q.p); }} onLog=${() => { const q = quick; setQuick(null); go(q.p.quick === 'pay' ? 'expenses' : page, QUICK_LOG[q.p.quick] || null); }} onClose=${() => setQuick(null)} />` : null}
+          <${PageHead} page=${page} role=${role} cur=${cur} go=${go} actions=${page === 'dashboard' && can('edit') ? html`<button className="btn primary" onClick=${() => setCmd(true)}><${Icon} n="edit" s=${16} />اكتب ما حدث</button><button className="btn" onClick=${() => openModal('expense', { quick: 'expense' })}><${Icon} n="expenses" s=${16} />صرفت</button><button className="btn" onClick=${() => openModal('collection', { quick: 'collection' })}><${Icon} n="extracts" s=${16} />استلمت من العميل</button>` : null} />
           <${Page} key=${page + nav.n} ...${pageProps} /></main>
         <${SiteFoot} />
+      </div>
       </div>
     </div>
     ${overlays}
