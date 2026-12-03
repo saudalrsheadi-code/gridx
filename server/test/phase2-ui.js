@@ -20,15 +20,17 @@ const SHOTS = process.env.GX_SHOTS || null;
   const o = await open('owner', 'Owner-pass-1'); await o.waitForSelector('.side', { timeout: 15000 });
   // ---------- لوحة المالك ----------
   await o.click('.side >> text=لوحة المالك'); await o.waitForSelector('text=تحتاج قرارك'); await o.waitForSelector('text=طلبات مصروف من الفنيين');
+  // المرحلة الرابعة: اللوحة تفتح على «هذا الشهر»؛ المقارنة بأرقام السنة المرجعية بعد اختيار «هذه السنة»
+  await o.click('#main .seg >> text=هذه السنة'); await o.waitForSelector('.kpi-l:has-text("إيرادات هذه السنة")'); await o.waitForTimeout(500);
   const bt = await o.textContent('#main'); const dsh = G.dashboard(L.state, from, D, D);
   const m = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   ok('لوحة المالك: الإيرادات والمصروفات والربح والنقد من المحرك', [dsh.pnl.revenue, dsh.pnl.opex, dsh.pnl.opProfit, dsh.cash].every((v) => bt.includes(m(v))), [dsh.pnl.revenue, dsh.cash]);
   ok('لوحة المالك: الأرقام المرجعية', bt.includes('299,223.54') && bt.includes('122,793.96') && bt.includes('203,000.00') && bt.includes('80,206.04'));
   const pc = GXA.projectCost(L.state, from, D);
   ok('لوحة المالك: أداء كل مشروع كما في تقرير تكلفة المشاريع', pc.projects.every((p) => bt.includes(p.code) && bt.includes(m(p.contribution))));
-  ok('لوحة المالك: ما ينتظر الاعتماد (طلب الفني المعلق في البيانات)', /طلبات مصروف من الفنيين\s*1/.test(bt.replace(/ /g, ' ')) || bt.includes('طلبات مصروف من الفنيين1'));
+  ok('لوحة المالك: ما ينتظر الاعتماد (طلب الفني المعلق في البيانات)', /طلبات مصروف من الفنيين[^0-9]*1/.test(bt));
   await shot(o, 'p2-owner-board');
-  await o.click('.kpi-l:has-text("رصيد النقد") + .kpi-v'); await o.waitForSelector('.modal'); ok('لوحة المالك: الضغط على الرقم يعرض مصدره', (await o.textContent('.modal')).includes('299,223.54')); await o.keyboard.press('Escape');
+  await o.click('.kpi-l:has-text("النقد والبنوك") + .kpi-v'); await o.waitForSelector('.modal'); ok('لوحة المالك: الضغط على الرقم يعرض مصدره', (await o.textContent('.modal')).includes('299,223.54')); await o.keyboard.press('Escape');
   // ---------- عهد الفنيين ----------
   await o.click('.side >> text=عهد الفنيين'); await o.waitForSelector('text=العهدة حسب الفني');
   ok('العهد: مطابق لرصيد العهدة في الدفاتر', (await o.textContent('#main')).includes('مطابق: أرصدة الفنيين'));

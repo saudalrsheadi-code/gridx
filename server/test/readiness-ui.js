@@ -22,24 +22,24 @@ const SHOTS = process.env.GX_SHOTS || null;
 
   /* ---------- لوحة المالك: كل رقم مطلوب = المحرك ---------- */
   const o = await open('owner', 'Owner-pass-1', '/app/'); await o.waitForSelector('.side', { timeout: 15000 });
-  await o.click('.side >> text=لوحة المالك'); await o.waitForSelector('text=تحتاج قرارك'); await o.waitForSelector('.kpi-l:text-is("عهد لدى الفنيين") ~ .kpi-s:has-text("فني")');
+  await o.click('.side >> text=لوحة المالك'); await o.waitForSelector('text=تحتاج قرارك'); await o.click('#main .seg >> text=هذه السنة'); await o.waitForSelector('.kpi-l:text-is("العهد لدى الفنيين") ~ .kpi-s:has-text("فني")'); await o.waitForSelector('.kpi-l:has-text("إيرادات هذه السنة")');
   const kp = await o.evaluate(() => Object.fromEntries([...document.querySelectorAll('.kpi')].map((k) => [k.querySelector('.kpi-l').textContent.trim(), k.querySelector('.kpi-v').textContent.trim()])));
   const s = L.state; const d = G.dashboard(s, from, D, D);
   const exp = {
-    'إجمالي الإيرادات': d.pnl.revenue, 'إجمالي المصروفات': d.pnl.opex, 'صافي الربح التشغيلي': d.pnl.opProfit, 'رصيد النقد': d.cash,
-    'المستحق من العميل': d.approvedUncollected,
-    'الالتزامات المفتوحة': G.sum(G.obligations(s, D), (x) => x.amount),
-    'عهد لدى الفنيين': G.sum(d.accts.filter((a) => a.type === 'custody'), (a) => a.balance),
+    'إيرادات هذه السنة': d.pnl.revenue, 'مصروفات هذه السنة': d.pnl.opex, 'الربح التشغيلي': d.pnl.opProfit, 'النقد والبنوك': d.cash,
+    'المستحقات من العميل': d.approvedUncollected,
+    'الالتزامات المستحقة': G.sum(G.obligations(s, D).filter((x) => x.amount > 0 && x.due && G.daysBetween(D, x.due) <= 30), (x) => x.amount),
+    'العهد لدى الفنيين': G.sum(d.accts.filter((a) => a.type === 'custody'), (a) => a.balance),
     'مستحقات الشركاء': G.r2(d.partnerLiab + d.divUnpaid),
     'مساهمات الشركاء': G.sum(s.partners, (p) => { const x = G.partnerSummary(s, p.id); return x.original + x.additional; }),
   };
   Object.entries(exp).forEach(([l, v]) => ok('لوحة المالك: «' + l + '» = المحرك (' + m(v) + ')', kp[l] != null && kp[l].includes(m(v)), [kp[l], m(v)]));
-  ok('لوحة المالك: الأرقام المرجعية للبيانات التجريبية', kp['رصيد النقد'].includes('299,223.54') && kp['صافي الربح التشغيلي'].includes('122,793.96'));
+  ok('لوحة المالك: الأرقام المرجعية للبيانات التجريبية', kp['النقد والبنوك'].includes('299,223.54') && kp['الربح التشغيلي'].includes('122,793.96'));
   const bt = await o.textContent('#main');
   ok('لوحة المالك: قائمة الالتزامات القريبة تعرض الالتزامات فعلاً (كانت فارغة دائماً قبل الإصلاح)', !bt.includes('لا التزامات مستحقة خلال 30 يوماً') && G.obligations(s, D).some((x) => bt.includes(m(x.amount))));
   await o.click('.kpi-l:has-text("مستحقات الشركاء") + .kpi-v'); await o.waitForSelector('.modal');
   ok('لوحة المالك: مصدر «مستحقات الشركاء» يُعرض عند الضغط', (await o.textContent('.modal')).includes(m(d.partnerLiab))); await o.keyboard.press('Escape');
-  await o.click('.kpi-l:has-text("عهد لدى الفنيين") + .kpi-v'); await o.waitForSelector('text=العهدة حسب الفني');
+  await o.click('.kpi-l:has-text("العهد لدى الفنيين") + .kpi-v'); await o.waitForSelector('text=العهدة حسب الفني');
   ok('لوحة المالك: الضغط على العهد يفتح صفحة عهد الفنيين', true);
   await o.click('.side >> text=لوحة المالك'); await o.waitForSelector('text=تحتاج قرارك'); await shot(o, 'p3-owner-board');
 
@@ -51,7 +51,7 @@ const SHOTS = process.env.GX_SHOTS || null;
   ok('مستند: حقل «الإجمالي في الفاتورة» ظاهر بالقيمة المستخرجة', (await o.inputValue('#dd-tot')).replace(/,/g, '') .startsWith('1105'), await o.inputValue('#dd-tot'));
   await o.fill('#dd-t', '150'); await o.fill('#dd-tot', '1150'); await o.selectOption('#dd-c', 'مستلزمات التشغيل'); await o.selectOption('#dd-p', 'PR1');
   await o.click('.modal button:has-text("حفظ التصحيح")'); await o.waitForSelector('.modal >> text=حُفظ التصحيح');
-  await o.click('button:has-text("اعتماد وتسجيل")'); await o.waitForFunction(() => !document.querySelector('#dd-c'), null, { timeout: 8000 }).catch(() => {});
+  await o.click('button:has-text("اعتماد وتسجيل")'); await o.waitForFunction(() => !document.querySelector('.modal'), null, { timeout: 8000 }).catch(() => {}); // المودال يُغلق بعد مزامنة الإصدار
   const qe = L.state.expenses.find((e) => e.docRef === 'QE-77');
   ok('مستند: بعد تصحيح الضريبة والإجمالي يُعتمد بالمحرك (1,000 + 150)', !!qe && qe.amount === 1000 && qe.vat === 150, qe || await o.textContent('.modal').catch(() => ''));
 

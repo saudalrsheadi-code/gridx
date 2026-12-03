@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# كل اختبارات المراحل الأولى والثانية والثالثة (بيانات تجريبية فقط). Playwright من التثبيت العام إن لم يوجد محلياً.
+# كل اختبارات المراحل من الأولى إلى الرابعة (بيانات تجريبية فقط). Playwright من التثبيت العام إن لم يوجد محلياً.
 set -u; cd "$(dirname "$0")/../.."
 export NODE_PATH="${NODE_PATH:-$(npm root -g)}"
 fail=0
@@ -9,4 +9,6 @@ run originals; run acceptance; run differential; run crash 100; run tech-offline
 run app-link; run phase2; run phase2-ui
 # المرحلة الثالثة (الجاهزية التشغيلية)
 run readiness; run readiness-ui
+# المرحلة الرابعة (سياسة المستندات والضريبة، الإقفال الشهري، المدير المالي، لوحة المالك)
+run phase4; run phase4-ui
 echo; [ $fail = 0 ] && echo "ALL PASSED" || echo "SOME FAILED"; exit $fail

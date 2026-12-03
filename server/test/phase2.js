@@ -19,7 +19,8 @@ const GXA = require(path.join(T.SRC, 'analytics.js'));
   const post = (who, u, b) => fetch(base + u, { method: 'POST', headers: { 'X-GridX': '1', 'Content-Type': 'application/json', Cookie: C[who] }, body: JSON.stringify(b || {}) }).then(async (r) => Object.assign({ status: r.status }, await r.json().catch(() => ({}))));
   const key = () => 'p2-' + crypto.randomBytes(9).toString('hex');
   const replay = []; // كل عملية ناجحة: لإعادة تشغيلها على المحرك مباشرة في الاختبار 15
-  const op = async (who, name, payload, extra) => { const r = await post(who, '/api/op', Object.assign({ key: key(), op: name, payload }, extra || {})); if (r.ok) replay.push([name, payload, who === 'acc' ? 'accountant' : 'manager']); return r; };
+  const VP = require('../lib/vatpolicy'); // المرحلة الرابعة: إعادة التشغيل على المحرك تستخدم الحمولة بعد سياسة الضريبة كما سجّلها الخادم
+  const op = async (who, name, payload, extra) => { const r = await post(who, '/api/op', Object.assign({ key: key(), op: name, payload }, extra || {})); if (r.ok) replay.push([name, name === 'saveExpense' && (payload.docClass || payload.vat > 0) ? VP.apply(payload, { docClass: payload.docClass, vendorVatNo: payload.vendorVatNo, hasDoc: !!payload.receipt, vatRegistered: true }).payload : payload, who === 'acc' ? 'accountant' : 'manager']); return r; };
   const upload = async (who, buf, name, type) => { const sha = T.sha(buf); const r = await fetch(base + '/api/files', { method: 'POST', headers: { 'X-GridX': '1', 'Content-Type': type || 'application/pdf', 'X-File-Sha': sha, 'X-File-Name': encodeURIComponent(name), Cookie: C[who] }, body: buf }); return (await r.json()).file; };
   const J = (coll, id) => G.journal(L.state).filter((j) => j.src && j.src.coll === coll && j.src.id === id);
   const lines = (js) => { const o = {}; js.forEach((j) => j.lines.forEach((l) => { o[l.acc] = G.r2((o[l.acc] || 0) + l.dr - l.cr); })); return o; };
@@ -30,7 +31,7 @@ const GXA = require(path.join(T.SRC, 'analytics.js'));
   await op('owner', 'setExtractStatus', { id: xId, status: 'submitted', date: D }); r = await op('owner', 'setExtractStatus', { id: xId, status: 'approved', date: D });
   const jx = lines(J('extracts', xId));
   ok('1) إيراد: مستخلص معتمد بقيد: مدين المستحق 11,500 / دائن الإيراد 10,000 والضريبة 1,500', r.ok && jx['1210'] === 11500 && jx['4100'] === -10000 && jx['2210'] === -1500, jx);
-  r = await op('owner', 'saveExpense', { date: D, category: 'مستلزمات التشغيل', projectId: 'PR1', vendor: 'مورد المرحلة الثانية', desc: 'نهايات كابلات للمشروع', amount: 2000, vat: 300, docRef: 'P2-INV-1', funding: 'company', payNow: true, accountId: 'BANK', method: 'تحويل بنكي' });
+  r = await op('owner', 'saveExpense', { date: D, category: 'مستلزمات التشغيل', projectId: 'PR1', vendor: 'مورد المرحلة الثانية', desc: 'نهايات كابلات للمشروع', amount: 2000, vat: 300, docRef: 'P2-INV-1', funding: 'company', payNow: true, accountId: 'BANK', method: 'تحويل بنكي', docClass: 'tax_invoice', vendorVatNo: '300000000000003', receipt: await upload('owner', T.invoicePdf({ vendor: 'P2 vendor', no: 'P2-INV-1', date: D, amount: 2000, vat: 300 }), 'p2-inv-1.pdf') });
   const eId = r.id; const je = lines(J('expenses', eId)); const pay = L.state.payments.find((p) => p.expenseId === eId); const jp = lines(J('payments', pay && pay.id));
   ok('1) مصروف: قيد الفاتورة (مصروف 2,000 + ضريبة مدخلة 300 / مورد 2,300) وقيد السداد من البنك', je['5100'] === 2000 && je['1310'] === 300 && je['2110'] === -2300 && jp['2110'] === 2300 && jp['1110'] === -2300, [je, jp]);
   ok('1) المصدر: العمليتان في سجل التدقيق باسم المالك', app.db.prepare("SELECT COUNT(*) n FROM audit_log WHERE actor = 'owner' AND action IN ('op.saveExtract','op.saveExpense') AND result = 'ok'").get().n === 2);
@@ -119,7 +120,7 @@ const GXA = require(path.join(T.SRC, 'analytics.js'));
   /* ---------- 7) ربط مصروف بمشروع ---------- */
   const from = L.state.settings.fiscalYearStart || D.slice(0, 4) + '-01-01';
   const pc0 = GXA.projectCost(L.state, from, D).projects.find((p) => p.id === 'PR2');
-  r = await op('owner', 'saveExpense', { date: D, category: 'مستلزمات التشغيل', projectId: 'PR2', vendor: 'مورد مشروع 2', desc: 'مواد للمشروع 2', amount: 700, vat: 105, docRef: 'P2-PR2-1', funding: 'company', payNow: false, dueDate: D });
+  r = await op('owner', 'saveExpense', { date: D, category: 'مستلزمات التشغيل', projectId: 'PR2', vendor: 'مورد مشروع 2', desc: 'مواد للمشروع 2', amount: 700, vat: 105, docRef: 'P2-PR2-1', funding: 'company', payNow: false, dueDate: D, docClass: 'tax_invoice', vendorVatNo: '300000000000003', receipt: await upload('owner', T.invoicePdf({ vendor: 'PR2 vendor', no: 'P2-PR2-1', date: D, amount: 700, vat: 105 }), 'p2-pr2-1.pdf') });
   const pc1 = GXA.projectCost(L.state, from, D).projects.find((p) => p.id === 'PR2');
   ok('7) المصروف مربوط بالمشروع في القيد (بند المصروف يحمل المشروع)', J('expenses', r.id).some((j) => j.lines.some((l) => l.acc === '5100' && (l.project === 'PR2' || l.projectId === 'PR2'))));
   ok('7) تكلفة المشروع زادت بالمبلغ قبل الضريبة فقط (700)', G.r2(pc1.direct - pc0.direct) === 700, [pc0.direct, pc1.direct]);
@@ -128,7 +129,7 @@ const GXA = require(path.join(T.SRC, 'analytics.js'));
   const pcAll = GXA.projectCost(L.state, from, D); const pr1 = pcAll.projects.find((p) => p.id === 'PR1');
   const pr1Before = GXA.projectCost(S0, from, D).projects.find((p) => p.id === 'PR1');
   ok('8) ربح المشروع = إيراده − مصروفاته المباشرة', G.r2(pr1.revenue - pr1.direct) === pr1.contribution, pr1);
-  ok('8) أثر عمليات الاختبار على PR1: الإيراد +10,000 والمباشر +2,000 + طلبات الفني (92 + 345 قبل الضريبة)', G.r2(pr1.revenue - pr1Before.revenue) === 10000 && G.r2(pr1.direct - pr1Before.direct) === G.r2(2000 + 80 + 300), [pr1.revenue - pr1Before.revenue, pr1.direct - pr1Before.direct]);
+  ok('8) أثر عمليات الاختبار على PR1: الإيراد +10,000 والمباشر +2,000 + طلبات الفني بإجماليها 92 + 345 (اعتُمدت دون تصنيف فاتورة ضريبية فلا ضريبة مخصومة — المرحلة الرابعة)', G.r2(pr1.revenue - pr1Before.revenue) === 10000 && G.r2(pr1.direct - pr1Before.direct) === G.r2(2000 + 92 + 345), [pr1.revenue - pr1Before.revenue, pr1.direct - pr1Before.direct]);
   ok('8) مجموع نتائج المشاريع يطابق الربح التشغيلي في قائمة الدخل', pcAll.reconciled.all, pcAll.reconciled);
 
   /* ---------- 9) مستحقات الشريك ---------- */
@@ -160,10 +161,10 @@ const GXA = require(path.join(T.SRC, 'analytics.js'));
   ok('11) كتابة على إصدار قديم تُرفض (لا كتابة فوق عمل جهاز آخر)', r.stale && r.status === 409 && !L.state.settings.categories.includes('من شاشة قديمة'));
 
   /* ---------- 12) انقطاع ثم مزامنة ---------- */
-  const k12 = key(); const body12 = { key: k12, op: 'saveExpense', payload: { date: D, category: 'مصروفات أخرى', vendor: 'مورد الانقطاع', desc: 'أُرسل وانقطع الرد', amount: 150, vat: 22.5, docRef: 'OFF-12', funding: 'company', payNow: true, accountId: 'CASH', method: 'نقداً' } };
+  const k12 = key(); const body12 = { key: k12, op: 'saveExpense', payload: { date: D, category: 'مصروفات أخرى', vendor: 'مورد الانقطاع', desc: 'أُرسل وانقطع الرد', amount: 150, vat: 22.5, docRef: 'OFF-12', funding: 'company', payNow: true, accountId: 'CASH', method: 'نقداً', docClass: 'receipt' } };
   const a12 = await post('owner', '/api/op', body12); const b12 = await post('owner', '/api/op', body12);
   ok('12) إعادة إرسال الطلب نفسه بعد انقطاع الرد لا تكرره', a12.ok && b12.ok && b12.replay && L.state.expenses.filter((e) => e.docRef === 'OFF-12').length === 1);
-  replay.push(['saveExpense', body12.payload, 'manager']);
+  replay.push(['saveExpense', VP.apply(body12.payload, { docClass: 'receipt', hasDoc: false, vatRegistered: true }).payload, 'manager']);
   const tcid = 'p2' + crypto.randomBytes(10).toString('hex'); const tb = { clientId: tcid, kind: 'expense', data: { category: 'الأدوات والمعدات', total: 115, withVat: true, desc: 'شريط عازل — أُرسل من الجوال بعد عودة الشبكة', projectId: 'PR1', date: D }, files: [] };
   const s1 = await post('tech', '/api/tech/submit', tb); const s2 = await post('tech', '/api/tech/submit', tb);
   ok('12) صندوق إرسال الفني: الطلب نفسه مرتين ⇒ سجل واحد', s1.recordId && s2.recordId === s1.recordId && L.state.expenses.filter((e) => e.id === s1.recordId).length === 1);

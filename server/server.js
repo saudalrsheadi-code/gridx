@@ -6,7 +6,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dbm = require('./lib/db'); const auth = require('./lib/auth'); const audit = require('./lib/audit');
 const { Ledger } = require('./lib/ledger'); const { FileStore, refsOf } = require('./lib/files');
-const tech = require('./lib/tech'); const appsync = require('./lib/appsync'); const p2 = require('./lib/p2'); const finmgr = require('./lib/finmgr'); const { loadEngine } = require('./lib/engine-host');
+const tech = require('./lib/tech'); const appsync = require('./lib/appsync'); const p2 = require('./lib/p2'); const finmgr = require('./lib/finmgr'); const closeM = require('./lib/close'); const vatpolicy = require('./lib/vatpolicy'); const fm4 = require('./lib/fm4'); const { loadEngine } = require('./lib/engine-host');
 const { nowISO } = require('./lib/util');
 
 const SRC = path.join(__dirname, '..', 'src'); const PUB = path.join(__dirname, 'public');
@@ -23,7 +23,9 @@ function createServer(cfg) {
   const ledger = new Ledger({ db, G: E.G, engineSha: E.sha });
   const files = new FileStore(path.join(dataDir, 'files'), db);
   const anchorFile = cfg.anchorFile || null;
-  finmgr.init(db); if (ledger.state) p2.syncDims(db, ledger.state);
+  finmgr.init(db); closeM.init(db); vatpolicy.init(db); if (ledger.state) p2.syncDims(db, ledger.state);
+  ledger.guard = closeM.makeGuard(E.G, db); // الإقفال الشهري: لا أثر على قيود شهر مقفل من أي مسار
+  const CL = { db, G: E.G, state: () => ledger.state };
   const FM = { db, files, G: E.G, cfg, state: () => ledger.state };
   const allowedHosts = new Set(['127.0.0.1', 'localhost', '[::1]'].concat(cfg.allowedHosts || []).map((h) => h.toLowerCase()));
   const origins = new Set((cfg.publicOrigins || []).map((o) => o.toLowerCase()));
@@ -110,8 +112,29 @@ function createServer(cfg) {
       if (dz.list.length && !coll) return send(res, 400, { ok: false, error: 'هذه العملية لا تقبل ربطاً تشغيلياً.' });
       // تحويل إلى حساب عهدة من هذا المسار يجب أن يحدد الفني المستلم (عهدة كل فني)
       if (opName === 'addTransfer' && b.requireCustodian && !dz.list.some((x) => x[0] === 'technician')) return send(res, 422, { ok: false, error: 'اختر الفني المستلم للعهدة.', field: 'technician' });
-      const r = await ledger.submit({ key: String(b.key || ''), op: opName, payload: b.payload || {}, baseVersion: b.baseVersion, actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
-        after: dz.list.length ? (dbx, prev, next, res0) => { const id = p2.newRecord(prev, next, coll, res0.id); if (!id) throw new Error('تعذّر تحديد السجل الجديد لربطه'); p2.setDims(dbx, coll, id, dz.list, who.username, 'user'); return { id }; } : null });
+      // سياسة مستندات المصروفات وضريبة المدخلات (المرحلة الرابعة)
+      let payload = b.payload || {}; let vp = null;
+      if (opName === 'saveExpense') {
+        const cur = payload.id ? (ledger.state.expenses || []).find((e) => e.id === payload.id) : null;
+        const hasDoc = !!(payload.receipt || (cur && cur.receipt) || (Array.isArray(payload.docs) && payload.docs.length) || (cur && Array.isArray(cur.docs) && cur.docs.length));
+        vp = vatpolicy.apply(payload, { docClass: b.docClass || payload.docClass, vendorVatNo: b.vendorVatNo || payload.vendorVatNo, hasDoc, vatRegistered: E.G.vatRegAt(ledger.state, payload.date) });
+        if (vp.error) return send(res, 422, { ok: false, error: vp.error, field: vp.field, missing: vp.missing || null });
+        payload = vp.payload;
+      }
+      let apCls = null;
+      if (opName === 'approveExpense') {
+        const e = (ledger.state.expenses || []).find((x) => x.id === payload.id); const c = e && vatpolicy.get(db, e.id);
+        if (e && e.status === 'pending' && e.vat > 0 && !(c && c.vat_status === 'deductible')) return send(res, 422, { ok: false, error: 'هذا الطلب يحتسب ضريبة مدخلات ' + e.vat.toFixed(2) + ' دون تصنيف مستند مستوفٍ. صنّفه أولاً من «المستندات والضريبة».', field: 'docClass' });
+        if (e && e.status === 'pending' && (!c || c.class === 'pending')) apCls = { cls: e.receipt ? 'receipt' : 'none', status: (c && c.vat_shown > 0) || !e.receipt ? 'not_deductible' : 'no_vat', vatShown: c ? c.vat_shown : 0, vatDeducted: 0, missing: [] };
+      }
+      const needAfter = dz.list.length || vp || apCls;
+      const r = await ledger.submit({ key: String(b.key || ''), op: opName, payload, baseVersion: b.baseVersion, actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
+        after: needAfter ? (dbx, prev, next, res0) => { const id = coll ? p2.newRecord(prev, next, coll, res0.id) : res0.id; if (!id && (dz.list.length || vp)) throw new Error('تعذّر تحديد السجل الجديد لربطه');
+          if (dz.list.length) p2.setDims(dbx, coll, id, dz.list, who.username, 'user');
+          if (vp) vatpolicy.record(dbx, id, vp, who.username, payload.id ? 'edit' : 'entry');
+          if (apCls) vatpolicy.record(dbx, payload.id, apCls, who.username, 'approve');
+          return id ? { id } : null; } : null });
+      if (r.ok && vp) r.msg = (r.msg || '') + vatpolicy.msgOf(vp);
       if (r.ok && !r.replay) linkAll(who.username);
       if (b.withState) r.state = ledger.state, r.version = ledger.version;
       else if (r.stale && b.withStateOnStale) r.state = ledger.state;
@@ -136,7 +159,9 @@ function createServer(cfg) {
       let extra = null;
       const r = await ledger.submitCompute({ key: String(b.key || ''), kind: 'import.excel', baseVersion: b.baseVersion, hashInput: { fileSha: b.fileSha, decisions: b.decisions || {}, rows: require('./lib/util').sha256(JSON.stringify(b.wbRows || {})) },
         actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
-        compute: (s) => { const x = appsync.importCommit(SRC, E.G, s, b, who.engineRole, nowISO()); extra = x.result || null; return x; } });
+        compute: (s) => { const x = appsync.importCommit(SRC, E.G, s, b, who.engineRole, nowISO()); extra = x.result || null; return x; },
+        // مصروفات مستوردة من Excel: تُوسم «مستورد — يحتاج مراجعة المستند» (معالجة ضريبتها التاريخية قرار للمالك؛ لم تُغيَّر)
+        after: (dbx, prev, next) => { const had = new Set((prev.expenses || []).map((e) => e.id)); (next.expenses || []).filter((e) => !had.has(e.id)).forEach((e) => vatpolicy.record(dbx, e.id, { cls: e.vat > 0 ? 'unverified' : (e.receipt || String(e.docRef || '').trim() ? 'receipt' : 'none'), status: e.vat > 0 ? 'imported' : (e.receipt || String(e.docRef || '').trim() ? 'no_vat' : 'not_deductible'), vatShown: e.vat, vatDeducted: e.vat, missing: e.vat > 0 ? ['مستند مستوفٍ يؤكد الضريبة المخصومة'] : [] }, who.username, 'import')); } });
       if (r.ok && !r.replay) linkAll(who.username);
       r.state = ledger.state; r.version = ledger.version; if (extra) r.result = extra;
       return send(res, r.ok ? 200 : r.stale || r.conflict ? 409 : 422, r);
@@ -196,7 +221,16 @@ function createServer(cfg) {
     if (dm) {
       if (!FINANCE.includes(who.role)) return denied(res, who, p, 'docs');
       const id = dm[1], act = dm[2];
-      if (!act && M === 'GET') { const d = finmgr.get(db, id); return d ? send(res, 200, { ok: true, doc: d, events: finmgr.events(db, id) }) : send(res, 404, { ok: false, error: 'غير موجود.' }); }
+      if (!act && M === 'GET') { const d = finmgr.get(db, id); if (!d) return send(res, 404, { ok: false, error: 'غير موجود.' });
+        // الحساب المحاسبي المقترح: القيد الذي سيولّده المحرك عند الاعتماد (بعد سياسة الضريبة)، دون حفظ
+        let preview = null;
+        if (d.suggestion && d.status !== 'posted' && d.status !== 'rejected') {
+          const sp = Object.assign({}, d.suggestion.payload); let pl = sp, note = null;
+          if (d.suggestion.op === 'saveExpense') { sp.amount = Number(sp.amount); sp.vat = Number(sp.vat) || 0; const v = vatpolicy.apply(sp, { docClass: sp.docClass || null, vendorVatNo: sp.vendorVatNo, hasDoc: true, vatRegistered: E.G.vatRegAt(ledger.state, sp.date) }); if (v.error) note = v.error; else { pl = v.payload; note = vatpolicy.VAT_ST[v.status]; } }
+          if (d.suggestion.op === 'payExpense' || d.suggestion.op === 'addCollection') { pl = Object.assign({}, sp, { amount: Number(sp.amount), ref: sp.ref || d.id }); }
+          preview = Object.assign(fm4.preview(E.G, ledger.state, d.suggestion.op, pl), { vatNote: note });
+        }
+        return send(res, 200, { ok: true, doc: d, events: finmgr.events(db, id), preview }); }
       if (M !== 'POST') return send(res, 405, { ok: false, error: 'طريقة غير مسموحة.' });
       const b = await json(req);
       if (act === 'update') { const r = dbm.tx(db, () => finmgr.update(FM, id, b, who)); return send(res, r.ok ? 200 : 422, r); }
@@ -204,17 +238,68 @@ function createServer(cfg) {
       // الاعتماد البشري: الطريق الوحيد من المستند إلى قيد مالي — عملية المحرك نفسها بدور المعتمد
       const q = finmgr.approvalRequest(FM, id, who, b.ack);
       if (!q.ok) return send(res, 422, q);
+      // سياسة الضريبة: نوع المستند من التصنيف (أو ما اختاره المراجع)، والرقم الضريبي من المستند
+      let qv = null;
+      if (q.op === 'saveExpense') {
+        const KM = { tax_invoice: 'tax_invoice', simplified_invoice: 'simplified', receipt: 'receipt' };
+        const F = q.doc.fields || {};
+        qv = vatpolicy.apply(q.payload, { docClass: q.payload.docClass || KM[q.doc.doc_kind] || null, vendorVatNo: q.payload.vendorVatNo || (F.vatNo && F.vatNo.value) || '', hasDoc: true, vatRegistered: E.G.vatRegAt(ledger.state, q.payload.date) });
+        if (qv.error) return send(res, 422, { ok: false, error: qv.error, field: qv.field, doc: finmgr.get(db, id) });
+        q.payload = qv.payload;
+      }
       const dz = p2.resolveDims(db, q.dims); if (dz.error) return send(res, 422, { ok: false, error: dz.error });
       const coll = p2.COLL_OF[q.op] || (q.op === 'addCollection' ? 'collections' : null);
       // المفتاح لكل محاولة: المستند + محتوى ما سيُسجَّل + الإصدار الذي راجعه المعتمد. إعادة الإرسال نفسها (انقطاع) تعيد النتيجة نفسها،
       // والمحاولة بعد تصحيح أو تحديث لا تُحجب بنتيجة محاولة فاشلة سابقة. منع التسجيل المزدوج في markPosted داخل المعاملة.
       q.key = q.key + ':' + crypto.createHash('sha256').update(JSON.stringify([q.op, q.payload, q.dims, b.ack || null])).digest('hex').slice(0, 16) + ':' + (b.baseVersion == null ? 'x' : Number(b.baseVersion));
       let r; try { r = await ledger.submit({ key: q.key, op: q.op, payload: q.payload, baseVersion: b.baseVersion, actor: { userId: who.id, username: who.username, role: who.engineRole, device: sess.deviceId },
-        after: (dbx, prev, next, res0) => { const recId = p2.newRecord(prev, next, coll, res0.id); if (!recId) throw new Error('تعذّر تحديد السجل الناتج'); if (dz.list.length) p2.setDims(dbx, coll, recId, dz.list, who.username, 'doc'); finmgr.markPosted(dbx, id, who, q.op, coll, recId, q.key);
+        after: (dbx, prev, next, res0) => { const recId = p2.newRecord(prev, next, coll, res0.id); if (!recId) throw new Error('تعذّر تحديد السجل الناتج'); if (dz.list.length) p2.setDims(dbx, coll, recId, dz.list, who.username, 'doc'); finmgr.markPosted(dbx, id, who, q.op, coll, recId, q.key); if (qv) vatpolicy.record(dbx, recId, qv, who.username, 'doc:' + id);
           audit.append(dbx, { action: 'doc.approve', actor: who.username, role: who.role, device: sess.deviceId, target: id, detail: { op: q.op, recId, suggested: q.doc.suggestion && q.doc.suggestion.reasons, checks: (q.doc.checks || []).map((c) => c.code), ack: b.ack || null } }); return { id: recId }; } });
       } catch (e) { if (e.code !== 'DOC_CLOSED') throw e; return send(res, 409, { ok: false, error: e.message, doc: finmgr.get(db, id) }); }
       if (r.ok && !r.replay) linkAll(who.username);
       return send(res, r.ok ? 200 : r.stale ? 409 : 422, Object.assign(r, { doc: finmgr.get(db, id) }));
+    }
+    // تصنيف مستند مصروف معلّق (طلب فني) ثم اعتماده — معاملة واحدة: تعديل الطلب بالضريبة الصحيحة ثم الاعتماد
+    const xm = /^\/api\/expenses\/(EXP-[A-Za-z0-9_-]{3,40}|E-[A-Za-z0-9_-]{1,40})\/classify$/.exec(p);
+    if (xm && M === 'POST') {
+      if (!FINANCE.includes(who.role)) return denied(res, who, p, 'classify');
+      const b = await json(req); const e = (ledger.state.expenses || []).find((x) => x.id === xm[1]);
+      if (!e || e.status !== 'pending') return send(res, 422, { ok: false, error: 'الطلب ليس بانتظار الاعتماد.' });
+      const total = E.G.r2(e.amount + e.vat); const prevC = vatpolicy.get(db, e.id);
+      // الإيصال العادي: تقدير الفني للضريبة يبقى ظاهراً في التقرير (غير قابلة للخصم)؛ بلا مستند لا ضريبة تُعرف
+      const vat = ['tax_invoice', 'simplified'].includes(b.docClass) ? E.G.r2(Number(b.vat) || 0) : b.docClass === 'receipt' ? E.G.r2(b.vat != null && b.vat !== '' ? Number(b.vat) || 0 : (prevC && prevC.vat_shown) || 0) : 0;
+      if (!(vat >= 0) || vat >= total) return send(res, 422, { ok: false, error: 'مبلغ الضريبة غير صالح.', field: 'vat' });
+      const edit = { id: e.id, date: e.date, category: e.category, projectId: e.projectId, vendor: String(b.vendor || e.vendor || '').slice(0, 120), desc: e.desc, amount: E.G.r2(total - vat), vat,
+        vatReason: b.vatReason || '', dueDate: e.dueDate, docRef: String(b.docRef != null ? b.docRef : e.docRef || '').slice(0, 60), notes: e.notes, receipt: e.receipt, capex: e.capex };
+      const cv = vatpolicy.apply(edit, { docClass: b.docClass, vendorVatNo: b.vendorVatNo, hasDoc: !!(e.receipt || (e.docs && e.docs.length)), vatRegistered: E.G.vatRegAt(ledger.state, e.date) });
+      if (cv.error) return send(res, 422, { ok: false, error: cv.error, field: cv.field });
+      const role = who.engineRole; const approveToo = b.approve !== false;
+      const key = 'classify:' + e.id + ':' + crypto.createHash('sha256').update(JSON.stringify([cv.payload, approveToo])).digest('hex').slice(0, 16) + ':' + (b.baseVersion == null ? 'x' : Number(b.baseVersion));
+      const r = await ledger.submitCompute({ key, kind: 'expense.classify', baseVersion: b.baseVersion, hashInput: [cv.payload, approveToo], actor: { userId: who.id, username: who.username, role, device: sess.deviceId },
+        compute: (s) => { const a = E.G.run(s, 'saveExpense', cv.payload, { role }); if (!a.ok) return a; if (!approveToo) return { ok: true, state: a.state, msg: 'حُفظ التصنيف.', detail: { id: e.id, class: cv.cls } };
+          const c = E.G.run(a.state, 'approveExpense', { id: e.id }, { role }); if (!c.ok) return c; return { ok: true, state: c.state, msg: c.msg + vatpolicy.msgOf(cv), detail: { id: e.id, class: cv.cls, vat: cv.status } }; },
+        after: (dbx) => { vatpolicy.record(dbx, e.id, cv, who.username, 'classify'); } });
+      if (r.ok && !r.replay) linkAll(who.username);
+      return send(res, r.ok ? 200 : r.stale ? 409 : 422, Object.assign(r, { id: e.id }));
+    }
+    if (p === '/api/expenses/classes' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'classes'); return send(res, 200, { ok: true, classes: vatpolicy.all(db), labels: { classes: vatpolicy.LABELS, vat: vatpolicy.VAT_ST } }); }
+    // المتابعة المالية والملخص اليومي (قراءة فقط)
+    if (p === '/api/fm/followup' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'followup'); const q = url.searchParams; const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+      return send(res, 200, Object.assign({ ok: true }, fm4.followup(E.G, db, ledger.state, ok(q.get('asOf')) ? q.get('asOf') : null, ok(q.get('from')) ? q.get('from') : null))); }
+    if (p === '/api/fm/daily' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'daily'); const d = url.searchParams.get('date');
+      return send(res, 200, Object.assign({ ok: true }, fm4.daily(E.G, db, ledger.state, /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : null))); }
+    // الإقفال الشهري
+    if (p === '/api/close' && M === 'GET') { if (!FINANCE.includes(who.role)) return denied(res, who, p, 'close'); return send(res, 200, { ok: true, months: closeM.list(CL) }); }
+    const cm = /^\/api\/close\/(\d{4}-\d{2})(?:\/(request|approve|reject|reopen))?$/.exec(p);
+    if (cm) {
+      if (!FINANCE.includes(who.role)) return denied(res, who, p, 'close');
+      const ym = cm[1], act = cm[2];
+      if (!act && M === 'GET') return send(res, 200, { ok: true, row: closeM.row(db, ym), review: closeM.review(CL, ym), events: closeM.events(db, ym) });
+      if (M !== 'POST' || !act) return send(res, 405, { ok: false, error: 'طريقة غير مسموحة.' });
+      if (act !== 'request' && who.role !== 'owner') return denied(res, who, p, 'close-' + act);
+      const b = await json(req);
+      const r = dbm.tx(db, () => act === 'request' ? closeM.request(CL, ym, who, b.note, b.ack) : act === 'approve' ? closeM.approve(CL, ym, who) : act === 'reject' ? closeM.rejectRequest(CL, ym, who, b.reason) : closeM.reopen(CL, ym, who, b.reason));
+      return send(res, r.ok ? 200 : 422, r);
     }
     const am = /^\/api\/files\/att\/(ATT-[0-9a-f]{24})$/.exec(p);
     if (am && M === 'GET') {

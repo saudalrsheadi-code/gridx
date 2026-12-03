@@ -66,6 +66,7 @@ function kindOf(text, F) {
   const t = text.toLowerCase();
   if (/saudi electricity|الشركة السعودية للكهرباء|payment advice|إشعار\s*(?:دفع|سداد)|remittance/i.test(text)) return { kind: 'payment_advice', conf: 0.8, label: 'إشعار دفع من العميل (إيراد)' };
   if (/credit note|إشعار\s*دائن/i.test(text)) return { kind: 'credit_note', conf: 0.8, label: 'إشعار دائن' };
+  if (/transfer confirmation|outgoing transfer|beneficiary|debit advice|إشعار\s*حوالة|حوالة\s*صادرة|المستفيد/i.test(text)) return { kind: 'transfer_notice', conf: 0.75, label: 'إشعار حوالة صادرة (سداد لمورد)' };
   if (/tax invoice|فاتورة\s*ضريبية/i.test(text) || (F.vatNo && F.vat)) return { kind: 'tax_invoice', conf: /tax invoice|فاتورة\s*ضريبية/i.test(text) ? 0.9 : 0.7, label: 'فاتورة ضريبية من مورد (مصروف)' };
   if (/receipt|إيصال|سند\s*قبض/i.test(t)) return { kind: 'receipt', conf: 0.7, label: 'إيصال (مصروف)' };
   if (/invoice|فاتورة/i.test(t) || F.total) return { kind: 'simplified_invoice', conf: 0.6, label: 'فاتورة مبسطة (مصروف)' };
@@ -102,6 +103,14 @@ function suggest(G, s, F, kind, text, ctx) {
     const accs = (s.accounts || []).filter((a) => a.type === 'bank' && a.active !== false);
     return { op: 'addCollection', payload: { extractId: hit.length === 1 ? hit[0].x.id : '', date: v('date') || G.todayISO(), amount: amt || '', accountId: accs[0] ? accs[0].id : '', method: 'تحويل بنكي', ref: v('reference') || v('invoiceNo') || '', notes: 'من مستند وارد' }, dims, reasons, label: 'تسجيل تحصيل من العميل' };
   }
+  if (kind.kind === 'transfer_notice') {
+    // سداد: مطابقة الحوالة مع الفواتير غير المسددة (المبلغ، رقم الفاتورة في نص الحوالة، اسم المستفيد)
+    const amt = v('total') || v('amount'); const matches = matchBills(G, s, amt, text);
+    const top = matches[0]; const sure = top && top.score >= 60 && (!matches[1] || matches[1].score < top.score);
+    if (sure) reasons.push('الحوالة تطابق ' + top.no + ' (' + top.why.join('، ') + ').'); else if (matches.length) reasons.push('أكثر من فاتورة محتملة؛ اختر الفاتورة.'); else reasons.push('لا فاتورة غير مسددة تطابق المبلغ؛ راجع الحوالة.');
+    const accs = (s.accounts || []).filter((a) => a.type === 'bank' && a.active !== false);
+    return { op: 'payExpense', payload: { expenseId: sure ? top.id : '', amount: amt || '', date: v('date') || G.todayISO(), accountId: accs[0] ? accs[0].id : '', method: 'تحويل بنكي', ref: v('reference') || '' }, dims, reasons, matches: matches.slice(0, 5), label: 'سداد فاتورة مورد بحوالة' };
+  }
   // مصروف: التصنيف من ذاكرة المورد (سجل المصروفات المعتمدة) ثم من الكلمات
   let category = null, projectId = '';
   const vn = norm(v('vendor'));
@@ -120,8 +129,23 @@ function suggest(G, s, F, kind, text, ctx) {
   if (ctx && ctx.techId) { dims.technician = ctx.techId; reasons.push('رفعه الفني ' + ctx.techId + '؛ يُنسب إليه.'); }
   const amount = v('amount'), vat = v('vat');
   const payload = { date: v('date') || G.todayISO(), category: category || '', projectId, vendor: v('vendor') || '', desc: (v('vendor') ? 'فاتورة ' + v('vendor') : 'مستند وارد') + (v('invoiceNo') ? ' رقم ' + v('invoiceNo') : ''),
-    amount: amount != null ? amount : '', vat: vat != null ? vat : '', docRef: v('invoiceNo') || '', funding: 'company', payNow: false, dueDate: '', notes: 'من مستند وارد', receipt: null };
+    amount: amount != null ? amount : '', vat: vat != null ? vat : '', docRef: v('invoiceNo') || '', funding: 'company', payNow: false, dueDate: '', notes: 'من مستند وارد', receipt: null,
+    // المرحلة الرابعة: نوع المستند والرقم الضريبي للمورد (يحددان خصم ضريبة المدخلات؛ يراجعهما الإنسان)
+    docClass: { tax_invoice: 'tax_invoice', simplified_invoice: 'simplified', receipt: 'receipt' }[kind.kind] || '', vendorVatNo: v('vatNo') || '' };
+  if (!payload.docClass) reasons.push('نوع المستند غير واضح؛ حدده (فاتورة ضريبية أو مبسطة أو إيصال) قبل الاعتماد.');
   return { op: 'saveExpense', payload, dims, reasons, label: kind.kind === 'credit_note' ? 'إشعار دائن — يحتاج معالجة يدوية' : 'تسجيل مصروف / فاتورة' };
+}
+
+// مطابقة مبلغ ونص مع الفواتير غير المسددة (للحوالات الصادرة). النقاط: المبلغ = المتبقي 60، = الإجمالي 40، رقم الفاتورة في النص 30، اسم المورد 20
+function matchBills(G, s, amt, text) {
+  const hay = norm(text);
+  return (s.expenses || []).filter((e) => e.status === 'approved' && e.funding !== 'partner').map((e) => ({ e, c: G.expenseCalc(s, e) })).filter((o) => o.c.remaining > 0.005).map(({ e, c }) => {
+    let score = 0; const why = [];
+    if (amt && Math.abs(c.remaining - amt) < 0.01) { score += 60; why.push('المبلغ يساوي المتبقي'); } else if (amt && Math.abs(G.r2(e.amount + e.vat) - amt) < 0.01) { score += 40; why.push('المبلغ يساوي إجمالي الفاتورة'); } else if (amt && amt < c.remaining) { score += 5; why.push('سداد جزئي محتمل'); }
+    if (e.docRef && norm(e.docRef).length >= 3 && hay.includes(norm(e.docRef))) { score += 30; why.push('رقم الفاتورة في الحوالة'); }
+    if (e.vendor && norm(e.vendor).length >= 4 && hay.includes(norm(e.vendor))) { score += 20; why.push('اسم المورد'); }
+    return { id: e.id, no: e.no, vendor: e.vendor, docRef: e.docRef, remaining: c.remaining, date: e.date, score, why };
+  }).filter((m) => m.score >= 20).sort((a, b) => b.score - a.score);
 }
 
 /* ---------------- الفحوص ---------------- */
@@ -153,6 +177,18 @@ function checks(G, db, s, doc, sug, F) {
     if (!p.category) add('error', 'no_category', 'التصنيف غير محدد.');
     if (p.amount === '' || !(Number(p.amount) > 0)) add('error', 'no_amount', 'المبلغ غير مقروء؛ أدخله من المستند.');
   }
+  if (sug && sug.op === 'saveExpense') {
+    if (!p.projectId) add('warn', 'no_project', 'المصروف غير مرتبط بمشروع؛ يُحسب مصروفاً عاماً. اربطه إن كان لمشروع.');
+    if (!p.docClass) add('warn', 'no_class', 'حدّد نوع المستند؛ يحدد خصم ضريبة المدخلات.');
+    else if (['tax_invoice', 'simplified'].includes(p.docClass) && Number(p.vat) > 0 && !/^3\d{13}3$/.test(String(p.vendorVatNo || ''))) add('error', 'vat_cond', 'ضريبة المدخلات لا تُخصم دون الرقم الضريبي الصحيح للمورد. أدخله أو اختر «إيصال عادي».');
+    else if (['receipt', 'none'].includes(p.docClass) && Number(p.vat) > 0) add('info', 'vat_nd', 'الضريبة في هذا المستند لا تُخصم: يُسجَّل المبلغ كاملاً مصروفاً.');
+  }
+  if (sug && sug.op === 'payExpense') {
+    if (!p.expenseId) add('error', 'no_bill', 'اختر الفاتورة التي تسددها الحوالة.');
+    else { const e = (s.expenses || []).find((x) => x.id === p.expenseId); const c = e && G.expenseCalc(s, e); if (!c) add('error', 'no_bill', 'الفاتورة غير موجودة.'); else if (Number(p.amount) > c.remaining + 0.005) add('error', 'over_pay', 'مبلغ الحوالة أكبر من المتبقي على الفاتورة (' + c.remaining.toFixed(2) + ').'); }
+    if (!(Number(p.amount) > 0)) add('error', 'no_amount', 'المبلغ غير مقروء؛ أدخله من المستند.');
+  }
+  try { if (p.date && require('./close').closedSet(db).has(String(p.date).slice(0, 7))) add('error', 'closed', 'تاريخ المستند في شهر مقفل؛ سجّله بتاريخ في فترة مفتوحة واذكر التاريخ الأصلي في الملاحظات.'); } catch (e) { /* */ }
   if (sug && sug.op === 'addCollection') { if (!p.extractId) add('error', 'no_extract', 'اختر المستخلص الذي يخصه التحصيل.'); if (!(Number(p.amount) > 0)) add('error', 'no_amount', 'المبلغ غير مقروء؛ أدخله من المستند.'); }
   if (p.date) {
     if (p.date > G.todayISO()) add('error', 'future', 'تاريخ المستند في المستقبل (' + p.date + ').');
@@ -202,7 +238,7 @@ function update(ctx, id, edits, who) {
   if (edits.payload && edits.payload.total != null) { const tv = Math.round(Number(edits.payload.total) * 100) / 100; if (!(tv > 0)) return { ok: false, error: 'الإجمالي غير صالح.' }; if (!d.fields.total || d.fields.total.value !== tv) changed.total = { from: d.fields.total ? d.fields.total.value : null, to: tv }; }
   Object.keys(edits.payload || {}).forEach((k) => { if (['receipt', 'total'].includes(k)) return; if (JSON.stringify(sug.payload[k]) !== JSON.stringify(edits.payload[k])) { changed[k] = { from: sug.payload[k], to: edits.payload[k] }; sug.payload[k] = edits.payload[k]; } });
   if (edits.dims) Object.keys(edits.dims).forEach((k) => { if (sug.dims[k] !== edits.dims[k]) { changed['dim.' + k] = { from: sug.dims[k], to: edits.dims[k] }; sug.dims[k] = edits.dims[k]; } });
-  if (edits.op && edits.op !== sug.op && ['saveExpense', 'addCollection'].includes(edits.op)) { changed.op = { from: sug.op, to: edits.op }; sug.op = edits.op; }
+  if (edits.op && edits.op !== sug.op && ['saveExpense', 'addCollection', 'payExpense'].includes(edits.op)) { changed.op = { from: sug.op, to: edits.op }; sug.op = edits.op; }
   // الحقول التي صححها إنسان تُعلَّم بمصدرها
   const F = d.fields; const map = { amount: 'amount', vat: 'vat', date: 'date', vendor: 'vendor', docRef: 'invoiceNo', total: 'total' };
   Object.keys(changed).forEach((k) => { if (map[k]) F[map[k]] = { value: changed[k].to, conf: 1, source: 'user', how: 'صححه ' + who.username }; });
@@ -234,6 +270,8 @@ function approvalRequest(ctx, id, who, ack) {
   if (sug.op === 'saveExpense') { payload.amount = Number(payload.amount); payload.vat = Number(payload.vat) || 0; if (hard.length) { payload.dupConfirm = true; payload.dupReason = String(ack.reason).trim(); } }
   // التحصيل يحتفظ برقم المرجع فقط: إن لم يُقرأ من المستند يُستخدم رقم المستند الوارد المحفوظ في الخادم (يربط السند بملفه)
   if (sug.op === 'addCollection') { payload.amount = Number(payload.amount); if (!String(payload.ref || '').trim()) payload.ref = d.id; payload.attachment = { name: d.name, type: d.type, size: d.size, sha: d.sha, att: d.att_id }; }
+  // السداد بحوالة: المرجع من الحوالة أو رقم المستند، والحوالة مرفقة بسند الصرف
+  if (sug.op === 'payExpense') { payload.amount = Number(payload.amount); if (!String(payload.ref || '').trim()) payload.ref = d.id; payload.attachment = { name: d.name, type: d.type, size: d.size, sha: d.sha, att: d.att_id }; }
   delete payload.receiptRef;
   return { ok: true, doc: d, op: sug.op, payload, dims: sug.dims || {}, key: 'doc-approve:' + d.id };
 }
@@ -244,4 +282,4 @@ function markPosted(db, id, who, op, coll, recId, key) {
   event(db, id, who.username, 'posted', { op, coll, recId });
 }
 function events(db, id) { return db.prepare('SELECT ts, actor, action, detail FROM fin_doc_events WHERE doc_id = ? ORDER BY id').all(id).map((e) => Object.assign(e, { detail: e.detail ? JSON.parse(e.detail) : null })); }
-module.exports = { init, intake, update, reject, approvalRequest, markPosted, get, list, events, pdfText, parseFields, kindOf, suggest, checks, registerProvider, PROVIDERS };
+module.exports = { matchBills, init, intake, update, reject, approvalRequest, markPosted, get, list, events, pdfText, parseFields, kindOf, suggest, checks, registerProvider, PROVIDERS };

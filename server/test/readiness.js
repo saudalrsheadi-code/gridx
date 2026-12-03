@@ -189,7 +189,9 @@ const node = (args, env) => JSON.parse(execFileSync(process.execPath, ['--no-war
   ok('عهدة: مصروف صغير بلا فاتورة يصل للمراجعة دون اعتماد تلقائي', tNo.ok && eNo && eNo.status === 'pending' && !eNo.receipt);
   r = await op('acc', 'rejectExpense', { id: eNo.id, reason: 'لا توجد فاتورة؛ أرفق الإيصال وأعد الإرسال' });
   ok('عهدة 3: المراجع يرفض غير الموثق بسبب مكتوب، ولا يُحذف الطلب ولا قيد له', r.ok && L.state.expenses.find((e) => e.id === eNo.id).status === 'rejected' && J('expenses', eNo.id).length === 0);
-  r = await op('acc', 'approveExpense', { id: eA.id });
+  // المرحلة الرابعة: الاعتماد المباشر لطلب يحتسب ضريبة دون تصنيف المستند يُعتمد بالإجمالي دون ضريبة؛ هنا المحاسب يصنّفه فاتورة ضريبية مستوفية
+  r = await post('acc', '/api/expenses/' + eA.id + '/classify', { docClass: 'tax_invoice', vendorVatNo: '300000000000003', vat: 45, docRef: 'INV-T2-1', baseVersion: L.version });
+  ok('عهدة 3: المحاسب يصنّف المستند «فاتورة ضريبية» ويعتمد في خطوة واحدة', r.ok, r);
   const pA = L.state.payments.find((p) => p.expenseId === eA.id);
   ok('عهدة 3: الاعتماد يخصم من العهدة: مصروف 300 + ضريبة 45 / والسداد من حساب العهدة', r.ok && pA && pA.accountId === 'CUST' && pA.amount === 345 && sumLines(J('expenses', eA.id))['5100'] === 300 && sumLines(J('payments', pA.id))['1110'] === -345, [r.error, pA]);
   let cu = (await get('owner', '/api/p2/custody')).technicians.find((t) => t.id === 'T2');

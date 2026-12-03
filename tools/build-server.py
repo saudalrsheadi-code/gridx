@@ -57,6 +57,16 @@ PAGES3 = [
    "    if (%s) { const x = await %s.importCommit({ wbRows, decisions, file: file ? file.name : '', fileSha, pkgFiles, ack }); if (!x.ok) { setErr(x.error); return; } toast('ok', x.msg); reset(); return; }\n" % (S, S)),
 ]
 
+FORMS = [
+  # المرحلة الرابعة: نوع مستند المصروف (سياسة ضريبة المدخلات) — الخادم يتحقق ويطبق السياسة
+  ('      <${Field} label="رقم الفاتورة" id="e-ref" f="docRef">',
+   '      ${%s ? html`<${Field} label="نوع المستند" req id="e-dc" f="docClass" hint=${[\'receipt\', \'none\'].includes(f.docClass) ? \'لا تُخصم ضريبة: يُسجَّل المبلغ كاملاً مصروفاً\' : f.docClass ? \'تُخصم ضريبة المدخلات بفاتورة مستوفية: رقم ضريبي ومرفق\' : \'يحدد خصم ضريبة المدخلات\'}><${Sel} id="e-dc" value=${f.docClass || \'\'} onChange=${set(\'docClass\')} options=${[[\'tax_invoice\', \'فاتورة ضريبية\'], [\'simplified\', \'فاتورة ضريبية مبسطة\'], [\'receipt\', \'إيصال عادي (غير ضريبي)\'], [\'none\', \'بدون مستند\']]} /><//>${[\'tax_invoice\', \'simplified\'].includes(f.docClass) ? html`<${Field} label="الرقم الضريبي للمورد" req id="e-vn" f="vendorVatNo" hint="15 رقماً يبدأ وينتهي بـ 3"><input id="e-vn" dir="ltr" inputMode="numeric" value=${f.vendorVatNo || \'\'} onInput=${set(\'vendorVatNo\')} /><//>` : null}` : null}\n      <${Field} label="رقم الفاتورة" id="e-ref" f="docRef">' % S),
+]
+PAGES2 = [
+  # المرحلة الرابعة: فترات جاهزة للتقارير (يومي، شهري، ربعي، سنوي) — تضبط «من/إلى» فقط
+  ('إلى <input type="date" value=${to} onInput=${(e) => setTo(e.target.value)} /></label>`}',
+   'إلى <input type="date" value=${to} onInput=${(e) => setTo(e.target.value)} /></label><${Sel} value="" onChange=${(k) => { if (!k) return; const r = p5Preset(k); setFrom(r[0]); setTo(r[1]); }} placeholder="فترة جاهزة" options=${[[\'today\', \'اليوم\'], [\'month\', \'هذا الشهر\'], [\'prev\', \'الشهر الماضي\'], [\'quarter\', \'هذا الربع\'], [\'year\', \'هذه السنة\']]} />`}'),
+]
 names = ['_pre','engine','seed','analytics','tests','exchange','importer','dataex','attachments','@server-link','ui-core','forms','pages1','pages2','pages3','pages4','@pages5','app']
 parts = [R(os.path.join(SRC, '_head.html'))]
 for n in names:
@@ -67,6 +77,8 @@ for n in names:
     t = R(os.path.join(SRC, n + '.js'))
     if n == 'app': t = patch(t, APP, 'app.js')
     if n == 'pages3': t = patch(t, PAGES3, 'pages3.js')
+    if n == 'forms': t = patch(t, FORMS, 'forms.js')
+    if n == 'pages2': t = patch(t, PAGES2, 'pages2.js')
     parts.append(t)
 parts.append(R(os.path.join(SRC, '_tail.html')))
 # أسماء المستوى الأعلى في ملفات المرحلة الثانية يجب ألا تتكرر مع ملفات المنصة (الملف كله نص برمجي واحد)

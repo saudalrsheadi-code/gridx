@@ -52,6 +52,8 @@ class Ledger {
     }
     let r;
     try { r = this.G.run(this.state, op, payload || {}, { role: actor.role }); } catch (e) { r = { ok: false, error: 'خطأ غير متوقع في المحرك: ' + e.message }; }
+    // حارس الفترات المقفلة (المرحلة الرابعة): يُرفض أي أثر على قيود شهر مقفل، أياً كانت العملية
+    if (r.ok && this.guard) { const g = this.guard(this.state, r.state, { op, payload, actor }); if (g) r = { ok: false, error: g, locked: true, field: 'date' }; }
     if (!r.ok) {
       const res = { ok: false, error: r.error, field: r.field || null, denied: !!r.denied, locked: !!r.locked };
       tx(this.db, () => record(false, res, this.version, { action: 'op.' + op, target: key, result: r.denied ? 'denied' : 'rejected', reason: r.error, detail: { payload: short(stripData(payload), 2000) } }));
@@ -97,6 +99,7 @@ class Ledger {
       return Object.assign(res, { version: this.version });
     }
     let r; try { r = compute(JSON.parse(JSON.stringify(this.state))); } catch (e) { r = { ok: false, error: 'تعذّر التنفيذ: ' + e.message }; }
+    if (r && r.ok && this.guard) { const g = this.guard(this.state, r.state, { op: 'compute:' + kind, actor }); if (g) r = { ok: false, error: g }; }
     if (!r || !r.ok) {
       const res = { ok: false, error: (r && r.error) || 'رُفض الطلب.' };
       tx(this.db, () => record(false, res, this.version, { action: kind, target: key, result: 'rejected', reason: res.error }));
@@ -105,7 +108,7 @@ class Ledger {
     const inv = this.G.ledgerCheck(r.state);
     if (!inv.ok) { const res = { ok: false, error: 'النتيجة لا تجتاز فحص القيود؛ لم يُحفظ شيء.' }; tx(this.db, () => record(false, res, this.version, { action: kind, target: key, result: 'rejected', reason: res.error })); return Object.assign(res, { version: this.version }); }
     const v = this.version + 1; const res = { ok: true, msg: r.msg || '' };
-    tx(this.db, () => { saveState(this.db, r.state, this.state); setMeta(this.db, 'state_version', String(v)); record(true, res, v, { action: kind, target: key, result: 'ok', state_version: v, detail: r.detail || null }); });
+    tx(this.db, () => { if (req.after) { const extra = req.after(this.db, this.state, r.state, res); if (extra) Object.assign(res, extra); } saveState(this.db, r.state, this.state); setMeta(this.db, 'state_version', String(v)); record(true, res, v, { action: kind, target: key, result: 'ok', state_version: v, detail: r.detail || null }); });
     this.state = r.state; this.version = v;
     return Object.assign(res, { version: v });
   }

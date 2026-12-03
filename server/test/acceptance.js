@@ -123,7 +123,7 @@ const key = () => 'k-' + crypto.randomBytes(12).toString('hex');
   console.log('\n== 3. مسار الكتابة: منع التكرار والإصدارات ==');
   const proj = S0.projects[0].id;
   // مبلغ ومورد مختلفان لكل وصف حتى لا يعدّه المحرك تكراراً محتملاً لمصروف آخر
-  let nAmt = 0; const amt = {}; const exp = (desc) => { if (!(desc in amt)) amt[desc] = 100 + (++nAmt); return { date: '2026-12-01', category: 'مستلزمات التشغيل', projectId: proj, vendor: 'مورد — ' + desc, desc, amount: amt[desc], vat: Math.round(amt[desc] * 15) / 100 }; };
+  let nAmt = 0; const amt = {}; const exp = (desc) => { if (!(desc in amt)) amt[desc] = 100 + (++nAmt); return { date: '2026-12-01', category: 'مستلزمات التشغيل', projectId: proj, vendor: 'مورد — ' + desc, desc, amount: amt[desc], vat: Math.round(amt[desc] * 15) / 100, docClass: 'receipt' }; }; // المرحلة الرابعة: نوع المستند إلزامي مع الضريبة
   const k1 = key();
   const seq = []; for (let i = 0; i < 10; i++) seq.push((await C.acc.post('/api/op', { key: k1, op: 'saveExpense', payload: exp('تكرار متتابع') })).data);
   const k2 = key();
@@ -165,7 +165,7 @@ const key = () => 'k-' + crypto.randomBytes(12).toString('hex');
   const many = await Promise.all(Array.from({ length: 10 }, () => C.tech.post('/api/tech/submit', body)));
   const S2 = (await C.owner.get('/api/state')).data.state; const te = S2.expenses.filter((e) => e.desc === 'شريط عازل');
   ok('10 إرسالات متزامنة للطلب نفسه = مصروف واحد', te.length === 1 && many.every((r) => r.data.status === 'received' && r.data.recordId === te[0].id), many.map((r) => r.data.status));
-  ok('المصروف «بانتظار الاعتماد» باسم الفني ومن العهدة، والمبلغ قبل الضريبة 100 والضريبة 15', te[0].status === 'pending' && te[0].submittedBy === 'T1' && te[0].amount === 100 && te[0].vat === 15 && te[0].pendingPayment && te[0].receipt.sha === pSha, te[0]);
+  ok('المصروف «بانتظار الاعتماد» باسم الفني ومن العهدة، بالإجمالي 115 دون ضريبة مدخلات حتى يصنّف المحاسب المستند (المرحلة الرابعة)', te[0].status === 'pending' && te[0].submittedBy === 'T1' && te[0].amount === 115 && te[0].vat === 0 && te[0].pendingPayment && te[0].receipt.sha === pSha, te[0]);
   ok('الصورة مربوطة بالمصروف', !!app.db.prepare('SELECT 1 FROM doc_files WHERE coll=? AND rec_id=? AND sha=?').get('expenses', te[0].id, pSha));
   ok('إعادة الإرسال بعد الاستلام تعيد النتيجة نفسها', (await C.tech.post('/api/tech/submit', body)).data.duplicate === true);
   ok('فني آخر بالمعرّف نفسه يُرفض', (await C.tech2.post('/api/tech/submit', body)).data.status === 'rejected');

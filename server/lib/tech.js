@@ -31,8 +31,9 @@ function toOp(state, user, kind, d, fileMetas) {
     if (!(total > 0)) return { error: 'أدخل مبلغ التعبئة.' };
     if (!(liters > 0)) return { error: 'أدخل كمية الوقود باللتر.' };
     if (!(odo > 0)) return { error: 'أدخل قراءة العداد.' };
-    const amount = r2(total / 1.15);
-    return { op: 'saveExpense', payload: { date, category: 'الوقود', projectId, vendor: 'محطة وقود', desc: 'تعبئة وقود — المركبة (طلب ميداني)', amount, vat: r2(total - amount), odometer: String(odo), liters: String(liters),
+    // المرحلة الرابعة: الطلب الميداني يصل بالمبلغ كاملاً دون ضريبة مدخلات حتى يصنّف المراجع المستند (vatClaim للمراجع فقط)
+    const amount = total;
+    return { vatClaim: r2(total - r2(total / 1.15)), op: 'saveExpense', payload: { date, category: 'الوقود', projectId, vendor: 'محطة وقود', desc: 'تعبئة وقود — المركبة (طلب ميداني)', amount, vat: 0, odometer: String(odo), liters: String(liters),
       status: 'pending', submittedBy: user.techId, pendingPayment: custody ? { accountId: custody } : null, receipt: f0, notes: 'الوقت ' + str(d.time, 5) + (d.notes ? ' — ' + str(d.notes, 300) : ''), docRef: f0 ? 'صورة مرفقة' : '' } };
   }
   if (kind === 'expense') {
@@ -40,8 +41,8 @@ function toOp(state, user, kind, d, fileMetas) {
     if (!category) return { error: 'نوع المصروف غير مسموح للفني.' };
     if (!(total > 0)) return { error: 'أدخل المبلغ.' };
     if (!str(d.desc)) return { error: 'اكتب وصفاً مختصراً للمصروف.' };
-    const amount = d.withVat === false ? total : r2(total / 1.15);
-    return { op: 'saveExpense', payload: { date, category, projectId, vendor: 'مشتريات ميدانية', desc: str(d.desc), amount, vat: r2(total - amount), status: 'pending', submittedBy: user.techId,
+    const amount = total;
+    return { vatClaim: d.withVat === false ? 0 : r2(total - r2(total / 1.15)), op: 'saveExpense', payload: { date, category, projectId, vendor: 'مشتريات ميدانية', desc: str(d.desc), amount, vat: 0, status: 'pending', submittedBy: user.techId,
       pendingPayment: custody ? { accountId: custody } : null, receipt: f0, docRef: f0 ? 'صورة مرفقة' : '' } };
   }
   if (kind === 'fault') {
@@ -97,7 +98,8 @@ async function submitOne(ctx, user, device, body) {
   if (r.ok) {
     const coll = collOf(conv.op); const rec = (ledger.state[coll] || []).find((x) => x.id === r.id) || {};
     res = { status: 'received', recordId: r.id, recordNo: rec.no || null, msg: r.msg || 'وصل الطلب.' };
-    tx(db, () => { metas.forEach((m) => files.link(coll, r.id, m.sha, m.name, user.username)); upsert('received', res); });
+    tx(db, () => { metas.forEach((m) => files.link(coll, r.id, m.sha, m.name, user.username)); upsert('received', res);
+      if (conv.op === 'saveExpense') require('./vatpolicy').record(db, r.id, { cls: 'pending', status: 'pending', vatShown: conv.vatClaim || 0, vatDeducted: 0, missing: [] }, user.username, 'tech'); });
   } else {
     res = { status: 'rejected', error: r.error };
     tx(db, () => upsert('rejected', res));

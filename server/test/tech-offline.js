@@ -60,7 +60,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const e1 = app.ledger.state.expenses.filter((e) => e.desc === 'اختبار بلا اتصال 1');
   ok('لا تكرار: مصروف واحد رغم إعادة الإرسال', e1.length === 1, e1.length);
   ok('صورة الفاتورة وصلت ببصمتها ومربوطة بالمصروف', e1[0] && e1[0].receipt && e1[0].receipt.sha === T.sha(PNG) && !!app.db.prepare('SELECT 1 FROM doc_files WHERE coll=? AND rec_id=? AND sha=?').get('expenses', e1[0].id, T.sha(PNG)));
-  ok('المبلغ قبل الضريبة 100 والضريبة 15 وبانتظار الاعتماد', e1[0] && e1[0].amount === 100 && e1[0].vat === 15 && e1[0].status === 'pending');
+  ok('الإجمالي 115 دون ضريبة مدخلات حتى يصنّف المحاسب المستند، وبانتظار الاعتماد', e1[0] && e1[0].amount === 115 && e1[0].vat === 0 && e1[0].status === 'pending');
   ok('طلب الوقود وبلاغ العطل وصلا مرة واحدة', app.ledger.state.expenses.filter((e) => e.category === 'الوقود' && Number(e.odometer) === 150000).length === 1 && app.ledger.state.tasks.filter((t) => t.title === 'عطل اختبار بلا اتصال').length === 1);
   await p.unroute('**/api/files'); await p.unroute('**/api/tech/submit');
   // إرسال متزامن متكرر لا يكرر
