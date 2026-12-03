@@ -8,7 +8,7 @@
 <meta name="description" content="نموذج أولي لمنصة إدارة العمليات والمالية لمؤسسة GRID X">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@800&display=swap">
 <style>
 /* Layout: right-side collapsible rail + top bar + content canvas.
    Identity: GRID X logo — navy-blue + sky-cyan, four rotated tiles. The tile (rotated rounded square) is the system's mark:
@@ -1352,12 +1352,533 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 .pt-cap legend{padding:0 6px;font-weight:600;font-size:14px;color:var(--ink)}
 .acc-new{display:flex;flex-direction:column;gap:4px}
 .acc-new .hint{font-size:12.5px;color:var(--muted)}
+/* ==========================================================================
+   GRID X — Design System v32 («Grid Blue»)
+   طبقة واجهة فقط: ألوان وخطوط ومسافات ومكوّنات وحركة. لا تمسّ أي منطق أو بيانات.
+   تأتي بعد كل القواعد السابقة فتوحّدها. الهوية مأخوذة من ألوان الشعار نفسه:
+   الأزرق العميق #0B5CAD لوناً أساسياً، والأزرق الكهربائي #1CAAE8 للإشارات الحيّة فقط.
+   ========================================================================== */
+
+/* ---------- 1) الرموز (Tokens) ---------- */
+:root {
+  /* الأسطح */
+  --bg: #F5F6F8; --surface: #FFFFFF; --surface-2: #F9FAFB; --surface-3: #EEF0F3;
+  --hover: #F2F4F7; --pressed: #E8EBEF; --selected: #EEF5FD;
+  /* الحبر */
+  --fg: #0D1726; --fg-2: #4F5C6E; --fg-3: #64707F; --on-err: #FFFFFF;
+  --line: #E4E7EC; --line-2: #D0D5DD; --stroke-acc: #64707F;
+  /* الهوية */
+  --logo-a: #0B5CAD; --logo-b: #1CAAE8;
+  --primary: #0B5CAD; --primary-50: #EEF5FD; --primary-100: #D6E6F8; --primary-700: #084A8C;
+  --primary-hover: #094F96; --primary-pressed: #073F78; --on-primary: #FFFFFF;
+  --cyan: #1CAAE8; --cyan-ink: #0877A8; --cyan-50: #E8F6FD; --cyan-100: #C9EAF9;
+  --teal: var(--cyan-ink); --teal-50: var(--cyan-50); --teal-100: var(--cyan-100);
+  /* الحالات */
+  --ok: #0E7A55; --ok-50: #ECF8F3; --ok-line: #B9E3D2;
+  --warn: #A55600; --warn-50: #FFF6EA; --warn-line: #F3D3A6;
+  --err: #C0331F; --err-50: #FDF1EF; --err-line: #F4C5BD;
+  --info: #0B5CAD; --info-50: #EEF5FD; --info-line: #C9DCF4;
+  /* الرسوم */
+  --chart-a: #0B5CAD; --chart-b: #1CAAE8; --chart-muted: #B8C2CF; --chart-grid: #EAEDF1; --chart-axis: #7B8696; --chart-ink: #0D1726;
+  --ch-rev: #0B5CAD; --ch-exp: #D27A2C; --ring-track: #EBEEF2;
+  --cat-1: #0B5CAD; --cat-2: #1CAAE8; --cat-3: #0E7A55; --cat-4: #D9952E; --cat-5: #6C7FA3; --cat-6: #A9B4C4; --cat-7: #0D1726;
+  /* الخط */
+  --f-body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, Arial, sans-serif;
+  --f-num: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, Arial, sans-serif;
+  --fs-meta: 12px; --fs-sec: 13px; --fs-body: 14px; --fs-h3: 15px; --fs-h2: 18px; --fs-h1: 24px; --fs-kpi: 26px;
+  /* المسافات والحواف والظلال */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --r-sm: 6px; --r: 8px; --r-lg: 12px; --r-xl: 16px;
+  --sh: 0 1px 2px rgba(13, 23, 38, .04);
+  --sh-raise: 0 1px 2px rgba(13, 23, 38, .05), 0 4px 12px -4px rgba(13, 23, 38, .08);
+  --sh-pop: 0 12px 32px -8px rgba(13, 23, 38, .18), 0 2px 6px rgba(13, 23, 38, .06);
+  --sh-dialog: 0 24px 64px -12px rgba(13, 23, 38, .30), 0 2px 8px rgba(13, 23, 38, .06);
+  --edge: inset 0 0 0 0 transparent;
+  --ring: 0 0 0 3px rgba(11, 92, 173, .22);
+  --overlay: rgba(9, 16, 28, .42);
+  --topbar: rgba(255, 255, 255, .82);
+  /* الحركة */
+  --d-fast: 120ms; --d-base: 180ms; --d-slow: 260ms;
+  --ease: cubic-bezier(.4, 0, .2, 1); --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --side-w: 248px; --side-min: 64px; --top-h: 56px;
+}
+:root[data-gx-theme="dark"], :root[data-gx-theme="auto"][data-theme="dark"] {
+  --bg: #0A0E14; --surface: #111720; --surface-2: #0D131B; --surface-3: #19212C;
+  --hover: #18202B; --pressed: #1E2733; --selected: rgba(90, 162, 240, .12);
+  --fg: #E6EBF2; --fg-2: #A2AEBE; --fg-3: #8D99A9; --on-err: #1C0703;
+  --line: #1F2833; --line-2: #2C3846; --stroke-acc: #8D99A9;
+  --logo-a: #5AA2F0; --logo-b: #3BC0F5;
+  --primary: #5AA2F0; --primary-50: rgba(90, 162, 240, .12); --primary-100: rgba(90, 162, 240, .24); --primary-700: #8BBEF5;
+  --primary-hover: #74B1F3; --primary-pressed: #4A8FD9; --on-primary: #061A30;
+  --cyan: #3BC0F5; --cyan-ink: #5CCBF7; --cyan-50: rgba(59, 192, 245, .12); --cyan-100: rgba(59, 192, 245, .24);
+  --ok: #3CC38A; --ok-50: rgba(60, 195, 138, .12); --ok-line: rgba(60, 195, 138, .3);
+  --warn: #F0A548; --warn-50: rgba(240, 165, 72, .12); --warn-line: rgba(240, 165, 72, .3);
+  --err: #F2766A; --err-50: rgba(242, 118, 106, .12); --err-line: rgba(242, 118, 106, .32);
+  --info: #5AA2F0; --info-50: rgba(90, 162, 240, .1); --info-line: rgba(90, 162, 240, .3);
+  --chart-a: #5AA2F0; --chart-b: #3BC0F5; --chart-muted: #3A4553; --chart-grid: #1F2833; --chart-axis: #8D99A9; --chart-ink: #E6EBF2;
+  --ch-rev: #5AA2F0; --ch-exp: #E39350; --ring-track: #1F2833;
+  --cat-1: #5AA2F0; --cat-2: #3BC0F5; --cat-3: #3CC38A; --cat-4: #E8A94A; --cat-5: #8E9DBB; --cat-6: #4A5666; --cat-7: #E6EBF2;
+  --sh: none; --sh-raise: 0 0 0 1px rgba(255, 255, 255, .04), 0 6px 16px -6px rgba(0, 0, 0, .5);
+  --sh-pop: 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 40px rgba(0, 0, 0, .5);
+  --sh-dialog: 0 0 0 1px rgba(255, 255, 255, .06), 0 28px 72px rgba(0, 0, 0, .6);
+  --ring: 0 0 0 3px rgba(90, 162, 240, .3);
+  --overlay: rgba(0, 0, 0, .6); --topbar: rgba(13, 19, 27, .82);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-gx-theme="auto"]:not([data-theme="light"]) {
+    --bg: #0A0E14; --surface: #111720; --surface-2: #0D131B; --surface-3: #19212C;
+    --hover: #18202B; --pressed: #1E2733; --selected: rgba(90, 162, 240, .12);
+    --fg: #E6EBF2; --fg-2: #A2AEBE; --fg-3: #8D99A9; --on-err: #1C0703; --line: #1F2833; --line-2: #2C3846;
+    --logo-a: #5AA2F0; --logo-b: #3BC0F5; --primary: #5AA2F0; --primary-50: rgba(90, 162, 240, .12); --primary-100: rgba(90, 162, 240, .24); --primary-700: #8BBEF5;
+    --primary-hover: #74B1F3; --primary-pressed: #4A8FD9; --on-primary: #061A30;
+    --cyan: #3BC0F5; --cyan-ink: #5CCBF7; --cyan-50: rgba(59, 192, 245, .12); --cyan-100: rgba(59, 192, 245, .24);
+    --ok: #3CC38A; --ok-50: rgba(60, 195, 138, .12); --ok-line: rgba(60, 195, 138, .3); --warn: #F0A548; --warn-50: rgba(240, 165, 72, .12); --warn-line: rgba(240, 165, 72, .3);
+    --err: #F2766A; --err-50: rgba(242, 118, 106, .12); --err-line: rgba(242, 118, 106, .32); --info-50: rgba(90, 162, 240, .1); --info-line: rgba(90, 162, 240, .3);
+    --chart-a: #5AA2F0; --chart-b: #3BC0F5; --chart-muted: #3A4553; --chart-grid: #1F2833; --chart-axis: #8D99A9; --chart-ink: #E6EBF2; --ch-rev: #5AA2F0; --ch-exp: #E39350; --ring-track: #1F2833;
+    --cat-1: #5AA2F0; --cat-2: #3BC0F5; --cat-3: #3CC38A; --cat-4: #E8A94A; --cat-5: #8E9DBB; --cat-6: #4A5666; --cat-7: #E6EBF2;
+    --sh: none; --sh-raise: 0 0 0 1px rgba(255, 255, 255, .04), 0 6px 16px -6px rgba(0, 0, 0, .5); --sh-pop: 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 40px rgba(0, 0, 0, .5); --sh-dialog: 0 0 0 1px rgba(255, 255, 255, .06), 0 28px 72px rgba(0, 0, 0, .6);
+    --ring: 0 0 0 3px rgba(90, 162, 240, .3); --overlay: rgba(0, 0, 0, .6); --topbar: rgba(13, 19, 27, .82);
+  }
+}
+
+/* ---------- 2) الأساس والطباعة ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: var(--f-body); font-size: var(--fs-body); line-height: 1.6; color: var(--fg); background: var(--bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+.num, .kpi-v, .st-v, .tbl td.n, .tbl th.n, td.n { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+h1, h2, h3, h4 { letter-spacing: 0; }
+::selection { background: var(--primary-100); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.small, .muted { color: var(--fg-2); }
+.wordmark { font-family: var(--f-brand); letter-spacing: .02em; }
+
+/* ---------- 3) الهيكل: قائمة جانبية كاملة الارتفاع + شريط علوي ---------- */
+.app { display: block; min-height: 100vh; }
+.shell { display: flex; min-height: 100vh; align-items: stretch; }
+.shell > .side {
+  position: sticky; top: 0; height: 100vh; width: var(--side-w); flex: 0 0 var(--side-w);
+  background: var(--surface-2); border-inline-end: 1px solid var(--line); box-shadow: none;
+  display: flex; flex-direction: column; z-index: 40;
+  transition: width var(--d-slow) var(--ease-out), flex-basis var(--d-slow) var(--ease-out);
+}
+.side.min { width: var(--side-min); flex-basis: var(--side-min); }
+.side-head { display: none !important; }
+.side-brand { display: flex; align-items: center; gap: 6px; padding: 12px 12px 8px; min-height: var(--top-h); box-sizing: border-box; }
+.side-brand .brand { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 6px 6px; border-radius: var(--r); cursor: pointer; border: 0; min-height: 0; }
+.side-brand .brand:hover { background: var(--hover); }
+.side-brand .brand:focus-visible { outline: 2px solid var(--primary); }
+.side-brand .brand-txt { gap: 1px; }
+.side-brand .brand-txt .wordmark { font-size: 17px; line-height: 1.1; text-align: start; color: var(--fg); }
+.side-brand .brand-txt span:not(.wordmark) { font-size: 11.5px; color: var(--fg-3); }
+.side-tog { width: 32px !important; height: 32px !important; border-color: transparent !important; background: transparent !important; color: var(--fg-3); }
+.side-tog:hover { background: var(--hover) !important; color: var(--fg); }
+.side.min .side-brand { flex-direction: column; padding-inline: 8px; gap: 4px; }
+.side.min .side-brand .brand { justify-content: center; flex: none; }
+.side.min .brand-txt, .side.min .nav-l, .side.min .nav-chev, .side.min .side-foot-txt, .side.min .nav-gb { display: none !important; }
+.side .nav.nav-acc { padding: 6px 10px 12px; gap: 1px; overflow-y: auto; overflow-x: hidden; flex: 1; }
+.side.min .nav.nav-acc { padding-inline: 10px; overflow: visible; }
+.side .nav-acc button { min-height: 34px !important; padding: 6px 10px !important; gap: 10px !important; border-radius: var(--r) !important; font-size: 14px !important; font-weight: 500 !important; color: var(--fg-2) !important; background: transparent; transition: background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease); }
+.side .nav-acc button svg { color: var(--fg-3) !important; width: 17px; height: 17px; transition: color var(--d-fast) var(--ease); }
+.side .nav-acc button:hover { background: var(--hover) !important; color: var(--fg) !important; }
+.side .nav-acc button:hover svg { color: var(--fg-2) !important; }
+.side .nav-acc .nav-top.on, .side .nav-acc .nav-it.on { background: var(--surface) !important; color: var(--fg) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--line), var(--sh); }
+.side .nav-acc .nav-top.on svg { color: var(--primary) !important; }
+.side .nav-acc .nav-top.on .nav-n { background: var(--err); color: #fff; }
+.side .nav-acc .nav-it.on::before { content: ""; position: absolute; inset-inline-start: -13px; top: 50%; width: 2px; height: 16px; border-radius: 2px; background: var(--primary); transform: translateY(-50%); }
+.nav-g.cur > .nav-gh { color: var(--fg) !important; }
+.nav-g.cur > .nav-gh svg { color: var(--primary) !important; }
+.nav-gb { margin: 2px 0 6px; padding-inline-start: 24px; gap: 1px; }
+.nav-gb::before { inset-inline-start: 18px; background: var(--line-2); }
+.side .nav-acc .nav-it { min-height: 32px !important; font-size: 13.5px !important; }
+.nav-chev { color: var(--fg-3); }
+.nav-g.open > .nav-gh .nav-chev { transform: rotate(180deg); }
+.side .nav-acc > .nav-top + .nav-g, .side .nav-acc > .nav-g + .nav-top { margin-top: 0; }
+.nav-n { min-width: 20px; height: 18px; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 999px; background: var(--err); color: #fff; }
+.side.min .nav-acc button { justify-content: center; padding-inline: 0 !important; }
+.side.min .nav-n { position: absolute; top: 3px; inset-inline-end: 6px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 10px; box-shadow: 0 0 0 2px var(--surface-2); }
+.side.min .nav-acc button[data-tip]::after { content: attr(data-tip); display: block !important; position: absolute; inset-inline-start: calc(100% + 10px); top: 50%; transform: translateY(-50%) translateX(4px); white-space: nowrap; background: var(--fg); color: var(--surface); font-size: 12px; font-weight: 500; padding: 5px 9px; border-radius: var(--r-sm); opacity: 0; pointer-events: none; transition: opacity var(--d-fast) var(--ease), transform var(--d-fast) var(--ease); z-index: 60; box-shadow: var(--sh-pop); }
+.side.min .nav-acc button[data-tip]:hover::after, .side.min .nav-acc button[data-tip]:focus-visible::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+.side-foot { border-top: 1px solid var(--line); padding: 12px 14px !important; }
+.side-foot-txt { font-size: 11.5px; color: var(--fg-3); }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.top.top-v32 {
+  position: sticky; top: 0; z-index: 30; min-height: var(--top-h); height: var(--top-h); box-sizing: border-box;
+  display: flex; align-items: center; gap: 12px; padding: 0 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.top-v32 .top-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }
+.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; font-size: 13.5px; color: var(--fg-2); white-space: nowrap; overflow: hidden; }
+.crumbs button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: var(--r-sm); color: var(--fg-2); transition: background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease); }
+.crumbs button:hover { background: var(--hover); color: var(--fg); }
+.crumbs button:focus-visible { outline: 2px solid var(--primary); }
+.crumbs button svg { color: var(--fg-3); }
+.crumb-sep { color: var(--line-2); font-size: 15px; }
+.crumb-t { padding: 4px 2px; }
+.crumb-cur, .crumbs > span[aria-current] { color: var(--fg); font-weight: 600; overflow: hidden; text-overflow: ellipsis; padding: 4px 2px; }
+.cmd-open { min-width: 248px; min-height: 34px; height: 34px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface-2); color: var(--fg-3); font-size: 13px; padding: 0 8px 0 6px; transition: border-color var(--d-fast) var(--ease), background-color var(--d-fast) var(--ease), box-shadow var(--d-fast) var(--ease); }
+@media (hover: hover) { .cmd-open:hover { border-color: var(--line-2); background: var(--surface); color: var(--fg-2); box-shadow: var(--sh); } }
+.cmd-open-k, .cmd kbd { font-size: 10.5px; padding: 3px 5px; border-radius: 4px; border-color: var(--line-2); background: var(--surface); color: var(--fg-3); font-weight: 500; }
+.icon-btn { width: 34px; height: 34px; border-radius: var(--r); border: 1px solid transparent; background: transparent; color: var(--fg-2); transition: background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease); }
+.icon-btn:hover { background: var(--hover); color: var(--fg); }
+.icon-btn[data-tip]::after { border-radius: var(--r-sm); font-weight: 500; padding: 5px 8px; box-shadow: var(--sh-pop); transition: opacity var(--d-fast) var(--ease); }
+.top-v32 .icon-btn .badge-n, .top-v32 .icon-btn > span:not(.sr-only) { box-shadow: 0 0 0 2px var(--surface); }
+.role-sel { min-height: 34px; height: 34px; border-radius: var(--r); border-color: var(--line); padding: 2px 4px 2px 8px; background: var(--surface); gap: 6px; }
+.role-sel .avatar { width: 24px; height: 24px; font-size: 12px; background: var(--primary-50); color: var(--primary); border-radius: 6px; display: grid; place-items: center; font-weight: 600; }
+.role-sel select { font-size: 13px; font-weight: 500; }
+.save-state { font-size: 12px; color: var(--fg-3); padding: 0 6px; }
+.save-state .tile { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); color: var(--ok); transform: none; position: relative; }
+.save-state .tile::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid var(--ok); opacity: 0; animation: gx-live 2.6s var(--ease-out) infinite; }
+.save-state.off .tile { background: var(--warn); }
+.save-state.off .tile::after { border-color: var(--warn); }
+@keyframes gx-live { 0% { transform: scale(.6); opacity: .7; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
+.demo-bar { background: var(--warn-50); color: var(--warn); border-bottom: 1px solid var(--warn-line); font-size: 12.5px; padding-block: 7px; padding-inline: 24px; }
+
+.content { width: 100%; max-width: 1400px; margin-inline: auto; box-sizing: border-box; padding: 28px 32px 56px !important; gap: 20px; }
+.site-foot { border-top: 1px solid var(--line); color: var(--fg-3); font-size: 12px; background: transparent; }
+
+/* ---------- 4) رأس الصفحة والتبويبات ---------- */
+.pg-head { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.pg-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.pg-title { border: 0 !important; padding: 0 !important; min-width: 0; }
+.pg-title h1 { font-size: var(--fs-h1) !important; font-weight: 600 !important; line-height: 1.3; margin: 0; color: var(--fg); letter-spacing: 0; }
+.pg-title h1:focus { outline: none; }
+.pg-title p { margin: 4px 0 0; color: var(--fg-2); font-size: 14px; max-width: 70ch; }
+.pg-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pg-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: -4px; overflow-x: auto; scrollbar-width: none; }
+.pg-tabs::-webkit-scrollbar { display: none; }
+.pg-tabs button { all: unset; cursor: pointer; position: relative; padding: 10px 12px 12px; font-size: 14px; font-weight: 500; color: var(--fg-2); white-space: nowrap; border-radius: var(--r) var(--r) 0 0; transition: color var(--d-fast) var(--ease); }
+.pg-tabs button::after { content: ""; position: absolute; inset-inline: 10px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--primary); transform: scaleX(0); transition: transform var(--d-base) var(--ease-out); }
+.pg-tabs button.on { color: var(--fg); font-weight: 600; border: 0 !important; }
+.pg-tabs button.on::after { transform: scaleX(1); }
+.pg-tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.page-intro, .pi { color: var(--fg-2); }
+
+.tabs { gap: 4px; border-bottom: 1px solid var(--line); }
+.tabs button { position: relative; padding: 10px 12px 12px; font-size: 14px; font-weight: 500; color: var(--fg-2); border-bottom: 0 !important; transition: color var(--d-fast) var(--ease); }
+.tabs button::after { content: ""; position: absolute; inset-inline: 10px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--primary); transform: scaleX(0); transition: transform var(--d-base) var(--ease-out); }
+.tabs button.on { color: var(--fg); font-weight: 600; }
+.tabs button.on::after { transform: scaleX(1); }
+.tabs button:hover { color: var(--fg); }
+.tabs .cnt, .tabs button .n, .tabs button small { background: var(--surface-3); color: var(--fg-2); border-radius: 999px; font-size: 11px; font-weight: 600; }
+
+.seg { background: var(--surface-3); border-radius: var(--r); padding: 3px; gap: 2px; }
+.seg button { border-radius: var(--r-sm); padding: 5px 11px; font-size: 13px; font-weight: 500; color: var(--fg-2); transition: background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease), box-shadow var(--d-fast) var(--ease); }
+.seg button:hover { color: var(--fg); }
+.seg button.on { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(13, 23, 38, .06); }
+
+/* ---------- 5) الأزرار ---------- */
+.btn {
+  min-height: 36px; padding: 7px 14px; gap: 7px; border-radius: var(--r); font-size: 14px; font-weight: 500; line-height: 1.2;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--fg); box-shadow: var(--sh);
+  transition: background-color var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease), box-shadow var(--d-fast) var(--ease), transform var(--d-fast) var(--ease);
+}
+.btn svg { flex: none; }
+.btn:hover { background: var(--hover); border-color: var(--line-2); }
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--primary); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); box-shadow: 0 1px 2px rgba(11, 92, 173, .25), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn.primary:active:not(:disabled) { background: var(--primary-pressed); }
+.btn.primary:focus-visible { box-shadow: var(--ring); }
+.btn.teal { background: var(--cyan-ink); border-color: var(--cyan-ink); color: #fff; }
+.btn.danger { color: var(--err); border-color: var(--err-line); background: var(--surface); }
+.btn.danger:hover { background: var(--err-50); border-color: var(--err); }
+.btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--primary); }
+.btn.ghost:hover { background: var(--primary-50); }
+.btn.sm { min-height: 30px; padding: 4px 10px; font-size: 13px; border-radius: var(--r-sm); }
+.btn:disabled { opacity: .45; box-shadow: none; }
+.link { color: var(--primary); text-underline-offset: 3px; }
+
+/* ---------- 6) الحقول والنماذج ---------- */
+.field { gap: 6px; }
+.field > label, .field > .flabel { font-size: 13px; font-weight: 500; color: var(--fg); }
+.field input, .field select, .field textarea, .fb input, .fb select, input.inp, select.inp {
+  min-height: 38px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--fg); font-size: 14px;
+  transition: border-color var(--d-fast) var(--ease), box-shadow var(--d-fast) var(--ease), background-color var(--d-fast) var(--ease);
+}
+.field input:hover:not(:focus):not([readonly]), .field select:hover:not(:focus), .field textarea:hover:not(:focus) { border-color: var(--fg-3); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); box-shadow: var(--ring); outline: none; }
+.field input::placeholder, .field textarea::placeholder { color: var(--fg-3); opacity: .8; }
+.field .hint { font-size: 12px; color: var(--fg-3); }
+.field.bad input, .field.bad select, .field.bad textarea { border-color: var(--err); box-shadow: 0 0 0 3px var(--err-50); }
+.field .err, .ferr { color: var(--err); font-size: 12.5px; }
+.form { gap: 14px 16px; }
+fieldset.pt-cap { border-radius: var(--r-lg); border-color: var(--line); background: var(--surface-2); padding: 14px 16px 8px; }
+
+/* ---------- 7) البطاقات واللوحات والمؤشرات ---------- */
+.panel { border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh); transition: border-color var(--d-base) var(--ease), box-shadow var(--d-base) var(--ease); }
+.panel-h { padding: 14px 18px; gap: 10px; border-bottom: 1px solid var(--line); }
+.panel-h h2, .panel-h h3 { font-size: var(--fs-h3); font-weight: 600; }
+.panel-h .sub { color: var(--fg-3); font-size: 12.5px; }
+.panel-b { padding: 18px; }
+.kpis { border-radius: var(--r-lg); border-color: var(--line); box-shadow: var(--sh); }
+.kpi { padding: 16px 18px; }
+.kpi-l { font-size: 12.5px; color: var(--fg-2); font-weight: 500; }
+.kpi-v, .kpi-link { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.kpi-s { font-size: 12px; color: var(--fg-3); }
+.st { border-radius: var(--r-lg) !important; border: 1px solid var(--line) !important; background: var(--surface) !important; box-shadow: var(--sh) !important; transition: border-color var(--d-base) var(--ease), box-shadow var(--d-base) var(--ease), transform var(--d-base) var(--ease-out); }
+.st-l { font-size: 12.5px !important; font-weight: 500 !important; color: var(--fg-2) !important; }
+.st-v { font-size: var(--fs-kpi) !important; font-weight: 600 !important; letter-spacing: -.01em; color: var(--fg); }
+@media (hover: hover) {
+  .st:hover, .sc:hover, .ring-card:hover, .pcard:hover { border-color: var(--line-2) !important; box-shadow: var(--sh-raise) !important; }
+  button.st:hover, .st[role="button"]:hover, .st.click:hover { transform: translateY(-1px); }
+}
+.callout { border-radius: var(--r-lg); padding: 11px 14px; font-size: 13px; }
+.callout.info { color: var(--fg); background: var(--info-50); border-color: var(--info-line); }
+.callout.info > svg { color: var(--primary); }
+.note { border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); color: var(--fg-2); font-size: 12.5px; }
+
+/* ---------- 8) الشارات ---------- */
+.badge { border-radius: var(--r-sm); padding: 2px 8px; font-size: 12px; font-weight: 500; gap: 6px; line-height: 1.6; }
+.badge::before { width: 6px; height: 6px; border-radius: 50%; transform: none; }
+
+/* ---------- 9) الجداول ---------- */
+.tbl-wrap { border-radius: inherit; scrollbar-width: thin; }
+table.tbl { font-size: 13.5px; }
+.tbl th { background: var(--surface-2); color: var(--fg-3); font-size: 12px; font-weight: 500; padding: 10px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+.tbl th.sortable { transition: color var(--d-fast) var(--ease); }
+.tbl th.sortable:hover { color: var(--fg); background: var(--hover); }
+.tbl th .arr { color: var(--primary); font-size: 9px; }
+.tbl td { padding: 11px 14px; border-bottom: 1px solid var(--line); transition: background-color var(--d-fast) var(--ease); }
+.tbl tbody tr:hover td { background: var(--surface-2); }
+.tbl tr.click:hover td:first-child { box-shadow: none; }
+.tbl tr.click:focus-visible { outline: none; }
+.tbl tr.click:focus-visible td { background: var(--selected); }
+.tbl tr.click:focus-visible td:first-child, .tbl tr.sel td:first-child { box-shadow: inset -2px 0 0 var(--primary) !important; }
+.tbl tr.sel td { background: var(--selected) !important; }
+.tbl tfoot td { background: var(--surface-2); font-weight: 600; }
+.tbl .sub { color: var(--fg-3); }
+
+/* ---------- 10) النوافذ والطبقات ---------- */
+.ov { background: var(--overlay); animation: gx-fade var(--d-base) var(--ease) both; }
+.modal { border-radius: var(--r-xl) !important; border: 1px solid var(--line) !important; box-shadow: var(--sh-dialog) !important; animation: gx-pop var(--d-slow) var(--ease-out) both !important; overflow: clip; }
+.modal-h { padding: 16px 20px; }
+.modal-h h3 { font-size: 16px; font-weight: 600; }
+.modal-b { padding: 20px; }
+.modal-f { padding: 14px 20px; background: var(--surface-2); border-radius: 0 0 var(--r-xl) var(--r-xl); }
+@keyframes gx-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gx-pop { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (max-width: 620px) {
+  .ov { align-items: flex-end; padding: 0; }
+  .modal { border-radius: var(--r-xl) var(--r-xl) 0 0 !important; max-height: 92vh; animation: gx-sheet var(--d-slow) var(--ease-out) both !important; }
+  .modal-f { border-radius: 0; position: sticky; bottom: 0; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+}
+@keyframes gx-sheet { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cmd { border-radius: var(--r-xl) !important; box-shadow: var(--sh-dialog) !important; border: 1px solid var(--line) !important; }
+
+/* التنبيهات المنبثقة (Toast) */
+.toasts { gap: 8px; }
+.toast { border-radius: var(--r-lg) !important; border: 1px solid var(--line) !important; border-inline-start: 1px solid var(--line) !important; box-shadow: var(--sh-pop) !important; padding: 11px 12px 11px 14px; gap: 10px; font-size: 13px; animation: gx-toast var(--d-slow) var(--ease-out) both; position: relative; overflow: hidden; }
+.toast::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--ok); }
+.toast.err::before { background: var(--err); }
+.toast.warn::before { background: var(--warn); }
+.toast > svg { color: var(--ok); }
+.toast.err > svg { color: var(--err); }
+.toast.warn > svg { color: var(--warn); }
+.toast::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: currentColor; opacity: .08; transform-origin: left; animation: gx-toast-life 4.5s linear both; }
+.toast.err::after { animation-duration: 7s; }
+@keyframes gx-toast { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes gx-toast-life { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ---------- 11) الرسوم البيانية ---------- */
+.chart text { fill: var(--chart-axis); font-size: 11px; font-family: var(--f-num); }
+.chart text.ink { fill: var(--chart-ink); font-weight: 600; }
+.chart .grid { stroke: var(--chart-grid); }
+.chart rect:not(.hit) { transform-box: fill-box; transform-origin: bottom; animation: gx-bar var(--d-slow) var(--ease-out) both; transition: opacity var(--d-fast) var(--ease); }
+.chart g:nth-child(n+6) rect:not(.hit) { animation-delay: 40ms; }
+.chart g:nth-child(n+8) rect:not(.hit) { animation-delay: 80ms; }
+.chart g:nth-child(n+10) rect:not(.hit) { animation-delay: 120ms; }
+.chart polyline { stroke-dasharray: 2000; stroke-dashoffset: 0; animation: gx-line 700ms var(--ease-out) both; }
+.chart circle { transition: r var(--d-fast) var(--ease); }
+@keyframes gx-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes gx-line { from { stroke-dashoffset: 2000; } to { stroke-dashoffset: 0; } }
+.chart-tip { border-radius: var(--r) !important; box-shadow: var(--sh-pop) !important; border: 1px solid var(--line) !important; animation: gx-fade var(--d-fast) var(--ease) both; }
+.hbar .trk i, .bar i, .mbars i { transition: width var(--d-slow) var(--ease-out), height var(--d-slow) var(--ease-out); }
+
+/* ---------- 12) حالات التحميل والأرقام الحيّة ---------- */
+.skel { position: relative; overflow: hidden; background: var(--surface-3); border-radius: var(--r-sm); color: transparent !important; }
+.skel::after { content: ""; position: absolute; inset: 0; transform: translateX(100%); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: gx-shimmer 1.3s var(--ease) infinite; }
+:root[data-gx-theme="dark"] .skel::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .06), transparent); }
+@keyframes gx-shimmer { to { transform: translateX(-100%); } }
+.num-up { animation: gx-num-up 520ms var(--ease-out); }
+.num-down { animation: gx-num-down 520ms var(--ease-out); }
+@keyframes gx-num-up { 0% { color: var(--ok); } 100% { color: inherit; } }
+@keyframes gx-num-down { 0% { color: var(--err); } 100% { color: inherit; } }
+
+/* شاشة الإقلاع: هيكل المنصة بدل نص «جارٍ التحميل» */
+.boot-skel { display: flex; min-height: 100vh; background: var(--bg); }
+.boot-skel .bs-side { width: var(--side-w); flex: none; background: var(--surface-2); border-inline-end: 1px solid var(--line); padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; }
+.boot-skel .bs-main { flex: 1; display: flex; flex-direction: column; }
+.boot-skel .bs-top { height: var(--top-h); border-bottom: 1px solid var(--line); background: var(--surface); }
+.boot-skel .bs-body { padding: 28px 32px; display: flex; flex-direction: column; gap: 18px; max-width: 1400px; box-sizing: border-box; width: 100%; margin-inline: auto; }
+.boot-skel .bs-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.boot-skel .bs-kpis i { height: 112px; border-radius: var(--r-lg); }
+.boot-skel .bs-big { height: 320px; border-radius: var(--r-lg); }
+@media (max-width: 900px) { .boot-skel .bs-side { display: none; } .boot-skel .bs-kpis { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- 13) لوحة القيادة (المالك) ---------- */
+.home2 { gap: 20px; }
+.hub-kpis { gap: 16px !important; }
+.hub-kpis > .st { animation: gx-rise 420ms var(--ease-out) both; }
+.hub-kpis > .st:nth-child(2) { animation-delay: 50ms; }
+.hub-kpis > .st:nth-child(3) { animation-delay: 100ms; }
+.hub-kpis > .st:nth-child(4) { animation-delay: 150ms; }
+@keyframes gx-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dz-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; }
+.dz-grid > * { min-width: 0; }
+.dz-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dz-trio > * { min-width: 0; }
+.dz-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dz-list li + li { border-top: 1px solid var(--line); }
+.dz-row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 18px; cursor: pointer; font-size: 13.5px; transition: background-color var(--d-fast) var(--ease); }
+.dz-row:hover { background: var(--surface-2); }
+.dz-row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.dz-row .dz-k { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }
+.dz-row .dz-k small { display: block; color: var(--fg-3); font-size: 12px; }
+.dz-row .dz-v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dz-row .dz-v.neg { color: var(--err); }
+.dz-ic { width: 30px; height: 30px; border-radius: var(--r); display: grid; place-items: center; background: var(--surface-3); color: var(--fg-2); flex: none; }
+.dz-ic.p { background: var(--primary-50); color: var(--primary); }
+.dz-ic.c { background: var(--cyan-50); color: var(--cyan-ink); }
+.dz-ic.w { background: var(--warn-50); color: var(--warn); }
+.dz-meter { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
+.dz-meter i { display: block; height: 100%; border-radius: inherit; background: var(--primary); transform-origin: right; animation: gx-meter 700ms var(--ease-out) both; }
+.dz-meter i.neg { background: var(--err); }
+@keyframes gx-meter { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dz-total { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--surface-2); font-size: 13px; color: var(--fg-2); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.dz-total b { color: var(--fg); font-size: 15px; font-variant-numeric: tabular-nums; }
+.dz-pnl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.dz-pnl > button { all: unset; box-sizing: border-box; cursor: pointer; padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; transition: background-color var(--d-fast) var(--ease); }
+.dz-pnl > button + button { border-inline-start: 1px solid var(--line); }
+.dz-pnl > button:hover { background: var(--surface-2); }
+.dz-pnl > button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.dz-pnl span { font-size: 12.5px; color: var(--fg-2); display: flex; align-items: center; gap: 6px; }
+.dz-pnl span i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.dz-pnl b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dz-pnl b.neg { color: var(--err); }
+.dz-legend { display: flex; gap: 14px; font-size: 12px; color: var(--fg-2); }
+.dz-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-inline-end: 6px; }
+.dz-empty { padding: 22px 18px; color: var(--fg-3); font-size: 13px; text-align: center; }
+@media (max-width: 1180px) { .dz-grid { grid-template-columns: minmax(0, 1fr); } .dz-trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .dz-trio { grid-template-columns: minmax(0, 1fr); } .dz-pnl { grid-template-columns: minmax(0, 1fr); } .dz-pnl > button + button { border-inline-start: 0; border-top: 1px solid var(--line); } .dz-row { min-height: 48px; } }
+
+/* بطاقات الأقسام والخدمات */
+.sc { border-radius: var(--r-lg) !important; border-color: var(--line) !important; box-shadow: var(--sh) !important; }
+.svc-q input { border-radius: var(--r) !important; }
+
+/* ---------- 14) بوابة الفني (الجوال أولاً) ---------- */
+.tp-net { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--ok-50); color: var(--ok); border: 1px solid var(--ok-line); }
+.tp-net i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.tp-net.off { background: var(--warn-50); color: var(--warn); border-color: var(--warn-line); }
+
+/* ---------- 15) الجوال ---------- */
+@media (max-width: 900px) {
+  .shell > .side { position: fixed; inset-block: 0; right: 0; height: 100%; width: 288px !important; flex-basis: auto; transform: translateX(105%); transition: transform var(--d-slow) var(--ease-out); box-shadow: var(--sh-dialog); background: var(--surface); }
+  .shell > .side.open { transform: none; }
+  .side.min .brand-txt, .side.min .nav-l, .side.min .nav-chev, .side.min .side-foot-txt { display: revert !important; }
+  .side .nav-acc button { min-height: 44px !important; }
+  .top.top-v32 { padding: 0 12px; gap: 8px; }
+  .content { padding: 20px 16px 40px !important; }
+  .desk-only { display: none !important; }
+  .scrim { animation: gx-fade var(--d-base) var(--ease) both; }
+}
+@media (min-width: 901px) { .mob-only { display: none !important; } }
+@media (max-width: 760px) {
+  .cmd-open { min-width: 0; width: 34px; padding: 0; justify-content: center; border-color: transparent; background: transparent; }
+  .cmd-open .cmd-open-l, .cmd-open .cmd-open-k { display: none; }
+  .save-state > span { display: none; }
+  .pg-title h1 { font-size: 21px !important; }
+  .crumbs .crumb-home span, .crumbs .crumb-l, .crumbs .crumb-t, .crumbs .crumb-sep:first-of-type { display: none; }
+  .crumbs .crumb-sep { display: none; }
+  .st-v { font-size: 22px !important; }
+  .btn { min-height: 40px; }
+  .icon-btn, .role-sel { min-height: 40px; }
+  .icon-btn { width: 40px; height: 40px; }
+}
+@media (max-width: 380px) { .role-sel select { max-width: 92px; } .top-v32 .top-actions { gap: 2px; } }
+
+/* ---------- 16) الانتقالات وتقليل الحركة ---------- */
+.content > * { animation: gx-page var(--d-slow) var(--ease-out) both; }
+@keyframes gx-page { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  .save-state .tile::after, .skel::after { display: none; }
+}
+@media print { .shell > .side, .top.top-v32, .demo-bar { display: none !important; } .content { padding: 0 !important; max-width: none; } }
+
+/* v32: أعمدة الرسم الشهري تنمو عند العرض، وقائمة الحركات بعمودين على الشاشات العريضة */
+.ch-svg .bar { transform-box: fill-box; transform-origin: bottom; animation: gx-bar var(--d-slow) var(--ease-out) both; }
+.ch-svg .col:nth-child(n+7) .bar { animation-delay: 40ms; }
+.ch-svg .col:nth-child(n+9) .bar { animation-delay: 80ms; }
+.ch-svg .col:nth-child(n+11) .bar { animation-delay: 120ms; }
+.ch-svg .col .bar { transition: opacity var(--d-fast) var(--ease); }
+.ch-svg .col.dim .bar { opacity: .4; }
+.ch-tip { border-radius: var(--r) !important; box-shadow: var(--sh-pop) !important; border: 1px solid var(--line) !important; background: var(--surface) !important; }
+.dz-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dz-cols li + li { border-top: 0; }
+.dz-cols li { border-bottom: 1px solid var(--line); }
+.dz-cols li:nth-child(odd) { border-inline-end: 1px solid var(--line); }
+.dz-cols li:nth-last-child(-n+2) { border-bottom: 0; }
+@media (max-width: 900px) { .dz-cols { grid-template-columns: minmax(0, 1fr); } .dz-cols li:nth-child(odd) { border-inline-end: 0; } .dz-cols li:nth-last-child(2) { border-bottom: 1px solid var(--line); } }
+.hub-kh { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.hk { display: flex; justify-content: space-between; gap: 12px; padding: 18px 20px !important; }
+.hk .st-v { color: var(--fg) !important; }
+.hk-ic { width: 36px; height: 36px; border-radius: var(--r); background: var(--primary-50); color: var(--primary); display: grid; place-items: center; flex: none; }
+.hk.warn .hk-ic { background: var(--warn-50); color: var(--warn); }
+.hk-s { font-size: 12.5px; color: var(--fg-3); }
+.hk-s.bad { color: var(--warn); font-weight: 500; }
+.hub-call { border-radius: var(--r-lg) !important; }
+.hi-empty { padding: 28px 18px; text-align: center; color: var(--fg-3); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hi-empty svg { color: var(--ok); }
+.hk .st-v, .hk .st-v .num { color: var(--fg) !important; }
+.dz-grid .ch-legend { display: none; }
+
+/* ---------- بوابة الفني v32: الجوال أولاً، أهداف لمس كبيرة ---------- */
+.tech-wrap { background: var(--bg) !important; }
+.phone { max-width: 480px; background: var(--bg); }
+.tech-top { background: var(--surface) !important; border-bottom: 1px solid var(--line); padding: 14px 16px 18px !important; position: sticky; top: 0; z-index: 5; }
+.tech-top h1 { font-size: 20px !important; }
+.tech-top select { min-height: 44px; border-radius: var(--r) !important; font-size: 15px; }
+.tp-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; color: var(--fg-2); }
+.tech-body { padding: 16px !important; gap: 14px !important; }
+.tcard { border-radius: var(--r-lg) !important; padding: 16px !important; box-shadow: var(--sh) !important; animation: gx-rise 320ms var(--ease-out) both; }
+.tech-body > .tgrid { gap: 12px; }
+.tbtn { min-height: 116px; padding: 16px 14px !important; border-radius: var(--r-lg) !important; gap: 6px !important; font-size: 16px; font-weight: 600; box-shadow: var(--sh); transition: border-color var(--d-fast) var(--ease), box-shadow var(--d-fast) var(--ease), transform var(--d-fast) var(--ease); -webkit-tap-highlight-color: transparent; }
+.tbtn:active { transform: scale(.98); }
+@media (hover: hover) { .tbtn:hover { border-color: var(--line-2) !important; box-shadow: var(--sh-raise); } }
+.tbtn .ti, .tbtn.teal .ti { width: 40px !important; height: 40px !important; border-radius: var(--r) !important; background: var(--primary-50) !important; color: var(--primary) !important; margin-bottom: 4px; }
+.tbtn.teal .ti { background: var(--cyan-50) !important; color: var(--cyan-ink) !important; }
+.tbtn.err { border-color: var(--err-line) !important; }
+.tbtn.err .ti { background: var(--err-50) !important; color: var(--err) !important; }
+.tbtn small { font-weight: 400; }
+.tech-form .field input, .tech-form .field select, .tech-form .field textarea { min-height: 50px !important; font-size: 16px !important; border-radius: var(--r) !important; }
+.tech-form .btn { min-height: 52px !important; font-size: 16px !important; border-radius: var(--r) !important; }
+.req-item { min-height: 48px; }
+@media (max-width: 760px) {
+  .top-v32 .crumbs { visibility: hidden; }
+  .top-v32 .save-state { display: none; }
+  .hk { padding: 14px 16px !important; }
+  .hk .hk-ic { display: none; }
+  .hub-kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 10px !important; }
+  .hk .st-v { font-size: 18px !important; flex-wrap: wrap; }
+  .hk .st-l { font-size: 12px !important; }
+}
+@media (max-width: 400px) { .hk .st-v { font-size: 16px !important; } }
+@media (max-width: 620px) {
+  .ov { overflow: hidden !important; }
+  .modal { margin: auto 0 0 !important; max-height: 94vh; max-height: 94dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .modal-h { flex: none; }
+  .modal-b { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .modal-f { flex: none; position: static; }
+}
+
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
 </head>
 <body style="margin:0">
-<div id="root" dir="rtl" lang="ar"><div class="boot"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(45 20 20)"><rect x="7.5" y="7.5" width="11.6" height="11.6" rx="2.6" fill="#0B5CAD"/><rect x="20.9" y="7.5" width="11.6" height="11.6" rx="2.6" fill="#1CAAE8"/><rect x="7.5" y="20.9" width="11.6" height="11.6" rx="2.6" fill="#1CAAE8"/><rect x="20.9" y="20.9" width="11.6" height="11.6" rx="2.6" fill="#0B5CAD"/></g></svg><span>جارٍ تحميل منصة GRIDX…</span></div></div>
+<div id="root" dir="rtl" lang="ar"><div class="boot-skel" role="status" aria-label="جارٍ تحميل منصة GRIDX"><div class="bs-side"><i class="skel" style="height:32px;width:70%"></i><i class="skel" style="height:14px;margin-top:14px"></i><i class="skel" style="height:14px;width:80%"></i><i class="skel" style="height:14px;width:60%"></i><i class="skel" style="height:14px;width:75%"></i></div><div class="bs-main"><div class="bs-top"></div><div class="bs-body"><i class="skel" style="height:28px;width:240px"></i><div class="bs-kpis"><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i></div><i class="skel bs-big"></i></div></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
@@ -5561,6 +6082,12 @@ const sd = (s) => { if (!s) return '—'; const m = /^(\d{4})-(\d{2})-(\d{2})/.e
 const daysLabel = (d) => d == null ? '—' : d < 0 ? 'متأخر ' + (-d) + ' يوم' : d === 0 ? 'اليوم' : 'بعد ' + d + ' يوم';
 const pct = (x) => (x == null || !isFinite(x) ? '—' : (Math.round(x * 1000) / 10) + '%');
 const SAR = html`<small>ر.س</small>`;
+/* v32: وميض لطيف عند تغيّر رقم مؤشر (أخضر للزيادة وأحمر للنقص)؛ لا يعمل عند أول عرض، ويُلغى مع تقليل الحركة */
+function useNumFlash(v) {
+  const prev = useRef(v); const [cls, setCls] = useState('');
+  useEffect(() => { const p = prev.current; prev.current = v; if (typeof v !== 'number' || typeof p !== 'number' || p === v) return; setCls(v > p ? 'num-up' : 'num-down'); const t = setTimeout(() => setCls(''), 560); return () => clearTimeout(t); }, [v]);
+  return cls;
+}
 const M = ({ v, cls }) => html`<span className=${'num ' + (cls || '')}>${money(v)}</span>`;
 
 /* ---------- أيقونات (خطية بأسلوب Lucide) ---------- */
@@ -5638,7 +6165,8 @@ function Kpi({ label, value, sub, tip, tone, unit = true, raw, src, onGo, active
   // src: مفتاح مصدر الرقم — النقر يعرض تعريفه وطريقة حسابه والعمليات التي كوّنته
   // onGo: النقر يعرض القائمة المصفّاة المرتبطة بالرقم داخل الصفحة نفسها
   const app = useApp();
-  const val = html`<span className="num">${raw != null ? raw : money(value)}</span>${unit && raw == null ? SAR : null}`;
+  const fl = useNumFlash(raw == null ? value : null);
+  const val = html`<span className=${'num ' + fl}>${raw != null ? raw : money(value)}</span>${unit && raw == null ? SAR : null}`;
   return html`<div className=${'kpi' + (tone ? ' t-' + tone : '') + (active ? ' kpi-on' : '')}>
     <div className="kpi-l">${label}${tip ? html`<${Tip} t=${tip} />` : null}</div>
     ${onGo ? html`<button className="kpi-v kpi-link" onClick=${onGo} aria-pressed=${!!active} aria-label=${'عرض القائمة: ' + label} title="عرض القائمة المرتبطة بهذا الرقم">${val}</button>`
@@ -5682,6 +6210,7 @@ const dueTone = (d) => d == null ? '' : d < 0 ? 'neg' : d <= 7 ? 'warnc' : '';
 /* ---------- جدول قابل للفرز ---------- */
 function Table({ cols, rows, empty, onRow, foot, rowKey = 'id', initialSort, maxH }) {
   const [sort, setSort] = useState(initialSort || null);
+  const [selK, setSelK] = useState(null);
   const sorted = useMemo(() => {
     if (!sort) return rows;
     const c = cols.find((x) => x.key === sort.key); if (!c) return rows;
@@ -5692,7 +6221,7 @@ function Table({ cols, rows, empty, onRow, foot, rowKey = 'id', initialSort, max
   const click = (c) => { if (c.nosort) return; setSort((s) => (s && s.key === c.key ? { key: c.key, dir: -s.dir } : { key: c.key, dir: 1 })); };
   return html`<div className="tbl-wrap" style=${maxH ? { maxHeight: maxH, overflowY: 'auto' } : null}><table className="tbl">
     <thead><tr>${cols.map((c) => html`<th key=${c.key} className=${(c.n ? 'n ' : '') + (c.c ? 'c ' : '') + (c.nosort ? '' : 'sortable')} onClick=${() => click(c)} aria-sort=${sort && sort.key === c.key ? (sort.dir > 0 ? 'ascending' : 'descending') : undefined} style=${c.w ? { width: c.w } : null}>${c.label}${sort && sort.key === c.key ? html`<span className="arr">${sort.dir > 0 ? '▲' : '▼'}</span>` : null}</th>`)}</tr></thead>
-    <tbody>${sorted.map((r, i) => html`<tr key=${r[rowKey] || i} className=${onRow ? 'click' : ''} onClick=${onRow ? () => onRow(r) : undefined} tabIndex=${onRow ? 0 : undefined} onKeyDown=${onRow ? (e) => { if (e.key === 'Enter') onRow(r); } : undefined}>
+    <tbody>${sorted.map((r, i) => html`<tr key=${r[rowKey] || i} className=${onRow ? 'click' + (selK != null && selK === (r[rowKey] || i) ? ' sel' : '') : ''} aria-selected=${onRow ? selK != null && selK === (r[rowKey] || i) : undefined} onClick=${onRow ? () => { setSelK(r[rowKey] || i); onRow(r); } : undefined} tabIndex=${onRow ? 0 : undefined} onKeyDown=${onRow ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelK(r[rowKey] || i); onRow(r); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = e.key === 'ArrowDown' ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling; if (n) { e.preventDefault(); n.focus(); } } } : undefined}>
       ${cols.map((c) => html`<td key=${c.key} data-label=${typeof c.label === 'string' && c.label ? c.label : undefined} className=${(c.n ? 'n ' : '') + (c.c ? 'c ' : '') + (c.cls ? c.cls(r) : '')}>${c.render ? c.render(r) : r[c.key]}</td>`)}
     </tr>`)}</tbody>
     ${foot ? html`<tfoot><tr>${foot}</tr></tfoot>` : null}
@@ -7070,9 +7599,10 @@ function StatCard({ c, compact }) {
   const { openModal } = useApp();
   const [ic, tone] = ST_STYLE[c.key] || ['info', ''];
   const t = c.key === 'op' && c.value < 0 ? 'c-err' : tone;
+  const fl = useNumFlash(c.raw == null ? c.value : null);
   return html`<article className=${'st ' + t + (compact ? ' compact' : '') + (c.bad && !compact ? ' st-bad' : '')} aria-label=${c.label}>
     <div className="st-h">${compact ? null : html`<span className="st-ic" aria-hidden="true"><${Icon} n=${ic} s=${20} /></span>`}<span className="st-l">${c.label}</span></div>
-    <button className=${'st-v' + (c.raw != null ? ' raw' : '')} onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم والعمليات التي كوّنته"><span className="num">${c.raw != null ? c.raw : money(c.value)}</span>${c.raw == null ? SAR : null}</button>
+    <button className=${'st-v' + (c.raw != null ? ' raw' : '')} onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم والعمليات التي كوّنته"><span className=${'num ' + fl}>${c.raw != null ? c.raw : money(c.value)}</span>${c.raw == null ? SAR : null}</button>
     ${compact ? null : html`<p className="st-s">${c.sub}</p>`}
   </article>`;
 }
@@ -7227,39 +7757,77 @@ function OwnerHome({ d, from, to, period }) {
   const [q, setQ] = useState(''); const [g, setG] = useState('');
   const nq = CMD_AR(q.trim());
   const shown = secs.filter((x) => !g || x[0] === g).map(([sec, its]) => [sec, nq ? (CMD_AR(sec).includes(nq) ? its : its.filter((i) => CMD_AR(i.label).includes(nq))) : its]).filter((x) => x[1].length);
+  // v32: لوحة قيادة مالية — كل رقم من دوال المحرك القائمة (dashboard وmonthlySeries وprojectStats وpartnerSummary وcashMovements)
+  const series = useMemo(() => G.monthlySeries(s, 6), [s]);
+  const projs = useMemo(() => s.projects.map((p) => Object.assign({ p }, G.projectStats(s, p))).filter((x) => x.p.status !== 'cancelled').sort((a, b) => b.revenue - a.revenue).slice(0, 5), [s]);
+  const parts = useMemo(() => s.partners.map((p) => Object.assign({ p }, G.partnerSummary(s, p.id))), [s]);
+  const AIC = { bank: 'accounts', cash: 'wallet', custody: 'technicians' };
+  const ATL = { bank: 'بنك', cash: 'صندوق', custody: 'عهدة ميدانية' };
+  const custody = G.sum(d.accts.filter((a) => a.type === 'custody'), (a) => a.balance);
+  const dl = (n) => (n === 1 ? 'بند واحد' : n === 2 ? 'بندان' : n + ' بنود');
+  const Row = ({ ic, tone, k, sub, v, neg, onClick, label }) => html`<li><button type="button" className="dz-row" onClick=${onClick} aria-label=${label}>
+    ${ic ? html`<span className=${'dz-ic ' + (tone || '')} aria-hidden="true"><${Icon} n=${ic} s=${16} /></span>` : null}
+    <span className="dz-k">${k}${sub ? html`<small>${sub}</small>` : null}</span><span className=${'dz-v' + (neg ? ' neg' : '')}>${v}</span></button></li>`;
   return html`<div className="home2">
-    ${staff && late.length ? html`<div className="hub-call" role="note"><${Icon} n="warn" s=${18} /><p>${late.length === 1 ? 'بند واحد متأخر يحتاج منك إجراء' : late.length === 2 ? 'بندان متأخران يحتاجان منك إجراء' : late.length + ' بنود متأخرة تحتاج منك إجراء'}. سجّل ما تم، والمحاسبة تتحدث تلقائياً.</p><button className="btn" onClick=${() => go('inbox')}>افتح «يحتاج منك»</button></div>` : null}
-    <div className="hub-grid">
-      <div className="hub-main">
-        <div className="hub-kh"><span className="small muted">الأرصدة حتى اليوم؛ الربح للفترة المختارة. اضغط أي رقم لعرض مصدره.</span>${period}</div>
-        <div className="hub-kpis">${K.map(([k, ic, sub, bad]) => { const c = card(k); return html`<article key=${k} className=${'st hk' + (bad ? ' warn' : '')} aria-label=${c.label}>
-          <div className="hk-t"><span className="st-l">${c.label}</span>
-            <button className="st-v" onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم"><span className="num">${money(c.value)}</span><small>ر.س</small></button>
-            <span className=${'hk-s' + (bad ? ' bad' : '')}>${sub}</span></div>
-          <span className="hk-ic" aria-hidden="true"><${Icon} n=${ic} s=${20} /></span></article>`; })}</div>
-        <div className="svc-bar">
-          <label className="svc-q"><${Icon} n="search" s=${17} /><span className="sr-only" style=${{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>ابحث عن خدمة</span><input type="search" value=${q} onInput=${(e) => setQ(e.target.value)} placeholder="ابحث عن خدمة: صرفت، المستخلصات، الشركاء…" /></label>
-          <label className="svc-g"><span className="sr-only" style=${{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>القسم</span><select value=${g} onChange=${(e) => setG(e.target.value)}><option value="">جميع الأقسام (${total})</option>${secs.map(([sec, its]) => html`<option key=${sec} value=${sec}>${sec} (${its.length})</option>`)}</select></label>
+    ${staff && late.length ? html`<div className="hub-call" role="note"><${Icon} n="warn" s=${18} /><p>${late.length === 1 ? 'بند واحد متأخر يحتاج منك إجراء' : late.length === 2 ? 'بندان متأخران يحتاجان منك إجراء' : late.length + ' بنود متأخرة تحتاج منك إجراء'}. سجّل ما تم، والمحاسبة تتحدث تلقائياً.</p><button className="btn sm" onClick=${() => go('inbox')}>افتح «يحتاج منك»</button></div>` : null}
+    <div className="hub-kh"><span className="small muted">الأرصدة حتى اليوم؛ الربح للفترة المختارة. اضغط أي رقم لعرض مصدره.</span>${period}</div>
+    <div className="hub-kpis">${K.map(([k, ic, sub, bad]) => { const c = card(k); return html`<${HomeKpi} key=${k} c=${c} ic=${ic} sub=${sub} bad=${bad} />`; })}</div>
+
+    <div className="dz-grid">
+      <section className="panel" aria-label="الإيرادات والمصروفات">
+        <div className="panel-h"><h2>الإيرادات والمصروفات</h2><span className="sub">الفترة المختارة، والرسم لآخر ستة أشهر</span></div>
+        <div className="dz-pnl">
+          <button type="button" onClick=${() => go('extracts')}><span><i style=${{ background: 'var(--ch-rev)' }}></i>الإيرادات المعتمدة</span><b className="num">${money(rev)}</b></button>
+          <button type="button" onClick=${() => go('expenses')}><span><i style=${{ background: 'var(--ch-exp)' }}></i>المصروفات التشغيلية</span><b className="num">${money(d.pnl.opex)}</b></button>
+          <button type="button" onClick=${() => go('reports')}><span>صافي الربح التشغيلي</span><b className=${'num' + (op < 0 ? ' neg' : '')}>${money(op)}</b></button>
         </div>
-        <p className="svc-n small muted">${nq || g ? G.sum(shown, (x) => x[1].length) + ' من ' + total + ' خدمة' : total + ' خدمة متاحة'}${staff ? html` · لكتابة عملية بكلماتك استخدم «اكتب ما حدث» <kbd>Ctrl K</kbd>` : null}</p>
-        ${shown.length ? html`<div className="sc-grid">${shown.map(([sec, its]) => html`<${SecCard} key=${sec} sec=${sec} items=${its} forceOpen=${!!nq} app=${app} />`)}</div>`
-          : html`<div className="panel hub-empty"><p>لا توجد خدمة بهذا الاسم.</p><button className="btn" onClick=${() => { setQ(''); setG(''); }}>مسح البحث</button></div>`}
-        ${staff ? html`<section className="panel hub-inbox" aria-label="يحتاج منك">
-          <div className="panel-h"><h2><${Icon} n="clock" s=${18} />يحتاج منك</h2>${items.length ? html`<button className="btn ghost sm" onClick=${() => go('inbox')}>عرض الكل (${items.length})</button>` : null}</div>
-          ${items.length ? html`<ul className="hi-list">${items.slice(0, 5).map((x) => html`<li key=${x.id}><span className=${'ib-tag ' + INBOX_G[x.g][1]}>${x.tag || INBOX_G[x.g][0]}</span><span className="hi-t"><b>${x.title}</b><small>${x.sub}</small></span><span className="hi-v num">${money(x.amount)}</span><button className="btn sm" onClick=${() => x.act[1](app)}>${x.act[0]}</button></li>`)}</ul>`
+        <div className="panel-b"><${MonthChart} series=${series} /></div>
+      </section>
+      ${staff ? html`<section className="panel" aria-label="يحتاج منك">
+        <div className="panel-h"><h2>يحتاج منك</h2>${items.length ? html`<span className="sub">${dl(items.length)}</span>` : null}</div>
+        ${items.length ? html`<ul className="dz-list">${items.slice(0, 6).map((x) => html`<${Row} key=${x.id} ic=${x.g === 'late' ? 'warn' : x.g === 'decide' ? 'check' : 'clock'} tone=${x.g === 'late' ? 'w' : 'p'} k=${x.title} sub=${(x.tag || INBOX_G[x.g][0]) + ' · ' + x.sub} v=${x.amount ? money(x.amount) : ''} label=${x.act ? x.act[0] + ': ' + x.title : x.title} onClick=${() => (x.act ? x.act[1](app) : go('inbox'))} />`)}</ul>
+          <div className="dz-total"><span>المعتمدات والمتأخرات كلها</span><button className="btn ghost sm" onClick=${() => go('inbox')}>عرض الكل</button></div>`
           : html`<div className="hi-empty"><${Icon} n="check" s=${20} /><p>لا شيء ينتظرك الآن. سجّل ما يحدث أولاً بأول.</p></div>`}
-        </section>` : null}
-      </div>
-      <aside className="hub-side" aria-label="آخر الحركات">
-        <section className="panel">
-          <div className="panel-h"><h2><${Icon} n="list" s=${18} />آخر الحركات</h2></div>
-          ${recent.length ? html`<ul className="mv-list">${recent.map((m) => html`<li key=${m.id}><span className="mv-t"><b>${m.desc || m.ref || KL[m.kind] || ''}</b><small>${KL[m.kind] || ''} · ${sd(m.date)}</small></span><span className=${'mv-v num ' + (m.amount < 0 ? 'out' : 'in')}>${m.amount < 0 ? '−' : '+'}${money(Math.abs(m.amount))}</span></li>`)}</ul>`
-          : html`<p className="hub-side-empty">لم تُسجَّل حركة نقدية بعد. تظهر هنا بعد أول مصروف أو تحصيل.</p>`}
-          ${staff ? html`<div className="hub-side-f"><button type="button" className="link" onClick=${() => go('accounts')}>كشف الحسابات الكامل</button></div>` : null}
-        </section>
-      </aside>
+      </section>` : html`<section className="panel" aria-label="آخر الحركات"><div className="panel-h"><h2>آخر الحركات</h2></div>${recent.length ? html`<ul className="dz-list">${recent.map((m) => html`<${Row} key=${m.id} k=${m.desc || m.ref || KL[m.kind] || ''} sub=${(KL[m.kind] || '') + ' · ' + sd(m.date)} v=${(m.amount < 0 ? '−' : '+') + money(Math.abs(m.amount))} neg=${m.amount < 0} onClick=${() => go('accounts')} />`)}</ul>` : html`<p className="dz-empty">لم تُسجَّل حركة نقدية بعد.</p>`}</section>`}
     </div>
+
+    <div className="dz-trio">
+      <section className="panel" aria-label="النقد والحسابات">
+        <div className="panel-h"><h2>النقد والحسابات</h2></div>
+        ${d.accts.length ? html`<ul className="dz-list">${d.accts.map((a) => html`<${Row} key=${a.id} ic=${AIC[a.type] || 'wallet'} tone=${a.type === 'custody' ? 'c' : 'p'} k=${a.name} sub=${ATL[a.type] || ''} v=${money(a.balance)} neg=${a.balance < 0} onClick=${() => go('accounts')} />`)}</ul>
+          <div className="dz-total"><span>الإجمالي${custody ? ' (منها عهد ' + money(custody) + ')' : ''}</span><b className="num">${money(d.cash)}</b></div>`
+          : html`<p className="dz-empty">لا حسابات بعد. يُنشأ الحساب تلقائياً مع أول مبلغ تسجّله.</p>`}
+      </section>
+      <section className="panel" aria-label="أداء المشاريع">
+        <div className="panel-h"><h2>أداء المشاريع</h2><span className="sub">الإيراد والتحصيل</span></div>
+        ${projs.length ? html`<ul className="dz-list">${projs.map((x) => html`<li key=${x.p.id}><button type="button" className="dz-row" onClick=${() => go('projects')} style=${{ flexDirection: 'column', alignItems: 'stretch', gap: 0 }}>
+          <span style=${{ display: 'flex', gap: 10 }}><span className="dz-k">${x.p.name}<small>${x.p.code} · ربح المساهمة ${money(x.margin)}</small></span><span className=${'dz-v' + (x.margin < 0 ? ' neg' : '')}>${money(x.revenue)}</span></span>
+          <span className="dz-meter" title=${'المحصّل ' + money(x.collected) + ' من ' + money(x.approvedTotal)}><i style=${{ width: (x.approvedTotal ? Math.min(100, x.collected / x.approvedTotal * 100) : 0) + '%' }}></i></span></button></li>`)}</ul>`
+          : html`<p className="dz-empty">لا مشاريع بعد.</p>`}
+      </section>
+      <section className="panel" aria-label="الشركاء">
+        <div className="panel-h"><h2>الشركاء</h2><span className="sub">رأس المال والمستحقات</span></div>
+        ${parts.length ? html`<ul className="dz-list">${parts.map((x) => html`<${Row} key=${x.p.id} ic="partners" tone="p" k=${x.p.name} sub=${(x.p.role === 'operating' ? 'شريك تشغيلي' : 'رأس المال المدفوع') + (x.liabilities ? ' · مستحق له ' + money(x.liabilities) : '')} v=${x.p.role === 'operating' && !(x.original + x.additional) ? '—' : money(x.original + x.additional)} onClick=${() => go('partners')} label=${x.p.name} />`)}</ul>
+          <div className="dz-total"><span>مستحقات الشركاء القائمة</span><b className="num">${money(d.partnerLiab)}</b></div>`
+          : html`<p className="dz-empty">لم يُضف شريك بعد.</p>`}
+      </section>
+    </div>
+
+    ${staff ? html`<section className="panel" aria-label="آخر الحركات">
+      <div className="panel-h"><h2>آخر الحركات النقدية</h2><button className="btn ghost sm" onClick=${() => go('accounts')} style=${{ marginInlineStart: 'auto' }}>كشف الحسابات</button></div>
+      ${recent.length ? html`<ul className="dz-list dz-cols">${recent.map((m) => html`<${Row} key=${m.id} ic=${m.amount < 0 ? 'expenses' : 'extracts'} tone=${m.amount < 0 ? '' : 'c'} k=${m.desc || m.ref || KL[m.kind] || ''} sub=${(KL[m.kind] || '') + ' · ' + sd(m.date)} v=${(m.amount < 0 ? '−' : '+') + money(Math.abs(m.amount))} neg=${m.amount < 0} onClick=${() => go('accounts')} />`)}</ul>`
+        : html`<p className="dz-empty">لم تُسجَّل حركة نقدية بعد. تظهر هنا بعد أول مصروف أو تحصيل.</p>`}
+    </section>` : null}
   </div>`;
+}
+function HomeKpi({ c, ic, sub, bad }) {
+  const { openModal } = useApp();
+  const fl = useNumFlash(c.value);
+  return html`<article className=${'st hk' + (bad ? ' warn' : '')} aria-label=${c.label}>
+    <div className="hk-t"><span className="st-l">${c.label}</span>
+      <button className="st-v" onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم"><span className=${'num ' + fl}>${money(c.value)}</span>${SAR}</button>
+      <span className=${'hk-s' + (bad ? ' bad' : '')}>${sub}</span></div>
+    <span className="hk-ic" aria-hidden="true"><${Icon} n=${ic} s=${20} /></span></article>`;
 }
 function Dashboard({ forceMode }) {
   const { state: s, go, openModal, role } = useApp();
@@ -10477,6 +11045,16 @@ const groupOf = (k) => (NAV.find((n) => n[0] === k) || [])[4];
 window.GXNav = { groups: GROUPS.map((g) => g.slice()), pagesFor: (role) => navFor(role).map((n) => [n[0], n[1], n[4]]), sideFor: (role) => sideFor(role).map((x) => [x[0], x[1].slice()]) };
 
 /* ======================= بوابة الفني الميداني ======================= */
+// v32: حالة الاتصال الفعلية للجهاز. المنصة تحفظ على الجهاز نفسه فتعمل دون إنترنت؛ لا يوجد خادم مزامنة بعد
+function useOnline() {
+  const [on, setOn] = useState(() => (typeof navigator === 'undefined' || navigator.onLine !== false));
+  useEffect(() => { const u = () => setOn(true), d = () => setOn(false); window.addEventListener('online', u); window.addEventListener('offline', d); return () => { window.removeEventListener('online', u); window.removeEventListener('offline', d); }; }, []);
+  return on;
+}
+function NetPill() {
+  const on = useOnline();
+  return html`<span className=${'tp-net' + (on ? '' : ' off')} role="status" aria-live="polite"><i aria-hidden="true"></i>${on ? 'متصل · يُحفظ على هذا الجهاز' : 'دون اتصال · الإدخال يعمل ويُحفظ على هذا الجهاز'}</span>`;
+}
 function TechPortal() {
   const { state: s, act, setRole } = useApp();
   const [tid, setTid] = useState(() => { try { return localStorage.getItem('gridx.tech') || 'T1'; } catch (e) { return 'T1'; } });
@@ -10499,7 +11077,7 @@ function TechPortal() {
     <div style=${{ marginTop: 14, fontSize: 13, opacity: .85 }}>مرحباً</div>
     <div className="row" style=${{ justifyContent: 'space-between' }}><h1 style=${{ fontSize: 19, fontWeight: 600, margin: 0, lineHeight: 1.4 }}>${me.name}</h1>
       <select aria-label="الفني" value=${tid} onChange=${(e) => setTid(e.target.value)}>${s.technicians.map((t) => html`<option key=${t.id} value=${t.id}>${t.name.split(' ')[0]}</option>`)}</select></div>
-    <div style=${{ fontSize: 12.5, opacity: .85 }}>${me.title} · نموذج تجريبي</div>
+    <div className="tp-sub"><span>${me.title}${s.meta && s.meta.demo === false ? '' : ' · نموذج تجريبي'}</span><${NetPill} /></div>
   </div>`;
   let body;
   if (view === 'fuel') body = html`<${TechFuel} me=${me} cur=${cur} vs=${vs} onDone=${finish} onBack=${() => setView('home')} />`;
@@ -10889,17 +11467,23 @@ function Inbox() {
 
 /* ======================= v30: القائمة والرأس بترتيب منصة الإرشاد ======================= */
 const Chev = () => html`<svg className="nav-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
-function SideNav({ page, role, go, inboxN }) {
+function SideNav({ page, role, go, inboxN, collapsed }) {
   const groups = sideFor(role); const act = sideActive(page, role);
   const curSec = (groups.find((g) => g[0] && g[1].includes(act)) || [])[0] || null;
   const [open, setOpen] = useState(() => new Set(curSec ? [curSec] : []));
   useEffect(() => { if (curSec) setOpen((o) => (o.has(curSec) ? o : new Set([...o, curSec]))); }, [curSec]);
   const tog = (k) => setOpen((o) => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const item = (k, sub) => { const on = act === k; return html`<button key=${k} type="button" className=${(sub ? 'nav-it' : 'nav-top') + (on ? ' on' : '')} aria-current=${on ? 'page' : undefined} onClick=${() => go(k)}>${sub ? null : html`<${Icon} n=${SIDE_IC[k]} s=${18} />`}<span className="nav-l">${SHORT[k]}</span>${k === 'inbox' && inboxN ? html`<span className="nav-n" aria-label=${inboxN + ' بنداً'}>${inboxN}</span>` : null}</button>`; };
+  const item = (k, sub) => { const on = act === k; return html`<button key=${k} type="button" className=${(sub ? 'nav-it' : 'nav-top') + (on ? ' on' : '')} aria-current=${on ? 'page' : undefined} data-tip=${collapsed ? SHORT[k] : undefined} aria-label=${collapsed ? SHORT[k] + (k === 'inbox' && inboxN ? ' (' + inboxN + ')' : '') : undefined} onClick=${() => go(k)}>${sub ? null : html`<${Icon} n=${SIDE_IC[k]} s=${18} />`}<span className="nav-l">${SHORT[k]}</span>${k === 'inbox' && inboxN ? html`<span className="nav-n" aria-label=${inboxN + ' بنداً'}>${inboxN}</span>` : null}</button>`; };
   return html`<nav className="nav nav-acc" aria-label="أقسام المنصة">${groups.map(([sec, keys], i) => (sec ? html`<div key=${sec} className=${'nav-g' + (open.has(sec) ? ' open' : '') + (sec === curSec ? ' cur' : '')}>
-      <button type="button" className="nav-gh" aria-expanded=${open.has(sec)} aria-controls=${'navg' + i} onClick=${() => tog(sec)}><${Icon} n=${(SEC_META[sec] || [])[0] || 'list'} s=${18} /><span className="nav-l">${sec}</span><${Chev} /></button>
-      ${open.has(sec) ? html`<div className="nav-gb" id=${'navg' + i}>${keys.map((k) => item(k, true))}</div>` : null}
+      <button type="button" className="nav-gh" aria-expanded=${collapsed ? undefined : open.has(sec)} aria-controls=${collapsed ? undefined : 'navg' + i} data-tip=${collapsed ? sec : undefined} aria-label=${collapsed ? sec : undefined} onClick=${() => (collapsed ? go(keys.includes(act) ? act : keys[0]) : tog(sec))}><${Icon} n=${(SEC_META[sec] || [])[0] || 'list'} s=${18} /><span className="nav-l">${sec}</span><${Chev} /></button>
+      ${open.has(sec) && !collapsed ? html`<div className="nav-gb" id=${'navg' + i}>${keys.map((k) => item(k, true))}</div>` : null}
     </div>` : html`<${Fragment} key=${'t' + i}>${keys.map((k) => item(k))}<//>`))}</nav>`;
+}
+function Crumbs({ page, role, cur, go }) {
+  const act = sideActive(page, role); const grp0 = sideFor(role).find((g) => g[0] && g[1].includes(act));
+  const grp = grp0 && grp0[0] !== (SHORT[page] || cur[1]) ? grp0 : null; const sec = grp ? grp[0] : null;
+  if (page === 'dashboard') return html`<nav className="crumbs" aria-label="مسار الصفحة"><span aria-current="page">${SHORT.dashboard || 'لوحة التحكم'}</span></nav>`;
+  return html`<nav className="crumbs" aria-label="مسار الصفحة"><button type="button" className="crumb-home" onClick=${() => go('dashboard')}><${Icon} n="dashboard" s=${15} /><span>لوحة التحكم</span></button>${sec ? html`<span className="crumb-sep" aria-hidden="true">/</span>${grp[1][0] !== page ? html`<button type="button" className="crumb-l" onClick=${() => go(grp[1][0])}>${sec}</button>` : html`<span className="crumb-t">${sec}</span>`}` : null}<span className="crumb-sep" aria-hidden="true">/</span><span className="crumb-cur" aria-current="page">${SHORT[page] || cur[1]}</span></nav>`;
 }
 function PageHead({ page, role, cur, go, actions }) {
   const act = sideActive(page, role); const grp = sideFor(role).find((g) => g[0] && g[1].includes(act)); const sec = grp ? grp[0] : null;
@@ -10907,8 +11491,6 @@ function PageHead({ page, role, cur, go, actions }) {
   const tabs = !home && grp && grp[1].length > 1 ? grp[1] : [];
   return html`<${Fragment}>
     <div className="pg-head">
-      ${home ? null : html`<div className="pg-crumbs"><button type="button" className="btn sm pg-back" onClick=${() => go('dashboard')}><${Icon} n="dashboard" s=${15} />العودة إلى لوحة التحكم</button>
-        <nav className="pg-path" aria-label="مسار الصفحة"><button type="button" className="link" onClick=${() => go('dashboard')}>لوحة التحكم</button>${sec ? html`<span aria-hidden="true">‹</span><span>${sec}</span>` : null}<span aria-hidden="true">‹</span><span aria-current="page">${cur[1]}</span></nav></div>`}
       <div className="pg-title-row"><div className="pg-title"><h1 id="pageTitle" tabIndex="-1">${cur[1]}</h1>${home ? html`<p>سجّل ما حدث بكلماتك، والقيود والضريبة والأرصدة تُحسب تلقائياً في الخلفية.</p>` : null}</div>${actions ? html`<div className="pg-acts">${actions}</div>` : null}</div>
     </div>
     ${tabs.length ? html`<nav className="pg-tabs" aria-label=${'صفحات قسم ' + sec}>${tabs.map((k) => html`<button key=${k} type="button" className=${act === k ? 'on' : ''} aria-current=${act === k ? 'page' : undefined} onClick=${() => go(k)}>${SHORT[k]}</button>`)}</nav>` : null}
@@ -10922,6 +11504,8 @@ function App() {
   const [role, setRoleRaw] = useState(() => { try { return localStorage.getItem('gridx.role') || 'manager'; } catch (e) { return 'manager'; } });
   const [nav, setNav] = useState(() => { let p = 'dashboard'; try { const h = (location.hash || '').replace('#', ''); if (NAV.some((n) => n[0] === h)) p = h; else p = localStorage.getItem('gridx.page') || 'dashboard'; } catch (e) {} return { page: p, focus: null, n: 0 }; });
   const [mobOpen, setMobOpen] = useState(false);
+  const [sideMin, setSideMinRaw] = useState(() => { try { return localStorage.getItem('gridx.side') === 'min'; } catch (e) { return false; } });
+  const setSideMin = (v) => { setSideMinRaw(v); try { localStorage.setItem('gridx.side', v ? 'min' : 'full'); } catch (e) {} };
   const [toasts, setToasts] = useState([]);
   const [modal, setModal] = useState(null);
   const [cmd, setCmd] = useState(false);
@@ -11025,6 +11609,11 @@ function App() {
     const f = (e) => { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) { if (role === 'technician' || role === 'partner') return; e.preventDefault(); setModal(null); setCmd((x) => !x); } };
     window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
   }, [role]);
+  // «[» يطوي القائمة الجانبية ويوسّعها (خارج حقول الإدخال)
+  useEffect(() => {
+    const f = (e) => { if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey) return; const el = document.activeElement; if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return; if (document.querySelector('.modal, .cmd')) return; e.preventDefault(); setSideMinRaw((v) => { try { localStorage.setItem('gridx.side', v ? 'full' : 'min'); } catch (x) {} return !v; }); };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  }, []);
   const ctx = { state, setState, guard, act, role, setRole, can, go, toast, openModal, openDoc: setDoc, confirm, registerModal, theme, setTheme, isDark, notice, openCmd: () => setCmd(true) };
   const alertsN = useMemo(() => uiAlerts(state).filter((a) => a.sev === 'danger' || a.sev === 'warning').length, [state]);
   const inboxN = useMemo(() => (role === 'manager' || role === 'accountant' ? inboxItems(state, can).length : 0), [state, role]);
@@ -11046,9 +11635,21 @@ function App() {
 
   return html`<${Ctx.Provider} value=${ctx}>
     <div className="app"><a className="skip-link" href="#main" onClick=${(e) => { e.preventDefault(); const m = document.getElementById('main'); if (m) { m.focus(); m.scrollIntoView(); } }}>تخطَّ إلى المحتوى</a>
-      <header className="top top-wide">
-        <button className="icon-btn mob-only" onClick=${() => setMobOpen(true)} aria-label="فتح القائمة" data-tip="فتح القائمة"><${Icon} n="menu" s=${18} /></button>
-        <div className="brand"><${BrandMark} s=${36} /><div className="brand-txt"><span className="wordmark">GRIDX</span><span>جريد اكس — التشغيل والمالية</span></div></div>
+      ${mobOpen ? html`<div className="scrim" onClick=${() => setMobOpen(false)}></div>` : null}
+      <div className=${'shell' + (sideMin ? ' side-min' : '')}>
+      <aside className=${'side' + (mobOpen ? ' open' : '') + (sideMin ? ' min' : '')} aria-label="القائمة الرئيسية">
+        <div className="side-brand"><button type="button" className="brand" onClick=${() => go('dashboard')} aria-label="GRIDX — لوحة التحكم"><${BrandMark} s=${28} /><span className="brand-txt"><span className="wordmark">GRIDX</span><span>التشغيل والمالية</span></span></button>
+          <button type="button" className="icon-btn side-tog desk-only" onClick=${() => setSideMin(!sideMin)} aria-pressed=${sideMin} aria-label=${sideMin ? 'توسيع القائمة' : 'طي القائمة'} data-tip=${(sideMin ? 'توسيع القائمة' : 'طي القائمة') + '  ['}><${Icon} n="menu" s=${17} /></button>
+          <button className="icon-btn mob-only" onClick=${() => setMobOpen(false)} aria-label="إغلاق القائمة"><${Icon} n="x" s=${18} /></button></div>
+        <${SideNav} page=${page} role=${role} go=${go} inboxN=${inboxN} collapsed=${sideMin && !mobOpen} />
+        <div className="side-foot">
+          <div className="side-foot-txt">${state.meta && state.meta.demo === false ? 'بيانات فعلية' : 'بيانات افتراضية'} · حفظ محلي في هذا المتصفح</div>
+        </div>
+      </aside>
+      <div className="main">
+        <header className="top top-v32">
+          <button className="icon-btn mob-only" onClick=${() => setMobOpen(true)} aria-label="فتح القائمة" data-tip="فتح القائمة"><${Icon} n="menu" s=${18} /></button>
+          <${Crumbs} page=${page} role=${role} cur=${cur} go=${go} />
           <div className="top-actions">
             ${role !== 'partner' ? html`<button className="cmd-open" onClick=${() => setCmd(true)} aria-label="اكتب ما حدث (Ctrl+K)"><${Icon} n="search" s=${16} /><span className="cmd-open-l">اكتب ما حدث…</span><kbd className="cmd-open-k">Ctrl K</kbd></button>` : html`<${QuickSearch} go=${go} />`}
             <span className=${'save-state' + (saved.ok ? '' : ' off')}><i className="tile"></i><span>${saved.ok ? 'محفوظ محلياً' + (saved.at ? ' ' + saved.at : '') : 'لم يُحفظ'}</span></span>
@@ -11057,16 +11658,6 @@ function App() {
             <label className="role-sel"><span className="avatar">${ROLES[role].slice(0, 1)}</span><span className="sr-only" style=${{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>الدور</span><select value=${role} onChange=${(e) => setRole(e.target.value)} aria-label="تبديل الدور">${Object.entries(ROLES).map(([k, l]) => html`<option key=${k} value=${k}>${l}</option>`)}</select></label>
           </div>
         </header>
-      ${mobOpen ? html`<div className="scrim" onClick=${() => setMobOpen(false)}></div>` : null}
-      <div className="shell">
-      <aside className=${'side' + (mobOpen ? ' open' : '')} aria-label="القائمة الرئيسية">
-        <div className="side-head mob-only"><b>القائمة</b><button className="icon-btn" onClick=${() => setMobOpen(false)} aria-label="إغلاق القائمة"><${Icon} n="x" s=${18} /></button></div>
-        <${SideNav} page=${page} role=${role} go=${go} inboxN=${inboxN} />
-        <div className="side-foot">
-          <div className="side-foot-txt">${state.meta && state.meta.demo === false ? 'بيانات فعلية' : 'بيانات افتراضية'} · حفظ محلي في هذا المتصفح</div>
-        </div>
-      </aside>
-      <div className="main">
         ${saveErr ? html`<${SaveAlert} e=${saveErr} toast=${toast} onClose=${saveErr.info ? () => setSaveErr(null) : null} />` : null}
         <div className="demo-bar" role="note"><${Icon} n="info" s=${15} /><span>${state.meta && state.meta.demo === false ? html`<b>بيانات فعلية — نموذج أولي:</b> البيانات محفوظة في هذا المتصفح فقط؛ صدّر نسخة احتياطية بانتظام من صفحة «استيراد ونسخ احتياطي». تبديل الأدوار محاكاة للواجهات وليس حماية حقيقية.` : html`<b>نموذج أولي تجريبي:</b> جميع الأسماء والمبالغ والمشاريع افتراضية. البيانات محفوظة في هذا المتصفح فقط، وتبديل الأدوار محاكاة للواجهات وليس نظام صلاحيات آمناً.`}${role === 'partner' ? ' واجهة الشركاء للاطلاع فقط.' : ''}</span></div>
         <main className="content" id="main" tabIndex="-1">
