@@ -6906,11 +6906,27 @@ function printDoc(toast) {
   catch (e) { toast('warn', 'الطباعة المباشرة غير متاحة هنا؛ استخدم «تنزيل نسخة للطباعة».'); }
   finally { setTimeout(() => document.body.classList.remove('print-doc'), 500); }
 }
+// v35: تصدير PDF عبر نافذة الطباعة في المتصفح («حفظ كـ PDF»). لا مكتبة ولا خادم: الملف يُحفظ على الجهاز مباشرة.
+// عنوان الصفحة يصبح اسم الملف المقترح أثناء الطباعة ثم يعود كما كان.
+function exportPdf(name, toast) {
+  const old = document.title;
+  document.title = String(name || 'تقرير').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-') + '-' + todayStr();
+  let done = false; const back = () => { if (done) return; done = true; document.title = old; window.removeEventListener('afterprint', back); };
+  window.addEventListener('afterprint', back); setTimeout(back, 60000);
+  toast('info', 'في نافذة الطباعة اختر «حفظ كـ PDF» من قائمة الطابعة ثم احفظ. الملف يُحفظ على جهازك فقط.');
+  printDoc(toast);
+}
+// يفتح نافذة الحفظ تلقائياً عند فتح المعاينة من زر «تصدير PDF»
+function useAutoPdf(d, toast) {
+  useEffect(() => { if (!d || !d.pdf) return; const t = setTimeout(() => exportPdf(d.title, toast), 400); return () => clearTimeout(t); }, []);
+}
 function DocModal({ d, onClose }) {
   const { state, toast } = useApp();
   const dl = useDownloads();
+  useAutoPdf(d, toast);
   return html`<${Modal} title=${'معاينة: ' + d.title} size="wide" onClose=${onClose} footer=${html`
-    <button className="btn primary" onClick=${() => printDoc(toast)}><${Icon} n="doc" s=${16} /> طباعة</button>
+    <button className="btn primary" onClick=${() => exportPdf(d.title, toast)}><${Icon} n="download" s=${16} /> تصدير PDF</button>
+    <button className="btn" onClick=${() => printDoc(toast)}><${Icon} n="doc" s=${16} /> طباعة</button>
     <button className="btn" onClick=${() => saveFile((d.no || 'doc') + '.html', docHTML(d, state.settings.orgName), toast)}><${Icon} n="download" s=${16} /> تنزيل نسخة للطباعة</button>
     <button className="btn" onClick=${onClose}>إغلاق</button>
     <span className="small muted" style=${{ alignSelf: 'center' }}>إن لم تظهر نافذة الطباعة داخل إطار المعاينة، نزّل النسخة وافتحها في المتصفح ثم اطبعها.</span>`}>
@@ -9663,6 +9679,7 @@ function ReportView({ rkey, onBack }) {
       ${active ? html`<button className="btn ghost sm" onClick=${() => { setQ(''); setFv({}); }}>إزالة التصفية</button>` : null}
     </div>
     <div className="filters rep-actions" style=${{ justifyContent: 'flex-start' }}>
+      <button className="btn sm" onClick=${() => openDoc(Object.assign(reportDoc(s, meta[1], rkey, from, to, pid, r, rows, totals, meta[3]), { pdf: true }))}><${Icon} n="download" s=${15} />تصدير PDF</button>
       <button className="btn sm" onClick=${() => openDoc(reportDoc(s, meta[1], rkey, from, to, pid, r, rows, totals, meta[3]))}><${Icon} n="doc" s=${15} />طباعة</button>
       <button className="btn sm" onClick=${exportXlsx}><${Icon} n="download" s=${15} />تصدير Excel</button>
       <button className="btn ghost sm" onClick=${() => copyText(csv.replace(/^﻿/, ''), toast)}><${Icon} n="copy" s=${15} />نسخ كـ CSV</button>
@@ -10892,6 +10909,137 @@ function GlBankTaskModal({ onClose }) {
   <//>`;
 }
 /* ============================================================
+   v35 (3 ديسمبر 2026): أرشيف ملفات PDF
+   حفظ ملفات PDF (تقارير مصدّرة، كشوف بنك، فواتير، عقود) في هذا المتصفح فقط (IndexedDB «gridx-archive»).
+   أرشيف للاطلاع: لا تُقرأ أرقام الملفات ولا تمس القيود أو الأرصدة أو بيانات المنصة، ولا تُرسل لأي خادم.
+   نقل الأرشيف بين الأجهزة: «تنزيل الأرشيف كاملاً» (zip) ثم «استيراد» الملف نفسه هناك.
+   ============================================================ */
+const GXArc = (() => {
+  const DB = 'gridx-archive', ST = 'docs', MAX = 20 * 1024 * 1024;
+  let p = null;
+  const db = () => p || (p = new Promise((res, rej) => {
+    if (typeof indexedDB === 'undefined' || !indexedDB) return rej(new Error('التخزين المحلي (IndexedDB) غير متاح في هذا المتصفح أو محظور (قد يكون وضع التصفح الخاص).'));
+    const rq = indexedDB.open(DB, 1); rq.onupgradeneeded = () => rq.result.createObjectStore(ST, { keyPath: 'id' }); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+  }));
+  const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(ST, mode); const r = fn(t.objectStore(ST)); t.oncomplete = () => res(r && 'result' in r ? r.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('أُلغيت العملية')); }); };
+  const list = () => tx('readonly', (s) => s.getAll()).then((a) => (a || []).map(({ bytes, ...m }) => m).sort((x, y) => (y.date || '').localeCompare(x.date || '') || (y.addedAt || '').localeCompare(x.addedAt || '')));
+  const get = (id) => tx('readonly', (s) => s.get(id));
+  const put = (rec) => tx('readwrite', (s) => s.put(rec));
+  const del = (id) => tx('readwrite', (s) => s.delete(id));
+  const isPdf = (u8) => u8.length > 4 && u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46; // %PDF
+  const sha = (u8) => (window.GXExchange && GXExchange.sha256Bytes ? GXExchange.sha256Bytes(u8) : String(u8.length) + '-' + Date.now());
+  return { list, get, put, del, isPdf, sha, MAX };
+})();
+const ARC_CATS = [['report', 'تقرير'], ['bank', 'كشف بنك'], ['invoice', 'فاتورة'], ['contract', 'عقد'], ['other', 'أخرى']];
+const ARC_CL = Object.fromEntries(ARC_CATS);
+const arcSize = (n) => (n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' ك.ب' : (n / 1024 / 1024).toFixed(1) + ' م.ب');
+const readBytes = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(new Uint8Array(r.result)); r.onerror = () => rej(r.error); r.readAsArrayBuffer(f); });
+
+function Archive() {
+  const { role, can, toast, confirm } = useApp();
+  const edit = can('edit'), del = can('settings');
+  const [items, setItems] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState(''); const [fc, setFc] = useState('');
+  const [cat, setCat] = useState('report'); const [date, setDate] = useState(todayStr()); const [note, setNote] = useState('');
+  const fileRef = useRef(null), zipRef = useRef(null);
+  const load = () => GXArc.list().then((a) => { setItems(a); setErr(''); }).catch((e) => { setItems([]); setErr(String(e.message || e)); });
+  useEffect(() => { load(); }, []);
+
+  const addFiles = async (files) => {
+    if (!files || !files.length) return;
+    setBusy(true); let ok = 0; const bad = [];
+    const have = new Set((items || []).map((x) => x.sha));
+    for (const f of Array.from(files)) {
+      try {
+        if (f.size > GXArc.MAX) { bad.push(f.name + ' (أكبر من 20 م.ب)'); continue; }
+        const b = await readBytes(f);
+        if (!GXArc.isPdf(b)) { bad.push(f.name + ' (ليس ملف PDF)'); continue; }
+        const h = GXArc.sha(b); if (have.has(h)) { bad.push(f.name + ' (موجود في الأرشيف)'); continue; }
+        await GXArc.put({ id: 'arc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: f.name.replace(/\.pdf$/i, ''), name: f.name, cat, date, note: note.trim(), size: b.length, sha: h, addedAt: new Date().toISOString(), role, bytes: new Blob([b], { type: 'application/pdf' }) });
+        have.add(h); ok++;
+      } catch (e) { bad.push(f.name + ' (' + String(e.message || e).slice(0, 60) + ')'); }
+    }
+    setBusy(false); setNote(''); await load();
+    if (ok) toast('ok', 'حُفظ ' + (ok === 1 ? 'ملف واحد' : ok + ' ملفات') + ' في الأرشيف على هذا المتصفح.');
+    if (bad.length) toast('warn', 'لم يُحفظ: ' + bad.join('، ') + '.');
+  };
+  const blobOf = async (it) => { const r = await GXArc.get(it.id); if (!r || !r.bytes) throw new Error('الملف غير موجود'); return r.bytes; };
+  const openIt = async (it) => { try { const u = URL.createObjectURL(await blobOf(it)); const w = window.open(u, '_blank', 'noopener'); if (!w) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.click(); } setTimeout(() => URL.revokeObjectURL(u), 60000); } catch (e) { toast('err', 'تعذّر فتح الملف: ' + e.message); } };
+  const downIt = async (it) => { try { const b = new Uint8Array(await (await blobOf(it)).arrayBuffer()); saveFile(it.name || (it.title + '.pdf'), b, toast); } catch (e) { toast('err', 'تعذّر تنزيل الملف: ' + e.message); } };
+  const delIt = (it) => confirm({ title: 'حذف «' + it.title + '» من الأرشيف', body: 'سيُحذف الملف من أرشيف هذا المتصفح فقط. لا أثر لذلك على الحسابات أو القيود. نزّل نسخة منه أولاً إن كنت تحتاجه.', label: 'حذف الملف', danger: true, run: () => { GXArc.del(it.id).then(() => { toast('ok', 'حُذف الملف من الأرشيف.'); load(); }).catch((e) => toast('err', e.message)); return { ok: true }; } });
+
+  const exportZip = async () => {
+    if (!items || !items.length) return;
+    try {
+      setBusy(true);
+      const C = XLSX.CFB; const z = C.utils.cfb_new(); const man = [];
+      for (const [i, it] of items.entries()) { const b = new Uint8Array(await (await blobOf(it)).arrayBuffer()); const path = 'files/' + String(i + 1).padStart(3, '0') + '-' + it.sha.slice(0, 8) + '.pdf'; C.utils.cfb_add(z, '/' + path, b); man.push({ path, title: it.title, name: it.name, cat: it.cat, date: it.date, note: it.note, sha: it.sha, addedAt: it.addedAt, role: it.role }); }
+      C.utils.cfb_add(z, '/archive.json', new TextEncoder().encode(JSON.stringify({ format: 'gridx-pdf-archive', version: 1, created: new Date().toISOString(), files: man }, null, 1)));
+      saveFile('gridx-archive-' + todayStr() + '.zip', C.write(z, { type: 'array', fileType: 'zip' }), toast);
+    } catch (e) { toast('err', 'تعذّر تجهيز ملف الأرشيف: ' + e.message); } finally { setBusy(false); }
+  };
+  const importZip = async (f) => {
+    if (!f) return;
+    try {
+      setBusy(true);
+      const C = XLSX.CFB; const z = C.read(await readBytes(f), { type: 'array' });
+      const files = {}; z.FullPaths.forEach((p, i) => { const fi = z.FileIndex[i]; if (fi && fi.type === 2 && fi.content) files[p.replace(/^[^/]*\//, '')] = new Uint8Array(fi.content); });
+      const mk = Object.keys(files).find((k) => /(^|\/)archive\.json$/.test(k)); if (!mk) throw new Error('الملف ليس أرشيف GRIDX (لا يحتوي archive.json)');
+      const man = JSON.parse(new TextDecoder('utf-8').decode(files[mk])); if (man.format !== 'gridx-pdf-archive') throw new Error('صيغة غير معروفة');
+      const have = new Set((items || []).map((x) => x.sha)); let ok = 0, skip = 0, bad = 0;
+      for (const e of man.files || []) {
+        const key = Object.keys(files).find((k) => k === e.path || k.endsWith('/' + e.path)); const b = key && files[key];
+        if (!b || !GXArc.isPdf(b) || GXArc.sha(b) !== e.sha) { bad++; continue; }
+        if (have.has(e.sha)) { skip++; continue; }
+        await GXArc.put({ id: 'arc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: String(e.title || e.name || 'ملف'), name: String(e.name || 'file.pdf'), cat: ARC_CL[e.cat] ? e.cat : 'other', date: String(e.date || '').slice(0, 10), note: String(e.note || ''), size: b.length, sha: e.sha, addedAt: e.addedAt || new Date().toISOString(), role: e.role || role, bytes: new Blob([b], { type: 'application/pdf' }) });
+        have.add(e.sha); ok++;
+      }
+      await load();
+      toast(ok ? 'ok' : 'warn', 'استيراد الأرشيف: أُضيف ' + ok + '، موجود مسبقاً ' + skip + (bad ? '، تالف أو لا يطابق بصمته ' + bad : '') + '.');
+    } catch (e) { toast('err', 'تعذّر استيراد الأرشيف: ' + e.message + '.'); } finally { setBusy(false); }
+  };
+
+  const qq = q.trim();
+  const rows = (items || []).filter((x) => (!fc || x.cat === fc) && (!qq || (x.title + ' ' + (x.note || '')).includes(qq)));
+  const total = (items || []).reduce((a, x) => a + (x.size || 0), 0);
+  return html`<div className="page">
+    <${PageIntro} text="احفظ ملفات PDF (تقارير مصدّرة، كشوف بنك، فواتير، عقود) في هذا المتصفح للرجوع إليها. الأرشيف للاطلاع فقط: لا تُقرأ أرقام الملفات ولا يتغير أي رصيد أو قيد." />
+    ${err ? html`<${Callout} kind="err">${err}<//>` : null}
+    <${Callout} kind="info">الملفات تُحفظ في هذا المتصفح على هذا الجهاز فقط ولا تُرسل إلى أي خادم. لا تدخل في «النسخة الاحتياطية» للبيانات؛ لنقلها أو حفظها خارج الجهاز استخدم «تنزيل الأرشيف كاملاً» ثم «استيراد أرشيف» على الجهاز الآخر.<//>
+    ${edit ? html`<${Panel} title="إضافة ملفات PDF">
+      <div className="form">
+        <${Field} label="النوع"><select value=${cat} onChange=${(e) => setCat(e.target.value)}>${ARC_CATS.map(([v, l]) => html`<option key=${v} value=${v}>${l}</option>`)}</select><//>
+        <${Field} label="تاريخ المستند"><input type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /><//>
+        <${Field} label="ملاحظة (اختياري)" full=${true}><input type="text" value=${note} maxLength="200" placeholder="مثال: كشف حساب البنك لشهر نوفمبر" onInput=${(e) => setNote(e.target.value)} /><//>
+      </div>
+      <div className="row" style=${{ marginTop: 12 }}>
+        <button className="btn primary" disabled=${busy || !!err} onClick=${() => fileRef.current && fileRef.current.click()}><${Icon} n="plus" s=${16} />اختر ملفات PDF</button>
+        <span className="small muted">حتى 20 م.ب للملف. يمكن اختيار أكثر من ملف.</span>
+        <input ref=${fileRef} type="file" accept="application/pdf,.pdf" multiple hidden onChange=${(e) => { addFiles(e.target.files); e.target.value = ''; }} />
+      </div>
+    <//>` : null}
+    <${Panel} title="الأرشيف" sub=${items ? items.length + ' ملف · ' + arcSize(total) : ''} actions=${html`<div className="row">
+        <button className="btn sm" disabled=${busy || !items || !items.length} onClick=${exportZip}><${Icon} n="download" s=${15} />تنزيل الأرشيف كاملاً</button>
+        ${edit ? html`<button className="btn sm" disabled=${busy || !!err} onClick=${() => zipRef.current && zipRef.current.click()}><${Icon} n="copy" s=${15} />استيراد أرشيف</button><input ref=${zipRef} type="file" accept=".zip,application/zip" hidden onChange=${(e) => { importZip(e.target.files[0]); e.target.value = ''; }} />` : null}</div>`}>
+      ${items && items.length > 5 ? html`<div className="filters">
+        <label className="search-wrap"><span className="search-name">بحث</span><span className="search"><${Icon} n="search" s=${15} /><input type="search" placeholder="بحث بالاسم أو الملاحظة" value=${q} onInput=${(e) => setQ(e.target.value)} /></span></label>
+        <select aria-label="النوع" value=${fc} onChange=${(e) => setFc(e.target.value)}><option value="">كل الأنواع</option>${ARC_CATS.map(([v, l]) => html`<option key=${v} value=${v}>${l}</option>`)}</select></div>` : null}
+      ${items == null ? html`<div className="small muted">جارٍ التحميل…</div>` : html`<${Table} rows=${rows} empty=${html`<${Empty} title=${items.length ? 'لا نتائج' : 'لا توجد ملفات في الأرشيف'}>${items.length ? 'غيّر البحث أو النوع.' : edit ? 'اختر ملفات PDF من الأعلى لحفظها هنا.' : 'لم يُضف أي ملف بعد.'}<//>`} cols=${[
+        { key: 'title', label: 'الملف', render: (r) => html`<div><b>${r.title}</b>${r.note ? html`<div className="xs muted">${r.note}</div>` : null}</div>` },
+        { key: 'cat', label: 'النوع', render: (r) => ARC_CL[r.cat] || r.cat },
+        { key: 'date', label: 'التاريخ', render: (r) => html`<span className="num">${r.date || '—'}</span>` },
+        { key: 'size', label: 'الحجم', render: (r) => html`<span className="num">${arcSize(r.size || 0)}</span>` },
+        { key: 'a', label: '', nosort: true, render: (r) => html`<div className="row" style=${{ flexWrap: 'nowrap', gap: 4 }}>
+          <button className="btn ghost sm" onClick=${() => openIt(r)}><${Icon} n="eye" s=${15} />فتح</button>
+          <button className="btn ghost sm" onClick=${() => downIt(r)} aria-label=${'تنزيل ' + r.title}><${Icon} n="download" s=${15} /></button>
+          ${del ? html`<button className="btn ghost sm" onClick=${() => delIt(r)} aria-label=${'حذف ' + r.title}><${Icon} n="x" s=${15} /></button>` : null}</div>` }]} />`}
+    <//>
+  </div>`;
+}
+
+/* ============================================================
    GRID X — التحليل المالي للإدارة (المرحلة صفر — قراءة فقط)
    الصفحة لا تستدعي act() ولا setState: تعرض فقط ما تحسبه GXA (analytics.js) من دوال المحرك.
    ============================================================ */
@@ -10975,8 +11123,10 @@ function anaDocHTML(d, org) {
 }
 function AnaDocModal({ d, onClose }) {
   const { state, toast } = useApp();
+  useAutoPdf(d, toast);
   return html`<${Modal} title=${'معاينة الطباعة: ' + d.title} size="wide" onClose=${onClose} footer=${html`
-    <button className="btn primary" onClick=${() => printDoc(toast)}><${Icon} n="doc" s=${16} /> طباعة</button>
+    <button className="btn primary" onClick=${() => exportPdf(d.title, toast)}><${Icon} n="download" s=${16} /> تصدير PDF</button>
+    <button className="btn" onClick=${() => printDoc(toast)}><${Icon} n="doc" s=${16} /> طباعة</button>
     <button className="btn" onClick=${() => saveFile('تقرير-' + d.title.replace(/\s+/g, '-') + '-' + today() + '.html', anaDocHTML(d, state.settings.orgName), toast)}><${Icon} n="download" s=${16} /> تنزيل نسخة للطباعة</button>
     <button className="btn" onClick=${onClose}>إغلاق</button>`}>
     <div className="doc-wrap"><${AnaDoc} d=${d} org=${state.settings.orgName} /></div>
@@ -11077,12 +11227,12 @@ function Analytics({ focus }) {
     try { const [title, sheets] = exportSets(); saveFile(title.replace(/\s+/g, '-') + '-' + to + '.xlsx', anaXlsx(title, period, sheets, demo), toast); }
     catch (e) { toast('err', 'تعذّر إنشاء ملف Excel: ' + e.message); }
   };
-  const doPrint = () => {
+  const doPrint = (pdf) => {
     const [title, sheets] = exportSets();
     const rows = tab === 'overview' ? [] : tab === 'projects' ? [['الإيرادات المعتمدة', pc.totals.revenue], ['المصروفات المباشرة للمشاريع', pc.totals.direct], ['المصروفات غير الموزعة', pc.totals.unallocated], ['الربح التشغيلي', pc.totals.opProfit]]
       : tab === 'budget' ? [['إجمالي الميزانيات', bv.totals.budget], ['الفعلي حتى ' + sd(to), bv.totals.actual], ['إجمالي الانحراف', bv.totals.variance], ['عدد المشاريع المتجاوزة', String(bv.totals.overrunCount)]]
         : [['رصيد العهد آخر الفترة', cu.totals.closing], ['صُرف من العهدة في الفترة', cu.totals.spent], ['طلبات معلقة غير محتسبة', cu.totals.pendingAmt]];
-    setDoc({ title, period, date: today(), demo, rows, sections: sheets });
+    setDoc({ title, period, date: today(), demo, rows, sections: sheets, pdf: pdf === true });
   };
 
   const body = !okRange ? html`<${Callout} kind="warn">حدد فترة صحيحة: تاريخ البداية قبل تاريخ النهاية.<//>`
@@ -11098,7 +11248,7 @@ function Analytics({ focus }) {
         <label className="small">من <input type="date" value=${from} onInput=${(e) => { setPk(''); setRange([e.target.value, to]); }} /></label>
         <label className="small">إلى <input type="date" value=${to} onInput=${(e) => { setPk(''); setRange([from, e.target.value]); }} /></label>
         <span className="sp"></span>
-        ${okRange ? html`<button className="btn sm" onClick=${doPrint}><${Icon} n="doc" s=${15} />طباعة</button><button className="btn sm" onClick=${doExcel}><${Icon} n="download" s=${15} />تصدير Excel</button>` : null}
+        ${okRange ? html`<button className="btn sm" onClick=${() => doPrint(true)}><${Icon} n="download" s=${15} />تصدير PDF</button><button className="btn sm" onClick=${() => doPrint()}><${Icon} n="doc" s=${15} />طباعة</button><button className="btn sm" onClick=${doExcel}><${Icon} n="download" s=${15} />تصدير Excel</button>` : null}
       </div>
       ${demo ? html`<div className="small muted" style=${{ padding: '0 16px 10px' }}>بيانات تجريبية.</div>` : null}
     </section>
@@ -11334,6 +11484,8 @@ const NAV = [
   ['analytics', 'التحليل المالي للإدارة', Analytics, R_MA, 'reportsG'],
   ['review', 'مراجعة وفحص', Reports, R_MA, 'reportsG', { focus: 'cat:review' }],
   ['tools', 'أدوات متقدمة', Reports, R_MA, 'reportsG', { focus: 'cat:tools' }],
+  // v35: أرشيف ملفات PDF في المتصفح (للاطلاع فقط، بلا أثر على البيانات المالية)
+  ['archive', 'أرشيف ملفات PDF', Archive, R_MAP, 'reportsG'],
   // روابط قديمة تبقى تعمل (من التنبيهات ونوافذ المصدر) لكنها لا تظهر في القائمة: تفتح المكان الجديد داخل التقارير
   ['acceptance', 'اختبار القبول السريع', Reports, R_MA, 'reportsG', { focus: 'acceptance' }, true],
   ['health', 'فحص سلامة المنصة', Reports, R_MA, 'reportsG', { focus: 'health' }, true],
@@ -11349,7 +11501,7 @@ const SIDE = [
   ['العمليات', ['projects', 'extracts', 'expenses', 'accounts']],
   ['الشركاء', ['partners', 'loans', 'liabilities', 'distributions']],
   ['الموارد', ['technicians', 'vehicles']],
-  [null, ['analytics', 'reports', 'settings', 'data']]
+  [null, ['analytics', 'reports', 'archive', 'settings', 'data']]
 ];
 /* v30: تصميم منصة الإرشاد مع بقاء الأقسام وأسمائها كما هي: المجموعات تُفتح في القائمة، ولها أيقونة ووصف في بطاقات اللوحة */
 const SEC_META = {
@@ -11361,8 +11513,8 @@ const SEC_META = {
   'الإعدادات': ['settings', 'الإعدادات والبيانات والنسخ الاحتياطي'],
   'البيانات': ['copy', 'الاستيراد والنسخ الاحتياطي']
 };
-const SHORT = { dashboard: 'لوحة التحكم', inbox: 'يحتاج منك', projects: 'المشاريع والمهام', extracts: 'المستخلصات', expenses: 'المصروفات', accounts: 'الحسابات', partners: 'الشركاء', loans: 'القروض والسلف', liabilities: 'الالتزامات', distributions: 'الأرباح والتوزيعات', technicians: 'العمالة', vehicles: 'المركبة', analytics: 'التحليل المالي', reports: 'التقارير', settings: 'الإعدادات', data: 'البيانات' };
-const SIDE_IC = { dashboard: 'dashboard', inbox: 'check', projects: 'projects', extracts: 'extracts', expenses: 'expenses', accounts: 'wallet', partners: 'partners', loans: 'transfer', liabilities: 'liabilities', distributions: 'distributions', technicians: 'technicians', vehicles: 'vehicles', analytics: 'distributions', reports: 'reports', settings: 'settings', data: 'copy' };
+const SHORT = { dashboard: 'لوحة التحكم', inbox: 'يحتاج منك', projects: 'المشاريع والمهام', extracts: 'المستخلصات', expenses: 'المصروفات', accounts: 'الحسابات', partners: 'الشركاء', loans: 'القروض والسلف', liabilities: 'الالتزامات', distributions: 'الأرباح والتوزيعات', technicians: 'العمالة', vehicles: 'المركبة', analytics: 'التحليل المالي', reports: 'التقارير', archive: 'أرشيف PDF', settings: 'الإعدادات', data: 'البيانات' };
+const SIDE_IC = { dashboard: 'dashboard', inbox: 'check', projects: 'projects', extracts: 'extracts', expenses: 'expenses', accounts: 'wallet', partners: 'partners', loans: 'transfer', liabilities: 'liabilities', distributions: 'distributions', technicians: 'technicians', vehicles: 'vehicles', analytics: 'distributions', reports: 'reports', archive: 'doc', settings: 'settings', data: 'copy' };
 const SIDE_OF = { alerts: 'dashboard', faults: 'projects', review: 'reports', tools: 'reports', acceptance: 'reports', health: 'reports', advanced: 'reports', data: 'settings' };
 // عناصر القائمة لكل دور: «البيانات» تظهر وحدها للمحاسب لأن الإعدادات للمدير فقط وتضمّها
 function sideFor(role) {
