@@ -1039,6 +1039,63 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 .ana-legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line-2); background: var(--surface); }
 .ana-legend .sw.est { background: var(--surface-2); border-style: dashed; }
 #doc-print td.ana-est, #doc-print th.ana-est { background: #F1F3F6; border-style: dashed; }
+/* v27 — المخطط أحادي الخط لحركة المال (لوحة التحكم): المصادر ← قضيب النقد ← الأحمال */
+.ml { padding: 18px 20px 16px; }
+.ml-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; }
+.ml-head h2 { margin: 0; font-size: 17px; font-weight: 600; text-wrap: balance; }
+.ml-head p { margin: 0; color: var(--fg-2); font-size: 13px; }
+.ml-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 210px) minmax(0, 1fr); align-items: center; }
+.ml-side { display: grid; gap: 12px; }
+.ml-cap { font-size: 12.5px; color: var(--fg-2); margin: 0 0 2px; padding-inline: 10px; }
+.ml-side.out .ml-cap { text-align: end; }
+.ml-feed { display: flex; align-items: center; min-height: 52px; }
+.ml-feed::after { content: ""; flex: 1 1 auto; min-width: 18px; height: 2px; background: var(--cyan); order: 2; transform-origin: inline-end; }
+.ml.anim .ml-feed::after { animation: ml-draw .6s cubic-bezier(.23, 1, .32, 1) both; }
+.ml-side.out .ml-feed::after { order: 0; transform-origin: inline-start; }
+.ml-side.out .ml-feed .ml-term { order: 3; }
+.ml-node { order: 1; display: grid; gap: 1px; text-align: start; padding: 6px 10px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--fg); font: inherit; cursor: pointer; min-width: 0; }
+.ml-side.out .ml-node { order: 4; }
+@media (hover: hover) { .ml-node:hover { border-color: var(--line-2); background: var(--surface-2); } }
+.ml-node:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ml-node .t { font-size: 13px; color: var(--fg-2); }
+.ml-node .v { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; direction: ltr; text-align: end; unicode-bidi: plaintext; }
+.ml-node .n { font-size: 12px; color: var(--fg-3); }
+.ml-node .n.bad { color: var(--err); font-weight: 600; }
+.ml-term { order: 3; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); flex: none; }
+.ml-side.in .ml-term { order: 3; }
+.ml-brk { order: 2; flex: none; width: 14px; height: 14px; border: 2px solid var(--cyan-ink); background: var(--surface); margin-inline: -2px; position: relative; z-index: 1; }
+.ml-brk.open { border-color: var(--err); background: var(--err); }
+.ml-side.out .ml-brk { order: 1; }
+.ml-bus { align-self: stretch; display: flex; align-items: stretch; justify-content: center; }
+.ml-bar { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 14px 10px; border-inline: 6px solid var(--primary); border-block: 1px solid var(--primary-100); border-radius: 2px; background: var(--primary-50); color: var(--fg); font: inherit; cursor: pointer; text-align: center; }
+@media (hover: hover) { .ml-bar:hover { background: var(--primary-100); } }
+.ml-bar:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.ml-bar .t { font-size: 13px; color: var(--fg-2); }
+.ml-bar .v { font-size: 26px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: plaintext; line-height: 1.15; }
+.ml-bar .n { font-size: 12.5px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.ml-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ml-foot .btn { min-height: 44px; }
+.ml-foot .lead { margin-inline-end: auto; align-self: center; font-size: 13px; color: var(--fg-2); }
+@keyframes ml-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ml-node, .ml-bar { transition: transform 120ms ease-out; }
+.ml-node:active, .ml-bar:active { transform: scale(.98); }
+@media (max-width: 360px) { .st-v { font-size: 22px; flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .ml.anim .ml-feed::after { animation: none; } .ml-node, .ml-bar { transition: none; } .ml-node:active, .ml-bar:active { transform: none; } }
+@media (max-width: 760px) {
+  .ml { padding: 14px; }
+  .ml-grid { grid-template-columns: 1fr; gap: 10px; }
+  .ml-side { gap: 6px; border-inline-start: 2px solid var(--cyan); padding-inline-start: 10px; margin-inline-start: 8px; }
+  .ml-feed { min-height: 0; }
+  .ml-feed::after, .ml-term { display: none; }
+  .ml-node { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
+  .ml-node .n { flex-basis: 100%; }
+  .ml-side.out .ml-brk, .ml-side.in .ml-brk { order: 0; margin-inline-end: 8px; }
+  .ml-bar { flex-direction: row; flex-wrap: wrap; justify-content: space-between; border-inline: 0; border-block: 5px solid var(--primary); padding: 10px 12px; }
+  .ml-side.out .ml-cap { text-align: start; }
+  .ml-bar .n { flex-basis: 100%; text-align: start; }
+  .ml-foot .btn { flex: 1 1 calc(50% - 8px); justify-content: center; }
+  .ml-foot .lead { flex-basis: 100%; }
+}
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -6817,6 +6874,58 @@ function StartGuide() {
     <div className="row">${can('settings') ? html`<button className="btn primary sm" onClick=${() => go('settings')}>فتح الإعدادات</button><button className="btn sm" onClick=${() => go('accounts')}>الحسابات النقدية</button>` : null}<button className="btn sm" onClick=${() => go('data')}>النسخ الاحتياطي والاستيراد</button></div>
   </div></div>`;
 }
+/* المخطط أحادي الخط لحركة المال (v27): ما دخل من المصادر في الفترة ← النقد الآن ← ما خرج إلى الأحمال.
+   كل رقم من حركات النقد في المحرك نفسه (cashMovements)، والقاطع الأحمر = التزام متأخر. */
+const ML_SAL = 'الرواتب والأجور';
+function MoneyLine({ d, from, to }) {
+  const { state: s, go, openModal, can } = useApp();
+  const t = G.todayISO();
+  const x = useMemo(() => {
+    const mv = G.cashMovements(s, to).filter((m) => m.date >= from && m.date <= to);
+    const sum = (f) => G.r2(G.sum(mv.filter(f), (m) => m.amount));
+    const obl = G.obligations(s, t).filter((o) => o.amount > 0 && o.due && o.due < t);
+    const late = (srcs) => obl.filter((o) => srcs.includes(o.src));
+    return {
+      col: sum((m) => m.kind === 'collection'), con: sum((m) => m.kind === 'contribution'),
+      sal: -sum((m) => m.kind === 'payment' && m.category === ML_SAL), exp: -sum((m) => m.kind === 'payment' && m.category !== ML_SAL),
+      par: -sum((m) => m.kind === 'settlement'), adj: sum((m) => m.kind === 'adjustment'),
+      lateBills: late(['bill', 'scheduled']), latePart: late(['partner', 'dividend']),
+    };
+  }, [s, from, to]);
+  const net = G.r2(x.col + x.con - x.sal - x.exp - x.par + x.adj);
+  const lateWord = (n) => (n === 1 ? 'التزام متأخر' : n === 2 ? 'التزامان متأخران' : n <= 10 ? n + ' التزامات متأخرة' : n + ' التزاماً متأخراً');
+  const lateN = (l) => (l.length ? html`<span className="n bad">${lateWord(l.length)}: ${money(G.sum(l, (o) => o.amount))}</span>` : null);
+  const feed = (side, label, v, note, onClick, brk) => html`<div className="ml-feed">
+    ${brk !== undefined ? html`<span className=${'ml-brk' + (brk ? ' open' : '')} aria-hidden="true" title=${brk ? 'يوجد التزام متأخر' : 'لا متأخرات'}></span>` : null}
+    <button type="button" className="ml-node" onClick=${onClick}><span className="t">${label}</span><span className="v">${money(v)}</span>${note || null}</button>
+    <span className="ml-term" aria-hidden="true"></span></div>`;
+  const edit = can('edit');
+  // خط الرسم يُرسم مرة واحدة في الجلسة فقط؛ اللوحة تُفتح كثيراً ولا تحتاج حركة كل مرة.
+  const [anim] = useState(() => { try { if (sessionStorage.getItem('gridx.mlSeen')) return false; sessionStorage.setItem('gridx.mlSeen', '1'); return true; } catch (e) { return false; } });
+  return html`<section className=${'panel ml' + (anim ? ' anim' : '')} aria-label="حركة المال في الفترة">
+    <div className="ml-head"><h2>من أين جاء المال وإلى أين ذهب</h2><p>من ${sd(from)} إلى ${sd(to)}. اضغط أي رقم لرؤية العمليات.</p></div>
+    <div className="ml-grid">
+      <div className="ml-side in"><p className="ml-cap">دخل</p>
+        ${feed('in', 'من العميل', x.col, d.approvedUncollected > 0 ? html`<span className="n">ينتظر التحصيل ${money(d.approvedUncollected)}</span>` : null, () => go('extracts', 'tab:cols'))}
+        ${feed('in', 'من الشركاء', x.con, html`<span className="n">رأس مال وقروض — ليست إيراداً</span>`, () => go('partners'))}
+      </div>
+      <div className="ml-bus"><button type="button" className="ml-bar" onClick=${() => openModal('source', { k: 'cash' })} aria-label=${'النقد الآن ' + money(d.cash) + '. عرض مصدره'}>
+        <span className="t">النقد الآن</span><span className="v">${money(d.cash)}</span>
+        <span className="n">${net >= 0 ? 'زاد' : 'نقص'} في الفترة ${money(Math.abs(net))}</span>
+        ${x.adj ? html`<span className="n">منها تسويات ${money(x.adj)}</span>` : null}</button></div>
+      <div className="ml-side out"><p className="ml-cap">خرج</p>
+        ${feed('out', 'الرواتب', x.sal, null, () => go('expenses', 'tab:pays'))}
+        ${feed('out', 'الموردون والمصروفات', x.exp, lateN(x.lateBills), () => (x.lateBills.length ? go('liabilities') : go('expenses', 'tab:pays')), x.lateBills.length > 0)}
+        ${feed('out', 'للشركاء', x.par, lateN(x.latePart), () => (x.latePart.length ? go('liabilities') : go('partners')), x.latePart.length > 0)}
+      </div>
+    </div>
+    ${edit ? html`<div className="ml-foot"><span className="lead">سجّل ما حدث بكلماتك:</span>
+      <button className="btn primary" onClick=${() => openModal('expense', { quick: 'expense' })}><${Icon} n="plus" s=${16} />صرفت</button>
+      <button className="btn" onClick=${() => openModal('collection', { quick: 'collection' })}>استلمت من العميل</button>
+      <button className="btn" onClick=${() => openModal('payPick', {})}>سددت فاتورة</button>
+      <button className="btn" onClick=${() => openModal('contribution', {})}>الشريك دفع</button></div>` : null}
+  </section>`;
+}
 function Dashboard({ forceMode }) {
   const { state: s, go, openModal, role } = useApp();
   const [pk, setPk] = useState('fy');
@@ -6865,6 +6974,7 @@ function Dashboard({ forceMode }) {
     ${s.meta && s.meta.clean && !s.expenses.length && !s.extracts.length && !s.contributions.length ? html`<${StartGuide} />` : null}
     <div className="row period-row">${forceMode ? null : html`<${Seg} value=${mode} onChange=${setMode} options=${[['owner', 'وضع صاحب العمل'], ['full', 'العرض التفصيلي']]} label="طريقة العرض" />`}<${Seg} value=${pk} onChange=${setPk} options=${PERIODS} label="الفترة" /><span className="small muted">${fdate(from)} — ${fdate(to)}</span><span className="sp"></span>
       <span className="small muted">الأرصدة والالتزامات حتى اليوم؛ الربح والتدفقات للفترة المختارة. اضغط أي رقم لعرض مصدره.</span></div>
+    <${MoneyLine} d=${d} from=${from} to=${to} />
     ${mode === 'owner' ? html`<${OwnerView} d=${d} from=${from} to=${to} />` : html`<${Fragment}>
 
 
