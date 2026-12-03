@@ -925,55 +925,6 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 .inp-money input { padding-inline-end: 10px; padding-left: 44px; padding-right: 10px; }
 .inp-money span { inset-inline-end: auto; left: 12px; right: auto; pointer-events: none; }
 
-/* ===================================================================================
-   v24 — شريط تنقل علوي ومركز خدمات (مستلهم من منصة الإرشاد التدريبي) — 2 نوفمبر 2026
-   الكمبيوتر فقط (≥901px): القائمة الجانبية نفسها (العناصر نفسها) تُعرض شريطاً علوياً:
-   الشعار يميناً، المجموعات أفقياً بخط سفلي للمحددة، وصفحات المجموعة صفّ تبويبات تحته.
-   الجوال: القائمة المنسدلة كما هي.
-   =================================================================================== */
-@media (min-width: 901px) {
-  .app { flex-direction: column; }
-  .side, .side.collapsed {
-    width: auto; flex: none; height: auto; position: sticky; top: 0; z-index: 30;
-    display: grid; grid-template-columns: auto repeat(7, max-content) 1fr; grid-template-rows: 64px auto; align-items: stretch;
-    border-inline-end: 0; border-bottom: 1px solid var(--line); background: var(--surface);
-    padding-inline: max(16px, calc((100% - 1480px) / 2 + 20px));
-  }
-  .side .brand { grid-row: 1; border-bottom: 0; padding: 0 0 0 28px; min-height: 0; margin-inline-end: 8px; border-inline-end: 1px solid var(--line); }
-  .side.collapsed .brand-txt { display: flex; }
-  .side .nav, .side .nav-grp { display: contents; }
-  .side .side-foot { display: none; }
-  .side .nav .grp {
-    grid-row: 1; align-self: stretch; min-height: 0; border-radius: 0; padding: 0 14px; gap: 8px;
-    color: var(--fg-2); font-weight: 500; background: transparent !important; justify-content: center;
-  }
-  .side.collapsed .nav-l, .side.collapsed .nav-badge { display: inline; }
-  .side .nav .grp:hover { color: var(--fg); background: var(--hover) !important; }
-  .side .nav .grp.on { color: var(--primary); font-weight: 600; }
-  .side .nav .grp.on::after, .side .nav-grp.open .grp.on::after {
-    display: block; content: ""; position: absolute; inset-inline: 10px; bottom: 0; top: auto; width: auto; height: 3px;
-    border-radius: 3px 3px 0 0; background: var(--primary); transform: none;
-  }
-  .side .nav-sub {
-    grid-row: 2; grid-column: 1 / -1; flex-direction: row; gap: 4px; margin: 0; padding: 0;
-    border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none;
-  }
-  .side .nav-sub::before { display: none; }
-  .side .nav .nav-sub button {
-    min-height: 44px; padding: 0 14px; border-radius: 0; font-size: var(--fs-body); color: var(--fg-2); background: transparent; white-space: nowrap;
-  }
-  .side .nav .nav-sub button:hover { color: var(--fg); background: var(--hover); }
-  .side .nav .nav-sub button.on { color: var(--fg); font-weight: 600; background: transparent; }
-  .side .nav .nav-sub button.on::after {
-    display: block; content: ""; position: absolute; inset-inline: 12px; bottom: 0; top: auto; width: auto; height: 2px;
-    border-radius: 2px; background: var(--primary); transform: none;
-  }
-  .side .nav button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-  .top { position: static; }
-  .top, .demo-bar { padding-inline: max(16px, calc((100% - 1480px) / 2 + 20px)); }
-  .content { margin-inline: auto; }
-}
-
 /* مركز الخدمات: مجموعات بأعمدة، لكل مجموعة رأس ملوّن خفيف وعدد خدماتها، وكل خدمة سطر بأيقونة ووصف */
 .hub-wrap { display: flex; flex-direction: column; gap: 10px; }
 .hub-wrap > h2 { font-size: 18px; margin: 8px 0 0; }
@@ -999,7 +950,95 @@ button, a, select, input, textarea, summary, label { touch-action: manipulation;
 .hub-i .hub-chev { color: var(--fg-2); flex: none; display: grid; }
 :root[data-gx-theme="dark"] .hub-g.c3 { --hc: #9DB4D3; --ht: rgba(157, 180, 211, .1); }
 @media (prefers-color-scheme: dark) { :root[data-gx-theme="auto"]:not([data-theme="light"]) .hub-g.c3 { --hc: #9DB4D3; --ht: rgba(157, 180, 211, .1); } }
-@media (min-width: 901px) and (max-width: 1180px) { .side .brand-txt span:not(.wordmark) { display: none; } .side .nav .grp { padding: 0 10px; } }
+
+/* ===================================================================================
+   v25 — تبسيط (2 ديسمبر 2026): قائمة جانبية مسطحة بمستوى واحد، ولوحة تحكم ببطاقات ورسمين.
+   مستلهم من نظام إدارة مقاولات (Stunning) في البنية فقط؛ الهوية كما هي: خلفية فاتحة، #0B5CAD للتفاعل،
+   #1CAAE8 للهوية والبيانات، حدود 1px قبل الظلال.
+   =================================================================================== */
+.side { width: 244px; flex-basis: 244px; }
+.nav { padding: 12px 10px; gap: 2px; }
+.nav-sec { padding: 14px 12px 6px; font-weight: 600; letter-spacing: 0; }
+.nav-sep { height: 1px; background: var(--line); margin: 10px 8px; }
+.side.collapsed .nav-sep { margin-inline: 14px; }
+.nav button { min-height: 42px; padding: 9px 12px; gap: 12px; border-radius: 8px; }
+.nav button svg { flex: none; color: var(--fg-3); transition: color var(--d-fast) ease; }
+.nav button:hover svg { color: var(--fg-2); }
+.nav button.on { background: var(--primary-50); color: var(--primary); }
+.nav button.on svg { color: var(--primary); }
+.nav button.on::after { inset-inline-start: auto; inset-inline-end: -10px; width: 3px; height: 22px; border-radius: 3px 0 0 3px; background: var(--primary); transform: translateY(-50%); }
+.side.collapsed .nav button.on::after { inset-inline-end: -10px; }
+@media (max-width: 900px) { .nav button { min-height: 46px; } }
+
+/* بطاقات اللوحة: أيقونة ملونة، الرقم (يفتح مصدره)، وسطر شرح */
+.st-grid { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.st-grid.sm { gap: 12px; }
+@media (max-width: 1180px) { .st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .st-grid { grid-template-columns: minmax(0, 1fr); } .st-grid.sm { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.st { --c: var(--primary); --t: var(--primary-50); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.st.c-cyan { --c: var(--cyan-ink); --t: var(--cyan-50); }
+.st.c-warn { --c: var(--warn); --t: var(--warn-50); }
+.st.c-ok { --c: var(--ok); --t: var(--ok-50); }
+.st.c-err { --c: var(--err); --t: var(--err-50); }
+.st-h { display: flex; align-items: center; gap: 12px; }
+.st-ic { width: 40px; height: 40px; border-radius: 10px; background: var(--t); color: var(--c); display: grid; place-items: center; flex: none; }
+.st-l { font-size: var(--fs-sec); color: var(--fg-2); line-height: 1.4; }
+.st-v { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: baseline; gap: 6px; font-size: 26px; font-weight: 700; color: var(--fg); line-height: 1.15; border-radius: 6px; width: fit-content; max-width: 100%; }
+.st-v .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-v:hover .num { color: var(--primary); }
+.st-v:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.st-v.raw { font-size: 20px; }
+.st-s { font-size: var(--fs-sec); color: var(--fg-2); line-height: 1.55; margin: 0; }
+.st-bad .st-v .num { color: var(--err); }
+.st.compact { padding: 14px 16px; gap: 6px; }
+.st.compact .st-v { font-size: 19px; }
+.st.compact .st-l { font-size: var(--fs-meta); }
+
+/* الرسمان: أعمدة شهرية وتوزيع المصروفات */
+.ch-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: stretch; }
+@media (max-width: 1080px) { .ch-grid { grid-template-columns: minmax(0, 1fr); } }
+:root { --ch-rev: #1C8FC8; --ch-exp: #C96F1C; }
+:root[data-gx-theme="dark"] { --ch-rev: #2FA3DC; --ch-exp: #CF7F33; }
+@media (prefers-color-scheme: dark) { :root[data-gx-theme="auto"] { --ch-rev: #2FA3DC; --ch-exp: #CF7F33; } }
+.ch-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: var(--fs-sec); color: var(--fg-2); margin: 0 0 8px; padding: 0; list-style: none; }
+.ch-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: -1px; }
+.ch-wrap { position: relative; }
+.ch-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ch-svg .grid { stroke: var(--line); stroke-width: 1; }
+.ch-svg .axis { fill: var(--fg-2); font-size: 12px; font-family: inherit; }
+.ch-svg .bar { transition: opacity var(--d-fast) ease; }
+.ch-svg .hit { fill: transparent; cursor: default; }
+.ch-svg .col.dim .bar { opacity: .35; }
+.ch-svg .col.on .hit { fill: var(--hover); }
+.ch-tip { position: absolute; top: 0; transform: translateX(50%); pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--sh-pop); padding: 8px 10px; font-size: var(--fs-sec); min-width: 170px; z-index: 2; }
+.ch-tip b { display: block; margin-bottom: 4px; }
+.ch-tip div { display: flex; justify-content: space-between; gap: 12px; }
+.ch-tip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-inline-end: 6px; }
+.cat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.cat-row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; width: 100%; cursor: pointer; border-radius: 6px; padding: 2px 0; }
+.cat-row:hover .cat-n { color: var(--primary); }
+.cat-row:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.cat-n { font-size: var(--fs-sec); color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-a { font-size: var(--fs-sec); color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cat-a small { color: var(--fg-2); margin-inline-start: 6px; }
+.cat-bar { grid-column: 1 / -1; height: 8px; background: var(--surface-3); border-radius: 4px; overflow: hidden; }
+.cat-bar span { display: block; height: 100%; background: var(--ch-exp); border-radius: 4px; }
+.sr-table { position: absolute; top: 0; inset-inline-start: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* v26 (المرحلة صفر): صفحة التحليل المالي للإدارة — قراءة فقط */
+.ana-bar { margin-bottom: 12px; }
+.ana-bar .filters { flex-wrap: wrap; align-items: center; }
+.ana-grid { margin-bottom: 14px; }
+.ana-card .st-s { font-size: var(--fs-meta); margin: 0; }
+.ana-card .st-v .num { font-size: 19px; }
+.ana-doc-sec h3 { font-size: 14px; color: #0B5CAD; margin: 16px 0 4px; }
+.ana-doc-sec table { margin-top: 4px; }
+.tbl td.ana-est, .tbl tfoot td.ana-est { background: var(--surface-2); color: var(--fg-2); }
+.ana-est-tag { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1.5; padding: 0 6px; border: 1px dashed var(--line-2); border-radius: 4px; color: var(--fg-2); background: var(--surface); vertical-align: middle; }
+.ana-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px 0; color: var(--fg-2); }
+.ana-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ana-legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line-2); background: var(--surface); }
+.ana-legend .sw.est { background: var(--surface-2); border-style: dashed; }
+#doc-print td.ana-est, #doc-print th.ana-est { background: #F1F3F6; border-style: dashed; }
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -3042,6 +3081,339 @@ document.documentElement.setAttribute('dir','rtl');document.documentElement.setA
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { buildSeed }; else root.GXSeed = { buildSeed };
 })(typeof window !== 'undefined' ? window : globalThis);
+/* ============================================================
+   GRID X — التحليلات الإدارية والمالية (المرحلة صفر، قراءة فقط)
+   - لا تُنشئ قيوداً ولا تعدّل البيانات ولا تغيّر أي معادلة في المحرك.
+   - كل رقم مشتق من دوال المحرك القائمة: القيود الداخلية (G.journal)، الحركات النقدية (G.cashMovements)،
+     الأرصدة (G.accountBalances)، ومصدر الرقم (G.explain).
+   - لا يُفترض أي توزيع للمصروفات غير المربوطة بمشروع: تُعرض كما هي في بند مستقل.
+   ============================================================ */
+(function (root) {
+  'use strict';
+  const G = typeof module !== 'undefined' && module.exports ? require('./engine.js') : root.GX;
+  const C = G.C, F = G.F, r2 = G.r2, inR = G.inRange;
+
+  const SALARY_RE = /رواتب|أجور/;
+  const isSalaryCat = (c) => SALARY_RE.test(c || '');
+  const SHORT_CAT = 'عجز وفروقات نقدية';
+  const pct = (a, b) => (b ? r2(a / b * 100) : null);
+  const addC = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+  const fromCents = (o) => { const r = {}; Object.keys(o).forEach((k) => { if (o[k]) r[k] = F(o[k]); }); return r; };
+  const expTotal = (e) => r2((Number(e.amount) || 0) + (Number(e.vat) || 0));
+  const fmt = (x) => (Number(x) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const prLabel = (p) => (p ? p.code + ' — ' + p.name : '');
+
+  /* ============================================================
+     1) تقرير تكلفة المشاريع
+     الإيراد = المستخلصات المعتمدة في الفترة قبل الضريبة − الاستقطاعات (الحسابان 4100 و4190) — الأساس نفسه لقائمة الدخل.
+     المصروفات المباشرة = بنود المصروفات التشغيلية (5100) المربوطة بالمشروع في القيد.
+     غير الموزعة = بنود 5100 بلا مشروع + العجز النقدي (5900). لا توزَّع على المشاريع.
+     نتيجة المساهمة = الإيراد − المصروفات المباشرة. هامش المساهمة مبدئي ما دامت توجد تكاليف غير موزعة.
+     الربح التشغيلي = مجموع نتائج المساهمة + إيراد غير مرتبط بمشروع + الإيرادات الأخرى − غير الموزعة، ويُطابق G.pnl.
+     ============================================================ */
+  function projectCost(s, from, to) {
+    const J = G.journal(s).filter((j) => inR(j.date, from, to));
+    const P = {};
+    const blank = () => ({ rev: 0, ded: 0, direct: 0, salary: 0, capex: 0, byCat: {}, docs: {} });
+    (s.projects || []).forEach((p) => { P[p.id] = blank(); });
+    const orphan = blank();               // مشروع محذوف أو غير معروف (لا يحدث عادة)
+    const un = { total: 0, salaries: 0, other: 0, shortage: 0, capex: 0, byCat: {}, rows: [] };
+    let otherIncome = 0, revNoProj = 0;
+    J.forEach((j) => j.lines.forEach((l) => {
+      const net = C(l.dr) - C(l.cr);
+      if (!net) return;
+      const pid = l.projectId || null;
+      const p = pid ? (P[pid] || orphan) : null;
+      if (l.acc === '4100') { if (p) p.rev -= net; else revNoProj -= net; }
+      else if (l.acc === '4190') { if (p) p.ded += net; else revNoProj -= net; }
+      else if (l.acc === '4900') otherIncome -= net;
+      else if (l.acc === '5100') {
+        if (p) { p.direct += net; addC(p.byCat, l.cat || 'غير مصنف', net); if (isSalaryCat(l.cat)) p.salary += net; p.docs[j.src.id] = 1; }
+        else {
+          un.total += net; addC(un.byCat, l.cat || 'غير مصنف', net);
+          if (isSalaryCat(l.cat)) un.salaries += net; else un.other += net;
+          un.rows.push({ ref: j.src.no || j.no, date: j.date, desc: j.desc, cat: l.cat || 'غير مصنف', salary: isSalaryCat(l.cat), amount: F(net), page: 'expenses', focus: j.src.id });
+        }
+      } else if (l.acc === '5900') {
+        un.total += net; un.shortage += net; addC(un.byCat, SHORT_CAT, net);
+        un.rows.push({ ref: j.src.no || j.no, date: j.date, desc: j.desc, cat: SHORT_CAT, salary: false, amount: F(net), page: 'accounts', focus: null });
+      } else if (l.acc === '1510') { if (p) p.capex += net; else un.capex += net; }
+    }));
+    // التحصيل النقدي لكل مشروع في الفترة (معلومة إضافية؛ ليس أساس الإيراد)
+    const colProj = {};
+    (s.collections || []).forEach((c) => { const x = (s.extracts || []).find((e) => e.id === c.extractId); colProj[c.id] = x ? x.projectId : null; });
+    const collected = {};
+    G.cashMovements(s, to).forEach((m) => {
+      if (m.kind !== 'collection' || !inR(m.date, from, to)) return;
+      const pid = colProj[String(m.id).replace(/:r$/, '')];
+      if (pid) addC(collected, pid, C(m.amount));
+    });
+    const today = to || G.todayISO();
+    const unTotal = F(un.total);
+    const projects = (s.projects || []).map((pr) => {
+      const p = P[pr.id];
+      const revenue = F(p.rev - p.ded), direct = F(p.direct), contribution = F(p.rev - p.ded - p.direct);
+      const pending = (s.expenses || []).filter((e) => e.projectId === pr.id && e.status === 'pending' && inR(e.date, from, to));
+      const pendingAmt = G.sum(pending, expTotal);
+      const submitted = (s.extracts || []).filter((x) => x.projectId === pr.id && x.status === 'submitted');
+      const submittedAmt = G.sum(submitted, (x) => G.extractCalc(s, x, today).taxable);
+      const limits = [];
+      if (unTotal > 0) limits.push('توجد مصروفات غير موزعة على المشاريع في الفترة بقيمة ' + fmt(unTotal) + ' ر.س' + (un.salaries ? ' (منها رواتب وأجور ' + fmt(F(un.salaries)) + ')' : '') + ' لا يشملها الهامش.');
+      if (!p.salary && (revenue || direct)) limits.push('لا توجد رواتب أو أجور مربوطة بهذا المشروع في الفترة.');
+      if (pendingAmt > 0) limits.push('طلبات مصروف بانتظار الاعتماد مرتبطة بالمشروع (' + fmt(pendingAmt) + ' ر.س) لم تُحتسب.');
+      if (submittedAmt > 0) limits.push('مستخلصات مرفوعة غير معتمدة (' + fmt(submittedAmt) + ' ر.س قبل الضريبة) لا تدخل الإيراد حتى تُعتمد.');
+      if (p.capex) limits.push('مشتريات رأسمالية مرتبطة (' + fmt(F(p.capex)) + ' ر.س) خارج النتيجة، ولا يحتسب النظام إهلاكاً لها.');
+      const costIncomplete = unTotal > 0 || (!p.salary && (revenue || direct));
+      const marginStatus = revenue <= 0 ? 'none' : costIncomplete ? 'preliminary' : 'recorded';
+      return { id: pr.id, code: pr.code, name: pr.name, status: pr.status, budget: pr.budget || null,
+        grossRevenue: F(p.rev), deductions: F(p.ded), revenue, collected: F(collected[pr.id] || 0), direct, directSalary: F(p.salary), directByCat: fromCents(p.byCat),
+        directDocs: Object.keys(p.docs).length, capex: F(p.capex), contribution, margin: revenue > 0 ? pct(contribution, revenue) : null, marginStatus,
+        pendingAmt, submittedAmt, limits };
+    });
+    const pnl = G.pnl(s, from, to);
+    const sumRev = G.sum(projects, (x) => x.revenue) + F(orphan.rev - orphan.ded) + F(revNoProj);
+    const sumDirect = G.sum(projects, (x) => x.direct) + F(orphan.direct);
+    const totals = {
+      revenue: r2(sumRev), direct: r2(sumDirect), contribution: r2(sumRev - sumDirect), unallocated: unTotal,
+      unallocatedSalaries: F(un.salaries), unallocatedOther: F(un.other), shortage: F(un.shortage), unallocatedCapex: F(un.capex),
+      otherIncome: F(otherIncome), revenueNoProject: r2(F(revNoProj) + F(orphan.rev - orphan.ded)), directOrphan: F(orphan.direct)
+    };
+    totals.opProfit = r2(totals.contribution + totals.otherIncome - totals.unallocated);
+    totals.opex = r2(totals.direct + totals.unallocated);
+    totals.allocatedShare = pct(totals.direct, totals.opex);         // نسبة المصروفات التشغيلية المربوطة بمشاريع
+    totals.companyMargin = pct(totals.opProfit, totals.revenue);
+    const rec = { revenue: C(totals.revenue) === C(pnl.revenue), opex: C(totals.opex) === C(pnl.opex), opProfit: C(totals.opProfit) === C(pnl.opProfit) };
+    rec.all = rec.revenue && rec.opex && rec.opProfit;
+    un.rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    const unallocated = { total: unTotal, salaries: F(un.salaries), other: F(un.other), shortage: F(un.shortage), capex: F(un.capex), byCat: fromCents(un.byCat), rows: un.rows };
+    return { from, to, projects, unallocated, totals, pnl: { revenue: pnl.revenue, opex: pnl.opex, opProfit: pnl.opProfit, otherIncome: pnl.otherIncome, capex: pnl.capex }, reconciled: rec };
+  }
+
+  // مصدر رقم «المصروفات غير الموزعة» بصيغة G.explain نفسها (تعريف، طريقة حساب، عمليات، مطابقة)
+  function explainUnallocated(s, from, to) {
+    const pc = projectCost(s, from, to);
+    const rows = pc.unallocated.rows.map((r) => ({ ref: r.ref, date: r.date, desc: r.desc + ' — ' + r.cat, amount: r.amount, page: r.page, focus: r.focus }));
+    return { key: 'unallocated', title: 'المصروفات غير الموزعة على المشاريع', from, to, asOf: to,
+      def: 'مصروفات تشغيلية معتمدة في الفترة غير مربوطة بأي مشروع، ومنها الرواتب والأجور والعجز النقدي. لا تُوزَّع آلياً على المشاريع، ولذلك هامش كل مشروع مبدئي ما دامت موجودة.',
+      formula: 'مجموع بنود المصروفات التشغيلية (5100) بلا مشروع + العجز النقدي (5900) في قيود الفترة', total: pc.unallocated.total, rows,
+      reconciled: C(G.sum(rows, (r) => r.amount)) === C(pc.unallocated.total), unavailable: null };
+  }
+
+  /* ============================================================
+     2) الميزانية مقابل الفعلي
+     - المشروع: الميزانية المسجلة في المشروع (ميزانية تكاليف لكامل مدته) مقابل الإنفاق الفعلي حتى تاريخ التقرير
+       (تشغيلي 5100 + رأسمالي 1510 بالمشروع) — الأساس نفسه لاستهلاك الميزانية في G.projectStats.
+     - التصنيف: لا يخزن النظام ميزانيات للتصنيفات؛ يُعرض الفعلي فقط ولا تُخترع ميزانية.
+     - الشهر: الميزانية المرحلية تقدير خطي بعدد الأيام لميزانية كل مشروع له تاريخ بداية ونهاية، ومُعلَنة كتقدير.
+     ============================================================ */
+  const clampPct = (x) => Math.max(0, Math.min(100, x));
+  function projectSpend(J, pid, from, to) {
+    let op = 0, cap = 0;
+    J.forEach((j) => { if (!inR(j.date, from, to)) return; j.lines.forEach((l) => { if (l.projectId !== pid) return; const net = C(l.dr) - C(l.cr); if (l.acc === '5100') op += net; else if (l.acc === '1510') cap += net; }); });
+    return { op, cap, all: op + cap };
+  }
+  function monthsBetween(from, to) {
+    const out = [];
+    if (!from || !to || from > to) return out;
+    let y = +from.slice(0, 4), m = +from.slice(5, 7);
+    for (;;) {
+      const key = y + '-' + String(m).padStart(2, '0');
+      if (key > to.slice(0, 7)) break;
+      const mStart = key + '-01';
+      const mEnd = G.iso(new Date(y, m, 0));
+      out.push({ key, from: mStart < from ? from : mStart, to: mEnd > to ? to : mEnd });
+      m++; if (m > 12) { m = 1; y++; }
+    }
+    return out;
+  }
+  const overlapDays = (a1, a2, b1, b2) => { const s1 = a1 > b1 ? a1 : b1, e1 = a2 < b2 ? a2 : b2; return s1 > e1 ? 0 : G.daysBetween(s1, e1) + 1; };
+
+  function budgetVsActual(s, from, to) {
+    const asOf = to || G.todayISO();
+    const J = G.journal(s);
+    const byProject = (s.projects || []).map((pr) => {
+      const budget = Number(pr.budget) > 0 ? r2(pr.budget) : null;
+      const td = projectSpend(J, pr.id, null, asOf), pd = projectSpend(J, pr.id, from, to);
+      const actual = F(td.all);
+      const pending = G.sum((s.expenses || []).filter((e) => e.projectId === pr.id && e.status === 'pending'), expTotal);
+      let elapsed = null;
+      if (pr.start && pr.end && pr.end >= pr.start) elapsed = r2(clampPct((G.daysBetween(pr.start, asOf) + 1) / (G.daysBetween(pr.start, pr.end) + 1) * 100));
+      const used = budget ? pct(actual, budget) : null;
+      const variance = budget != null ? r2(budget - actual) : null;
+      const overrun = budget != null && actual > budget ? r2(actual - budget) : 0;
+      const overrunPct = budget != null && actual > budget ? pct(actual - budget, budget) : 0;
+      let status = 'none';
+      if (budget != null) status = actual > budget ? 'over' : used >= 90 ? 'near' : 'ok';
+      // مؤشر تقديري (يفترض إنفاقاً متساوياً على مدة المشروع) — للمعلومة فقط، لا يُعد تجاوزاً
+      const paceAhead = budget != null && status === 'ok' && elapsed != null && used > elapsed + 15;
+      return { id: pr.id, code: pr.code, name: pr.name, start: pr.start || null, end: pr.end || null, budget, actual, actualOpex: F(td.op), actualCapex: F(td.cap),
+        periodActual: F(pd.all), variance, used, elapsed, overrun, overrunPct, pending, status, paceAhead };
+    });
+    const withB = byProject.filter((p) => p.budget != null);
+    const bT = G.sum(withB, (p) => p.budget), aT = G.sum(withB, (p) => p.actual);
+    const totals = { budget: bT, actual: aT, variance: r2(bT - aT), overrun: G.sum(withB, (p) => p.overrun), overrunCount: withB.filter((p) => p.status === 'over').length,
+      overrunPct: bT && aT > bT ? pct(aT - bT, bT) : 0, used: pct(aT, bT), noBudgetActual: G.sum(byProject.filter((p) => p.budget == null), (p) => p.actual), noBudgetCount: byProject.length - withB.length };
+
+    // حسب التصنيف (الفترة): الفعلي فقط — موزع على المشاريع / غير موزع، والرأسمالي منفصل
+    const cat = {};
+    J.filter((j) => inR(j.date, from, to)).forEach((j) => j.lines.forEach((l) => {
+      const net = C(l.dr) - C(l.cr); if (!net) return;
+      let k = null, f = null;
+      if (l.acc === '5100') { k = l.cat || 'غير مصنف'; f = l.projectId ? 'proj' : 'un'; }
+      else if (l.acc === '5900') { k = SHORT_CAT; f = 'un'; }
+      else if (l.acc === '1510') { k = l.cat || 'غير مصنف'; f = 'cap'; }
+      if (!k) return;
+      const o = cat[k] || (cat[k] = { proj: 0, un: 0, cap: 0, docs: {} });
+      o[f] += net; o.docs[j.src.id] = 1;
+    }));
+    const pnl = G.pnl(s, from, to);
+    const byCategory = Object.keys(cat).map((k) => { const o = cat[k]; const opex = F(o.proj + o.un);
+      return { category: k, salary: isSalaryCat(k), budget: null, opex, allocated: F(o.proj), unallocated: F(o.un), capex: F(o.cap), docs: Object.keys(o.docs).length, share: pct(opex, pnl.opex) };
+    }).sort((a, b) => b.opex - a.opex || b.capex - a.capex);
+
+    // حسب الشهر
+    const phased = byProject.filter((p) => p.budget != null && p.start && p.end && p.end >= p.start);
+    const unphased = byProject.filter((p) => p.budget != null && !(p.start && p.end && p.end >= p.start)).map((p) => p.code);
+    const byMonth = monthsBetween(from, to).map((mo) => {
+      let bud = 0, act = 0, noB = 0;
+      phased.forEach((p) => {
+        const days = G.daysBetween(p.start, p.end) + 1;
+        bud += Math.round(C(p.budget) * overlapDays(mo.from, mo.to, p.start, p.end) / days);
+        act += projectSpend(J, p.id, mo.from, mo.to).all;
+      });
+      byProject.filter((p) => !phased.includes(p)).forEach((p) => { noB += projectSpend(J, p.id, mo.from, mo.to).all; });
+      const pm = G.pnl(s, mo.from, mo.to);
+      const pcm = projectCost(s, mo.from, mo.to);
+      return { key: mo.key, from: mo.from, to: mo.to, phasedBudget: F(bud), projectActual: F(act), estDiff: F(bud - act), aboveEstimate: act > bud ? F(act - bud) : 0,
+        otherProjects: F(noB), unallocated: pcm.unallocated.total, opex: pm.opex, capex: pm.capex };
+    });
+    // الأشهر الأولى الخالية تماماً (قبل بدء التشغيل) لا تُعرض؛ لا أثر لها على الإجماليات
+    let trimmed = 0;
+    while (byMonth.length > 1 && ['phasedBudget', 'projectActual', 'otherProjects', 'unallocated', 'opex', 'capex'].every((k) => !byMonth[0][k])) { byMonth.shift(); trimmed++; }
+    const monthTotals = { phasedBudget: G.sum(byMonth, (m) => m.phasedBudget), projectActual: G.sum(byMonth, (m) => m.projectActual), estDiff: G.sum(byMonth, (m) => m.estDiff),
+      aboveEstimate: G.sum(byMonth, (m) => m.aboveEstimate), otherProjects: G.sum(byMonth, (m) => m.otherProjects), unallocated: G.sum(byMonth, (m) => m.unallocated), opex: G.sum(byMonth, (m) => m.opex), capex: G.sum(byMonth, (m) => m.capex) };
+    return { from, to, asOf, byProject, totals, byCategory, categoryTotals: { opex: G.sum(byCategory, (c) => c.opex), allocated: G.sum(byCategory, (c) => c.allocated), unallocated: G.sum(byCategory, (c) => c.unallocated), capex: G.sum(byCategory, (c) => c.capex) },
+      byMonth, monthTotals, trimmed, unphased, categoryBudgetsAvailable: false,
+      // الأعمدة التقديرية في العرض الشهري (ليست أرقاماً مسجلة في القيود)
+      monthEstimateFields: ['phasedBudget', 'estDiff', 'aboveEstimate'] };
+  }
+
+  /* ============================================================
+     3) العهد والاستهلاك
+     - الاستهلاك من العهدة = سندات صرف قائمة من حساب من نوع «عهدة ميدانية» (بعد عكس الملغى) — لا يُحتسب الطلب قبل اعتماده وصرفه.
+     - الطلب المعلّق لا يُعد عهدة مستلمة ولا مصروفاً مدفوعاً؛ يُعرض منفصلاً.
+     - المعتمد غير المسدد التزام على المؤسسة وليس استهلاكاً من العهدة.
+     - العهدة المستلمة لكل فني والمبالغ غير المسواة لكل فني لا تُثبت من البيانات الحالية: التمويل يُسجَّل تحويلاً إلى حساب العهدة
+       دون تحديد الفني. على مستوى الحساب: الرصيد = ما في أيدي الفنيين ولم يُسوَّ بمستندات.
+     ============================================================ */
+  function custody(s, from, to) {
+    const asOf = to || G.todayISO();
+    const custAcc = (s.accounts || []).filter((a) => a.type === 'custody');
+    const isCust = (id) => custAcc.some((a) => a.id === id);
+    const mv = G.cashMovements(s, asOf);
+    const bal = G.accountBalances(s, asOf);
+    const payById = {}; (s.payments || []).forEach((p) => { payById[p.id] = p; });
+    const expById = {}; (s.expenses || []).forEach((e) => { expById[e.id] = e; });
+    const pendingAll = (s.expenses || []).filter((e) => e.status === 'pending');
+    const accounts = custAcc.map((a) => {
+      const m = mv.filter((x) => x.accountId === a.id);
+      const opening = r2((Number(a.opening) || 0) + G.sum(m.filter((x) => from && x.date < from), (x) => x.amount));
+      const inP = m.filter((x) => inR(x.date, from, to));
+      const funded = G.sum(inP.filter((x) => x.kind === 'transfer' && x.amount > 0), (x) => x.amount);
+      const returned = G.sum(inP.filter((x) => x.kind === 'transfer' && x.amount < 0), (x) => -x.amount);
+      const spent = G.sum(inP.filter((x) => x.kind === 'payment'), (x) => -x.amount);
+      const other = G.sum(inP.filter((x) => x.kind !== 'transfer' && x.kind !== 'payment'), (x) => x.amount);
+      const closing = r2(opening + funded - returned - spent + other);
+      const book = (bal.find((b) => b.id === a.id) || {}).balance;
+      const pend = pendingAll.filter((e) => e.pendingPayment && e.pendingPayment.accountId === a.id);
+      const pendingAmt = G.sum(pend, expTotal);
+      return { id: a.id, name: a.name, active: a.active !== false, opening, funded, returned, spent, other, closing, book, reconciled: C(closing) === C(book),
+        pendingCount: pend.length, pendingAmt, afterPending: r2(closing - pendingAmt) };
+    });
+    // الصرف من العهدة في الفترة، منسوباً إلى الفني صاحب الطلب إن وُجد
+    const custPays = mv.filter((x) => x.kind === 'payment' && isCust(x.accountId) && inR(x.date, from, to)).map((x) => {
+      const p = payById[String(x.id).replace(/:r$/, '')]; const e = p ? expById[p.expenseId] : null;
+      return { m: x, p, e, by: e ? e.submittedBy || null : null };
+    });
+    const otherPays = mv.filter((x) => x.kind === 'payment' && !isCust(x.accountId) && inR(x.date, from, to)).map((x) => {
+      const p = payById[String(x.id).replace(/:r$/, '')]; const e = p ? expById[p.expenseId] : null;
+      return { m: x, by: e ? e.submittedBy || null : null };
+    });
+    const today = G.todayISO();
+    const techList = (s.technicians || []).slice();
+    // طلبات من معرّف فني غير موجود في السجل
+    const known = new Set(techList.map((t) => t.id));
+    (s.expenses || []).forEach((e) => { if (e.submittedBy && !known.has(e.submittedBy)) { known.add(e.submittedBy); techList.push({ id: e.submittedBy, name: 'فني غير مسجل (' + e.submittedBy + ')' }); } });
+    const technicians = techList.map((t) => {
+      const reqs = (s.expenses || []).filter((e) => e.submittedBy === t.id && inR(e.date, from, to));
+      const by = (st) => reqs.filter((e) => e.status === st);
+      const appr = by('approved'), pend = by('pending');
+      const byCat = {}; appr.forEach((e) => addC(byCat, e.category || 'غير مصنف', C(expTotal(e))));
+      const byProj = {}; appr.forEach((e) => { const pr = (s.projects || []).find((x) => x.id === e.projectId); addC(byProj, pr ? pr.code : 'بلا مشروع', C(expTotal(e))); });
+      const paidCust = G.sum(custPays.filter((x) => x.by === t.id), (x) => -x.m.amount);
+      const paidOther = G.sum(otherPays.filter((x) => x.by === t.id), (x) => -x.m.amount);
+      const unpaid = G.sum(appr, (e) => G.expenseCalc(s, e).remaining);
+      const oldest = pend.length ? Math.max.apply(null, pend.map((e) => G.daysBetween(e.date, today))) : null;
+      const dates = reqs.map((e) => e.date).sort();
+      return { id: t.id, name: t.name, title: t.title || '', requests: reqs.length, approvedCount: appr.length, pendingCount: pend.length, rejectedCount: by('rejected').length, cancelledCount: by('cancelled').length,
+        approvedAmt: G.sum(appr, expTotal), pendingAmt: G.sum(pend, expTotal), rejectedAmt: G.sum(by('rejected'), expTotal), paidFromCustody: paidCust, paidOtherAccounts: paidOther, approvedUnpaid: unpaid,
+        oldestPendingDays: oldest, lastDate: dates.length ? dates[dates.length - 1] : null, byCat: fromCents(byCat), byProject: fromCents(byProj),
+        received: null, unsettled: null };
+    });
+    const unattributed = custPays.filter((x) => !x.by).map((x) => ({ ref: x.p ? x.p.no + (x.m.reversal ? ' (عكس)' : '') : x.m.id, date: x.m.date, desc: x.m.desc, amount: r2(-x.m.amount), page: 'expenses', focus: x.e ? x.e.id : null }));
+    const totals = { funded: G.sum(accounts, (a) => a.funded), returned: G.sum(accounts, (a) => a.returned), spent: G.sum(accounts, (a) => a.spent), closing: G.sum(accounts, (a) => a.closing),
+      pendingAmt: G.sum(accounts, (a) => a.pendingAmt), afterPending: G.sum(accounts, (a) => a.afterPending),
+      techPaidFromCustody: G.sum(technicians, (t) => t.paidFromCustody), unattributed: G.sum(unattributed, (r) => r.amount),
+      approvedAmt: G.sum(technicians, (t) => t.approvedAmt), pendingReqAmt: G.sum(technicians, (t) => t.pendingAmt), requests: technicians.reduce((a, t) => a + t.requests, 0) };
+    // مطابقة: الصرف من العهدة = المنسوب للفنيين + غير المنسوب
+    totals.spendReconciled = C(totals.spent) === C(r2(totals.techPaidFromCustody + totals.unattributed));
+    totals.balanceReconciled = accounts.every((a) => a.reconciled);
+    return { from, to, asOf, accounts, technicians, unattributed, totals,
+      perTechReceivedProvable: false,
+      perTechNote: 'العهدة المستلمة لكل فني والمبالغ غير المسواة لكل فني لا يمكن إثباتها من البيانات الحالية: تمويل العهدة يُسجَّل تحويلاً داخلياً إلى حساب العهدة دون تحديد الفني المستلم. الثابت هو رصيد كل حساب عهدة (ما لدى الفنيين ولم يُسوَّ بمستندات حتى تاريخ التقرير).',
+      perTechFutureNote: 'استكمال هذا الجزء (العهدة المستلمة والرصيد الشخصي لكل فني) يتطلب في مرحلة لاحقة ربط كل تحويل إلى العهدة بالفني المستلم عند التسجيل. لا يُستنتج أي رقم شخصي قبل ذلك.' };
+  }
+
+  /* ============================================================
+     4) لوحة التحليل المالي للإدارة — تجمع الأرقام من G.explain (مع المطابقة) ومن التقارير أعلاه
+     ============================================================ */
+  function management(s, from, to) {
+    const asOf = to || G.todayISO();
+    const ex = (k) => G.explain(s, k, from, to, asOf);
+    const card = (key, label, e, note) => ({ key, label, value: e.total, reconciled: e.total == null ? null : !!e.reconciled, src: key, def: e.def, note: note || '' });
+    const pc = projectCost(s, from, to);
+    const bva = budgetVsActual(s, from, to);
+    const cu = custody(s, from, to);
+    const eu = explainUnallocated(s, from, to);
+    const cards = [
+      card('revenue', 'الإيرادات المعتمدة', ex('revenue'), 'مستخلصات معتمدة قبل الضريبة؛ ليست نقداً'),
+      card('opex', 'المصروفات التشغيلية', ex('opex'), 'لا تشمل المشتريات الرأسمالية'),
+      card('opProfit', 'الربح التشغيلي', ex('opProfit'), 'أساس الاستحقاق؛ لا يشمل الإهلاك'),
+      card('cash', 'النقد المتاح الآن', ex('cash'), 'البنك والصندوق والعهد كما في ' + asOf),
+      card('payables', 'الالتزامات القائمة', ex('payables'), 'موردون، شركاء، ضريبة، التزامات مجدولة'),
+      card('near', 'الالتزامات القريبة', ex('near'), 'ما يستحق خلال الأفق المحدد في الإعدادات'),
+      card('receivable', 'المستحق لنا من العميل', ex('receivable'), 'مستخلصات معتمدة غير محصلة'),
+      Object.assign(card('unallocated', 'المصروفات غير الموزعة', eu, 'منها رواتب ' + fmt(pc.unallocated.salaries) + ' ر.س'), { local: true })
+    ];
+    const tb = G.trialBalance(s, asOf);
+    const capexBook = G.accBal(tb, '1510');
+    const quality = [];
+    if (pc.unallocated.total > 0) quality.push({ sev: 'warn', text: 'نسبة المصروفات التشغيلية المربوطة بمشاريع ' + (pc.totals.allocatedShare == null ? '—' : pc.totals.allocatedShare.toFixed(1) + '%') + '؛ المتبقي (' + fmt(pc.unallocated.total) + ' ر.س، منها رواتب ' + fmt(pc.unallocated.salaries) + ') غير موزع، فهوامش المشاريع مبدئية.' });
+    if (capexBook > 0) quality.push({ sev: 'warn', text: 'مشتريات رأسمالية مسجلة بقيمة ' + fmt(capexBook) + ' ر.س دون إهلاك؛ الربح التشغيلي لا يتضمن تكلفة استهلاكها.' });
+    const pendN = (s.expenses || []).filter((e) => e.status === 'pending');
+    if (pendN.length) quality.push({ sev: 'info', text: pendN.length + ' طلب مصروف بانتظار الاعتماد (' + fmt(G.sum(pendN, expTotal)) + ' ر.س) غير محتسبة في المصروفات.' });
+    const subm = (s.extracts || []).filter((x) => x.status === 'submitted');
+    if (subm.length) quality.push({ sev: 'info', text: subm.length + ' مستخلص مرفوع غير معتمد (' + fmt(G.sum(subm, (x) => G.extractCalc(s, x).taxable)) + ' ر.س قبل الضريبة) لا يدخل الإيراد.' });
+    if (!pc.reconciled.all) quality.push({ sev: 'err', text: 'تقرير تكلفة المشاريع لا يطابق قائمة الدخل في الفترة. راجع فحص سلامة المنصة.' });
+    const projects = pc.projects.map((p) => { const b = bva.byProject.find((x) => x.id === p.id) || {}; return Object.assign({}, p, { budgetUsed: b.used, budgetStatus: b.status, actualToDate: b.actual, elapsed: b.elapsed }); });
+    return { from, to, asOf, cards, projects, totals: pc.totals, reconciled: pc.reconciled, quality, capexBook,
+      custody: { closing: cu.totals.closing, pendingAmt: cu.totals.pendingAmt, afterPending: cu.totals.afterPending }, budget: bva.totals };
+  }
+
+  const api = { projectCost, explainUnallocated, budgetVsActual, custody, management, monthsBetween, isSalaryCat, SALARY_RE };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GXA = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* ============================================================
    GRID X — اختبارات ذاتية للسيناريوهات المحاسبية
    تعمل على نسخة مستقلة من البيانات التجريبية ولا تمس بيانات المستخدم.
@@ -6331,8 +6703,73 @@ function ServicesHub() {
     </section>`)}</div>
   </section>`;
 }
+/* ======================= v25: بطاقات ورسمان للوحة التحكم =======================
+   كل رقم هنا يأتي من البطاقات نفسها (ownerCards) أو من G.monthlySeries وG.dashboard؛ لا حساب جديد في الواجهة. */
+const ST_STYLE = { cash: ['wallet', ''], recv: ['extracts', 'c-cyan'], pay: ['liabilities', 'c-warn'], op: ['reports', 'c-ok'], after: ['accounts', ''], rev: ['extracts', 'c-cyan'], opex: ['expenses', 'c-warn'], dist: ['distributions', 'c-cyan'] };
+function StatCard({ c, compact }) {
+  const { openModal } = useApp();
+  const [ic, tone] = ST_STYLE[c.key] || ['info', ''];
+  const t = c.key === 'op' && c.value < 0 ? 'c-err' : tone;
+  return html`<article className=${'st ' + t + (compact ? ' compact' : '') + (c.bad && !compact ? ' st-bad' : '')} aria-label=${c.label}>
+    <div className="st-h">${compact ? null : html`<span className="st-ic" aria-hidden="true"><${Icon} n=${ic} s=${20} /></span>`}<span className="st-l">${c.label}</span></div>
+    <button className=${'st-v' + (c.raw != null ? ' raw' : '')} onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم والعمليات التي كوّنته"><span className="num">${c.raw != null ? c.raw : money(c.value)}</span>${c.raw == null ? SAR : null}</button>
+    ${compact ? null : html`<p className="st-s">${c.sub}</p>`}
+  </article>`;
+}
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const monthL = (key) => MONTHS_AR[+key.slice(5, 7) - 1] || key;
+// تقريب المحور إلى رقم مقروء (1، 2، 2.5، 5 × قوة العشرة)
+function niceMax(v) { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+const shortN = (v) => (v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('ar-SA-u-nu-latn') + ' ألف' : Math.round(v).toLocaleString('ar-SA-u-nu-latn'));
+function MonthChart({ series }) {
+  const { go } = useApp();
+  const [on, setOn] = useState(null);
+  if (!series.some((m) => m.revenue > 0 || m.opex > 0)) return html`<p className="small muted" style=${{ margin: 0 }}>لا توجد إيرادات معتمدة أو مصروفات في آخر ستة أشهر. يظهر الرسم بعد اعتماد أول مستخلص أو تسجيل أول مصروف.</p>`;
+  const W = 640, H = 240, PL = 8, PR = 64, PT = 10, PB = 30;
+  const max = niceMax(Math.max(1, ...series.map((m) => Math.max(m.revenue, m.opex))));
+  const iw = W - PL - PR, ih = H - PT - PB, n = series.length, cw = iw / n, bw = Math.min(26, (cw - 18) / 2);
+  const y = (v) => PT + ih - (v / max) * ih;
+  // RTL: الشهر الأقدم يميناً
+  const x0 = (i) => PL + (n - 1 - i) * cw;
+  const ticks = [0, .25, .5, .75, 1].map((f) => f * max);
+  const bar = (x, v, cls, color) => { const h = Math.max(0, (v / max) * ih); if (h <= 0) return null; const r = Math.min(4, h); const yy = PT + ih - h;
+    return html`<path className=${'bar ' + cls} fill=${color} d=${`M${x},${PT + ih} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + bw - r} Q${x + bw},${yy} ${x + bw},${yy + r} V${PT + ih} Z`} />`; };
+  const m = on != null ? series[on] : null;
+  return html`<div className="ch-wrap">
+    <ul className="ch-legend"><li><i style=${{ background: 'var(--ch-rev)' }}></i>الإيرادات المعتمدة</li><li><i style=${{ background: 'var(--ch-exp)' }}></i>المصروفات التشغيلية</li></ul>
+    <svg className="ch-svg" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label="الإيرادات المعتمدة والمصروفات التشغيلية لآخر ستة أشهر" onMouseLeave=${() => setOn(null)}>
+      ${ticks.map((t, i) => html`<g key=${'t' + i}><line className="grid" x1=${PL} x2=${W - PR} y1=${y(t)} y2=${y(t)} /><text className="axis" x=${W - 2} y=${y(t) + 4} textAnchor="start" direction="rtl">${shortN(t)}</text></g>`)}
+      ${series.map((mm, i) => { const x = x0(i); const gap = 2; const bx = x + (cw - (2 * bw + gap)) / 2;
+        return html`<g key=${mm.key} className=${'col' + (on === i ? ' on' : on != null ? ' dim' : '')} onMouseEnter=${() => setOn(i)} onClick=${() => go('reports')}>
+          <rect className="hit" x=${x + 2} y=${PT} width=${cw - 4} height=${ih} rx="6" />
+          ${bar(bx + bw + gap, mm.revenue, 'rev', 'var(--ch-rev)')}${bar(bx, mm.opex, 'exp', 'var(--ch-exp)')}
+          <text className="axis" x=${x + cw / 2} y=${H - 8} textAnchor="middle">${monthL(mm.key)}</text>
+        </g>`; })}
+    </svg>
+    ${m ? html`<div className="ch-tip" style=${{ right: ((n - 1 - on) * cw + PL + cw / 2) / W * 100 + '%', transform: 'translateX(50%)' }} role="status">
+      <b>${monthL(m.key)} ${m.key.slice(0, 4)}</b>
+      <div><span><i style=${{ background: 'var(--ch-rev)' }}></i>الإيرادات</span><span className="num">${money(m.revenue)}</span></div>
+      <div><span><i style=${{ background: 'var(--ch-exp)' }}></i>المصروفات</span><span className="num">${money(m.opex)}</span></div>
+      <div><span>المحصّل نقداً</span><span className="num">${money(m.collected)}</span></div>
+    </div>` : null}
+    <div className="sr-table"><table><caption>الإيرادات والمصروفات شهرياً</caption><thead><tr><th>الشهر</th><th>الإيرادات المعتمدة</th><th>المصروفات التشغيلية</th><th>المحصّل</th></tr></thead>
+      <tbody>${series.map((mm) => html`<tr key=${mm.key}><td>${monthL(mm.key)} ${mm.key.slice(0, 4)}</td><td>${money(mm.revenue)}</td><td>${money(mm.opex)}</td><td>${money(mm.collected)}</td></tr>`)}</tbody></table></div>
+  </div>`;
+}
+function CatBars({ byCat }) {
+  const { go } = useApp();
+  const all = Object.entries(byCat || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  if (!all.length) return html`<p className="small muted" style=${{ margin: 0 }}>لا توجد مصروفات في هذه الفترة.</p>`;
+  const rows = all.length > 6 ? all.slice(0, 5).concat([['فئات أخرى (' + (all.length - 5) + ')', G.sum(all.slice(5), (x) => x[1])]]) : all;
+  const tot = G.sum(all, (x) => x[1]), mx = rows[0][1];
+  return html`<ul className="cat-list">${rows.map(([k, v]) => html`<li key=${k}><button type="button" className="cat-row" onClick=${() => go('expenses')} title="فتح المصروفات">
+    <span className="cat-n">${k}</span><span className="cat-a"><span className="num">${money(v)}</span><small className="num">${pct(v / tot)}</small></span>
+    <span className="cat-bar" aria-hidden="true"><span style=${{ width: Math.max(2, (v / mx) * 100) + '%' }}></span></span>
+  </button></li>`)}</ul>`;
+}
 function OwnerView({ d, from, to }) {
   const { state: s, go, can, role } = useApp();
+  const series = useMemo(() => G.monthlySeries(s, 6), [s]);
   const ex = useMemo(() => ({ afterNear: G.explain(s, 'afterNear', from, to), payables: G.explain(s, 'payables', from, to), dist: G.explain(s, 'distributable', from, to) }), [s, from, to]);
   const calcs = s.extracts.map((x) => G.extractCalc(s, x)).filter((c) => c.isApproved);
   const nowC = G.sum(calcs, (c) => c.dueNow), held = G.sum(calcs, (c) => c.retentionHeld);
@@ -6349,12 +6786,20 @@ function OwnerView({ d, from, to }) {
       <div className="qa-row">${QA.map(([pg, cmd, ic, l]) => html`<button key=${cmd} className="qa-btn" onClick=${() => go(pg, cmd)}><span className="qa-ic"><${Icon} n=${ic} s=${18} /></span><span>${l}</span></button>`)}</div>
     </section>` : null}
     <${LiveStamp} s=${s} />
-    <div className="kpis owner-kpis rk-grid">${cards.map((c) => html`<${RingKpi} key=${c.key} c=${c} />`)}</div>
+    <div className="st-grid">${['cash', 'recv', 'pay', 'op'].map((k) => cards.find((c) => c.key === k)).map((c) => html`<${StatCard} key=${c.key} c=${c} />`)}</div>
+    <div className="st-grid sm">${['after', 'rev', 'opex', 'dist'].map((k) => cards.find((c) => c.key === k)).map((c) => html`<${StatCard} key=${c.key} c=${c} compact=${true} />`)}</div>
+    <div className="ch-grid">
+      <${Panel} title="الإيرادات والمصروفات" sub="آخر ستة أشهر — على أساس الاستحقاق">
+        <${MonthChart} series=${series} />
+      <//>
+      <${Panel} title="المصروفات حسب الفئة" sub=${'الفترة المختارة: ' + from + ' — ' + to}>
+        <${CatBars} byCat=${d.pnl.byCat} />
+      <//>
+    </div>
     ${staff ? html`<${WorkQueue} />` : null}
     <${Panel} title="تنبيهات عاجلة" sub=${urgentAll.length ? (urgentAll.length > 5 ? 'أهم 5 من ' + urgentAll.length : urgentAll.length + ' تنبيه') : 'لا توجد تنبيهات عاجلة'} tight actions=${staff ? html`<button className="btn ghost sm" onClick=${() => go('alerts')}>كل التنبيهات</button>` : null}>
       ${urgent.length ? html`<div className="alist">${urgent.map((a) => html`<div key=${a.id} className="aitem"><span className=${'sev ' + a.sev}></span><div style=${{ flex: 1, minWidth: 0 }}><div className="t">${a.title}</div><div className="d">${a.detail}</div></div>${staff ? html`<button className="btn ghost sm" onClick=${() => go(a.page)}>فتح</button>` : null}</div>`)}</div>` : html`<${Empty} icon="check" title="لا توجد تنبيهات عاجلة الآن" />`}
     <//>
-    <${ServicesHub} />
   <//>`;
 }
 
@@ -9103,6 +9548,411 @@ function GlBankTaskModal({ onClose }) {
   <//>`;
 }
 /* ============================================================
+   GRID X — التحليل المالي للإدارة (المرحلة صفر — قراءة فقط)
+   الصفحة لا تستدعي act() ولا setState: تعرض فقط ما تحسبه GXA (analytics.js) من دوال المحرك.
+   ============================================================ */
+const GA = window.GXA;
+const pctTxt = (x) => (x == null || isNaN(x) ? '—' : x.toFixed(1) + '%');
+const ANA_TABS = [['overview', 'لوحة التحليل'], ['projects', 'تكلفة المشاريع'], ['budget', 'الميزانية مقابل الفعلي'], ['custody', 'العهد والاستهلاك']];
+const MARGIN_L = { preliminary: ['warn', 'مبدئي — التكاليف غير مكتملة'], recorded: ['blue', 'وفق المسجل فقط'], none: ['gray', 'لا إيراد معتمد في الفترة'] };
+const BUD_L = { over: ['err', 'تجاوز الميزانية'], near: ['warn', 'قارب الحد (90% فأكثر)'], ok: ['ok', 'ضمن الميزانية'], none: ['gray', 'لا ميزانية مسجلة'] };
+const MARGIN_NOTE = 'هامش المساهمة = (الإيراد المعتمد − المصروفات المربوطة مباشرة بالمشروع) ÷ الإيراد. لا يشمل الرواتب والمصروفات العامة غير الموزعة ولا الإهلاك، ولذلك لا يُعد هامش ربح نهائياً للمشروع.';
+const anaMonth = (k) => (MONTHS_AR[+k.slice(5, 7) - 1] || k) + ' ' + k.slice(0, 4);
+const UNPROVEN = 'غير قابل للإثبات';
+const PACE_TXT = 'تقديري: الإنفاق أسرع من المدة';
+const PACE_TIP = 'مؤشر تقديري للمعلومة فقط: يفترض أن الإنفاق يتوزع بالتساوي على مدة المشروع. ليس تجاوزاً للميزانية.';
+/* وسم الأرقام التقديرية: تمييز بصري عن الأرقام الفعلية المسجلة في القيود */
+const EstTag = () => html`<span className="ana-est-tag">تقديري</span>`;
+const EstHead = ({ t }) => html`<span>${t} <${EstTag} /></span>`;
+const ActLegend = () => html`<div className="ana-legend small" role="note"><span><i className="sw act" aria-hidden="true"></i>فعلي: مسجل في القيود</span><span><i className="sw est" aria-hidden="true"></i>تقديري: توزيع زمني متساوٍ للميزانية، وليس رقماً مسجلاً</span></div>`;
+// النسبة داخل جملة عربية: اتجاه من اليسار لليمين حتى لا تظهر «%18.6»
+const Pct = ({ v }) => html`<bdi className="num" dir="ltr">${pctTxt(v)}</bdi>`;
+
+/* ---------- تصدير Excel متعدد الأوراق (بنمط تصدير التقارير نفسه، ويُرفض عند الاستيراد) ---------- */
+function anaXlsx(title, period, sheets, demo) {
+  const X = window.XLSX;
+  const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  const used = {};
+  sheets.forEach((sh) => {
+    const info = [[title + ' — ' + sh.name], ['الفترة: ' + period], ['صدر في ' + today() + ' — تقرير إداري للقراءة، لا يُستورد إلى المنصة' + (demo ? ' — بيانات تجريبية' : '')]];
+    const body = sh.rows.concat(sh.total ? [sh.total.map((t, i) => (i === 0 ? 'الإجمالي' : t == null ? '' : t))] : []);
+    const notes = (sh.notes || []).filter(Boolean);
+    const aoa = info.concat([[]], [sh.head], body, notes.length ? [[]].concat(notes.map((n) => [n])) : []);
+    const ws = X.utils.aoa_to_sheet(aoa);
+    const h0 = info.length + 1;
+    const len = (v) => (v == null ? 0 : typeof v === 'number' ? v.toFixed(2).length + 3 : String(v).length);
+    ws['!cols'] = sh.head.map((h, c) => ({ wch: Math.min(48, Math.max(10, len(h) + 2, ...body.map((r) => len(r[c]) + 2))) }));
+    body.forEach((r, ri) => r.forEach((v, c) => { if (typeof v === 'number') { const a = X.utils.encode_cell({ r: h0 + 1 + ri, c }); if (ws[a]) ws[a].z = (sh.pct || []).includes(c) ? '0.0"%"' : (sh.int || []).includes(c) ? '0' : '#,##0.00'; } }));
+    const last = Math.max(0, sh.head.length - 1);
+    ws['!merges'] = info.map((_, r) => ({ s: { r, c: 0 }, e: { r, c: last } })).concat(notes.map((_, i) => ({ s: { r: aoa.length - notes.length + i, c: 0 }, e: { r: aoa.length - notes.length + i, c: last } })));
+    if (sh.rows.length) ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: h0, c: 0 }, e: { r: h0 + sh.rows.length, c: last } }) };
+    let nm = String(sh.name).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31); while (used[nm]) nm = nm.slice(0, 28) + ' ' + (++used[nm]); used[nm] = 1;
+    X.utils.book_append_sheet(wb, ws, nm);
+  });
+  const meta = window.GXImport.metaRows({ kind: 'report', tid: 'ANA' + Date.now().toString(36).toUpperCase(), title });
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(meta), window.GXImport.META);
+  wb.Workbook.Sheets = wb.SheetNames.map((n) => ({ name: n, Hidden: n === window.GXImport.META ? 1 : 0 }));
+  return X.write(wb, { bookType: 'xlsx', type: 'array' });
+}
+
+/* ---------- معاينة الطباعة: مستند بعدة أقسام (يستخدم #doc-print وأنماط الطباعة القائمة) ---------- */
+const cellTxt = (c, pc) => (c == null ? '' : typeof c === 'number' ? (pc ? pctTxt(c) : money(c)) : /^\d{4}-\d{2}-\d{2}$/.test(String(c)) ? sd(c) : String(c));
+function AnaDoc({ d, org }) {
+  return html`<div className="doc" id="doc-print">
+    <div className="doc-h">
+      <div>
+        <div className="row" style=${{ gap: 8, direction: 'ltr', justifyContent: 'flex-end' }}><span dangerouslySetInnerHTML=${{ __html: LOGO_SVG }} style=${{ display: 'flex' }}></span><span style=${{ fontFamily: 'var(--f-brand)', fontWeight: 800, fontSize: 24, color: '#0B5CAD' }}>GRIDX</span></div>
+        <div style=${{ fontSize: 13, marginTop: 4 }}>${org}</div>
+      </div>
+      <div style=${{ textAlign: 'left', fontSize: 12 }}><div>الفترة: <b className="num">${d.period}</b></div><div>تاريخ الإصدار: <b className="num">${sd(d.date)}</b></div>${d.demo ? html`<div><b>بيانات تجريبية</b></div>` : null}</div>
+    </div>
+    <div className="doc-title">${d.title}</div>
+    ${d.rows && d.rows.length ? html`<table><tbody>${d.rows.map(([k, v], i) => html`<tr key=${i}><th>${k}</th><td className=${typeof v === 'number' ? 'num' : ''}>${typeof v === 'number' ? money(v) + ' ر.س' : v}</td></tr>`)}</tbody></table>` : null}
+    ${d.sections.map((sc, si) => html`<div key=${si} className="ana-doc-sec">
+      <h3>${sc.name}</h3>
+      ${sc.rows.length ? html`<table><thead><tr>${sc.head.map((h, i) => html`<th key=${i} style=${{ width: 'auto' }} className=${(sc.est || []).includes(i) ? 'ana-est' : ''}>${h}</th>`)}</tr></thead><tbody>
+        ${sc.rows.concat(sc.total ? [sc.total.map((t, i) => (i === 0 ? 'الإجمالي' : t))] : []).map((r, i) => html`<tr key=${i}>${r.map((c, j) => html`<td key=${j} className=${(typeof c === 'number' ? 'num' : '') + ((sc.est || []).includes(j) ? ' ana-est' : '')}>${cellTxt(c, (sc.pct || []).includes(j))}</td>`)}</tr>`)}
+      </tbody></table>` : html`<p className="small">لا توجد بيانات في الفترة.</p>`}
+      ${(sc.notes || []).filter(Boolean).map((n, i) => html`<p key=${i} className="small" style=${{ margin: '6px 0' }}>${n}</p>`)}
+    </div>`)}
+    <div className="doc-foot">تقرير إداري للقراءة مشتق من سجلات المنصة دون أي قيد أو تعديل. ليس قوائم مالية مدققة ولا يتضمن الإهلاك أو الزكاة. ${new Date().toLocaleString('en-GB')}</div>
+  </div>`;
+}
+function anaDocHTML(d, org) {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const kv = (d.rows || []).map(([k, v]) => '<tr><th>' + esc(k) + '</th><td>' + esc(typeof v === 'number' ? money(v) + ' ر.س' : v) + '</td></tr>').join('');
+  const secs = d.sections.map((sc) => '<h3>' + esc(sc.name) + '</h3>' + (sc.rows.length ? '<table><thead><tr>' + sc.head.map((h, i) => '<th' + ((sc.est || []).includes(i) ? ' class="e"' : '') + '>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>'
+    + sc.rows.concat(sc.total ? [sc.total.map((t, i) => (i === 0 ? 'الإجمالي' : t))] : []).map((r) => '<tr>' + r.map((c, j) => '<td class="' + (typeof c === 'number' ? 'n' : '') + ((sc.est || []).includes(j) ? ' e' : '') + '">' + esc(cellTxt(c, (sc.pct || []).includes(j))) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : '<p>لا توجد بيانات في الفترة.</p>')
+    + (sc.notes || []).filter(Boolean).map((n) => '<p class="s">' + esc(n) + '</p>').join('')).join('');
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(d.title) + '</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111;font-size:12px}h1{font-size:19px;text-align:center;color:#0B5CAD;font-weight:600}h3{font-size:14px;margin:18px 0 4px;color:#0B5CAD}table{width:100%;border-collapse:collapse;margin-top:6px}td,th{border:1px solid #ccc;padding:5px 7px;text-align:right}th{background:#F3F6FA}.n{white-space:nowrap;direction:ltr;text-align:left}.s{color:#444;margin:4px 0}.e{background:#F1F3F6;color:#333;border-style:dashed}.h{display:flex;justify-content:space-between;border-bottom:2px solid #0B5CAD;padding-bottom:10px}.logo{display:flex;align-items:center;gap:8px;direction:ltr}.logo b{font:800 22px Arial,sans-serif;color:#0B5CAD}.f{margin-top:24px;font-size:11px;color:#666;border-top:1px dashed #bbb;padding-top:8px}@page{size:A4 landscape;margin:10mm}</style></head><body>'
+    + '<div class="h"><div><div class="logo">' + LOGO_SVG + '<b>GRIDX</b></div><div>' + esc(org) + '</div></div><div>الفترة: <b>' + esc(d.period) + '</b><br>تاريخ الإصدار: ' + esc(sd(d.date)) + (d.demo ? '<br><b>بيانات تجريبية</b>' : '') + '</div></div>'
+    + '<h1>' + esc(d.title) + '</h1>' + (kv ? '<table>' + kv + '</table>' : '') + secs
+    + '<div class="f">تقرير إداري للقراءة مشتق من سجلات المنصة دون أي قيد أو تعديل. ليس قوائم مالية مدققة ولا يتضمن الإهلاك أو الزكاة.</div></body></html>';
+}
+function AnaDocModal({ d, onClose }) {
+  const { state, toast } = useApp();
+  return html`<${Modal} title=${'معاينة الطباعة: ' + d.title} size="wide" onClose=${onClose} footer=${html`
+    <button className="btn primary" onClick=${() => printDoc(toast)}><${Icon} n="doc" s=${16} /> طباعة</button>
+    <button className="btn" onClick=${() => saveFile('تقرير-' + d.title.replace(/\s+/g, '-') + '-' + today() + '.html', anaDocHTML(d, state.settings.orgName), toast)}><${Icon} n="download" s=${16} /> تنزيل نسخة للطباعة</button>
+    <button className="btn" onClick=${onClose}>إغلاق</button>`}>
+    <div className="doc-wrap"><${AnaDoc} d=${d} org=${state.settings.orgName} /></div>
+  <//>`;
+}
+
+/* ---------- مصدر رقم محلي بصيغة G.explain (للمصروفات غير الموزعة) ---------- */
+function AnaSource({ e, onClose }) {
+  const { go } = useApp();
+  return html`<${Modal} title=${'مصدر الرقم: ' + e.title} size="wide" onClose=${onClose} footer=${html`<button className="btn" onClick=${onClose}>إغلاق</button>`}>
+    <div className="calc-box">
+      <div className="kv tot"><span>${e.title}</span><${M} v=${e.total} /></div>
+      <div className="kv"><span>المعنى</span><span className="small" style=${{ maxWidth: '70%', textAlign: 'start' }}>${e.def}</span></div>
+      <div className="kv"><span>طريقة الحساب</span><span className="small" style=${{ maxWidth: '70%', textAlign: 'start' }}>${e.formula}</span></div>
+      <div className="kv"><span>الفترة</span><span className="num small">${sd(e.from)} — ${sd(e.to)}</span></div>
+      <div className="kv"><span>المطابقة</span>${e.reconciled ? html`<${Badge} c="ok">مجموع العمليات = الرقم المعروض<//>` : html`<${Badge} c="err">مجموع العمليات لا يطابق الرقم<//>`}</div>
+    </div>
+    <${Table} rows=${e.rows.map((r, i) => Object.assign({ id: i }, r))} empty=${html`<${Empty} title="لا توجد عمليات مكوّنة لهذا الرقم" />`}
+      foot=${e.rows.length ? [html`<td key="a">الإجمالي (${e.rows.length})</td>`, html`<td key="b"></td>`, html`<td key="c"></td>`, html`<td key="d" className="n"><${M} v=${G.sum(e.rows, (r) => r.amount)} /></td>`, html`<td key="e"></td>`] : null}
+      cols=${[{ key: 'ref', label: 'المرجع', render: (r) => html`<span className="num small">${r.ref}</span>` },
+        { key: 'date', label: 'التاريخ', render: (r) => html`<span className="num small">${sd(r.date)}</span>` },
+        { key: 'desc', label: 'البيان', render: (r) => html`<span className="small">${r.desc}</span>` },
+        { key: 'amount', label: 'المبلغ', n: true, render: (r) => html`<${M} v=${r.amount} cls=${r.amount < 0 ? 'neg' : ''} />` },
+        { key: 'open', label: '', nosort: true, render: (r) => html`<button className="btn ghost sm" onClick=${() => { onClose(); go(r.page, r.focus); }}>فتح</button>` }]} />
+  <//>`;
+}
+
+/* ---------- بطاقة رقم بمصدره ---------- */
+function AnaCard({ c, onOpen }) {
+  return html`<article className="st compact ana-card" aria-label=${c.label}>
+    <div className="st-h"><span className="st-l">${c.label}</span></div>
+    <button className="st-v" onClick=${onOpen} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم والعمليات التي كوّنته"><span className="num">${money(c.value)}</span>${SAR}</button>
+    <p className="st-s">${c.note}</p>
+    <div>${c.reconciled === true ? html`<${Badge} c="ok">مطابق لمصدره<//>` : c.reconciled === false ? html`<${Badge} c="err">لا يطابق مصدره<//>` : null}</div>
+  </article>`;
+}
+const StatusBadge = ({ map, k }) => { const v = map[k] || ['gray', k]; return html`<${Badge} c=${v[0]}>${v[1]}<//>`; };
+const mCell = (v) => html`<${M} v=${v} cls=${v < 0 ? 'neg' : ''} />`;
+const totRow = (vals, est) => vals.map((v, i) => { const e = (est || []).includes(i); return html`<td key=${i} className=${(typeof v === 'number' ? 'n' : '') + (e ? ' ana-est' : '')}>${i === 0 ? 'الإجمالي' : typeof v === 'number' ? (e ? html`<${M} v=${v} />` : mCell(v)) : v || ''}</td>`; });
+
+/* ---------- الصفحة ---------- */
+function Analytics({ focus }) {
+  const { state: s, openModal, go, toast } = useApp();
+  const f0 = String(focus || '');
+  const [tab, setTab] = useState(ANA_TABS.some((t) => 'tab:' + t[0] === f0) ? f0.slice(4) : 'overview');
+  const [pk, setPk] = useState('fy');
+  const [[from, to], setRange] = useState(() => periodRange(s, 'fy'));
+  const [bView, setBView] = useState('project');
+  const [doc, setDoc] = useState(null);
+  const [src, setSrc] = useState(null);
+  const [pDet, setPDet] = useState(null);
+  const okRange = from && to && from <= to;
+  const pickP = (k) => { setPk(k); setRange(periodRange(s, k)); };
+  const mg = useMemo(() => (okRange ? GA.management(s, from, to) : null), [s, from, to]);
+  const pc = useMemo(() => (okRange ? GA.projectCost(s, from, to) : null), [s, from, to]);
+  const bv = useMemo(() => (okRange ? GA.budgetVsActual(s, from, to) : null), [s, from, to]);
+  const cu = useMemo(() => (okRange ? GA.custody(s, from, to) : null), [s, from, to]);
+  const period = sd(from) + ' — ' + sd(to);
+  const demo = !(s.meta && s.meta.demo === false);
+  const openSrc = (k) => (k === 'unallocated' ? setSrc(GA.explainUnallocated(s, from, to)) : openModal('source', { k, from, to }));
+
+  /* ----- محتوى التصدير والطباعة لكل تبويب ----- */
+  const projSheet = () => ({ name: 'تكلفة المشاريع', head: ['المشروع', 'الإيراد المعتمد (صافي قبل الضريبة)', 'المحصّل نقداً في الفترة', 'المصروفات المباشرة', 'منها رواتب مباشرة', 'نتيجة المساهمة', 'هامش المساهمة %', 'حالة الدقة', 'حدود الدقة'],
+    rows: pc.projects.map((p) => [p.code + ' — ' + p.name, p.revenue, p.collected, p.direct, p.directSalary, p.contribution, p.margin, MARGIN_L[p.marginStatus][1], p.limits.join(' | ')]),
+    total: [null, pc.totals.revenue, G.sum(pc.projects, (p) => p.collected), pc.totals.direct, G.sum(pc.projects, (p) => p.directSalary), pc.totals.contribution, null, null, null], pct: [6], notes: [MARGIN_NOTE] });
+  const unSheet = () => ({ name: 'غير الموزعة حسب التصنيف', head: ['التصنيف', 'المبلغ', 'رواتب وأجور؟'], rows: Object.entries(pc.unallocated.byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, GA.isSalaryCat(k) ? 'نعم' : '']), total: [null, pc.unallocated.total, null],
+    notes: ['هذه المصروفات غير مربوطة بأي مشروع ولم تُوزَّع على المشاريع. توزيعها يتطلب سياسة توزيع يعتمدها المالك.'] });
+  const unRowsSheet = () => ({ name: 'غير الموزعة — العمليات', head: ['المرجع', 'التاريخ', 'البيان', 'التصنيف', 'المبلغ'], rows: pc.unallocated.rows.map((r) => [r.ref, r.date, r.desc, r.cat, r.amount]), total: [null, null, null, null, pc.unallocated.total] });
+  const recSheet = () => ({ name: 'المطابقة', head: ['البند', 'المبلغ'], rows: [['مجموع نتائج المساهمة للمشاريع', pc.totals.contribution], ['إيراد غير مرتبط بمشروع', pc.totals.revenueNoProject], ['إيرادات أخرى (زيادة نقدية)', pc.totals.otherIncome], ['ناقص: المصروفات غير الموزعة', -pc.totals.unallocated], ['= الربح التشغيلي حسب هذا التقرير', pc.totals.opProfit], ['الربح التشغيلي في قائمة الدخل (المحرك)', pc.pnl.opProfit]],
+    notes: [pc.reconciled.all ? 'التقرير مطابق لقائمة الدخل في الفترة (الإيرادات والمصروفات والربح التشغيلي).' : 'تنبيه: التقرير لا يطابق قائمة الدخل.'] });
+  const bProjSheet = () => ({ name: 'الميزانية حسب المشروع', head: ['المشروع', 'ميزانية التكاليف', 'الفعلي حتى ' + to + ' (تشغيلي + رأسمالي)', 'فعلي الفترة', 'الانحراف (الميزانية − الفعلي)', 'نسبة الاستهلاك %', 'نسبة المدة المنقضية %', 'نسبة التجاوز %', 'طلبات معلقة غير محتسبة', 'الحالة (من الفعلي)', 'مؤشر السرعة (تقديري)'],
+    rows: bv.byProject.map((p) => [p.code + ' — ' + p.name, p.budget == null ? 'غير محددة' : p.budget, p.actual, p.periodActual, p.variance == null ? '—' : p.variance, p.used, p.elapsed, p.budget == null ? null : p.overrunPct, p.pending, BUD_L[p.status][1], p.paceAhead ? PACE_TXT : '']),
+    total: [null, bv.totals.budget, bv.totals.actual, G.sum(bv.byProject, (p) => p.periodActual), bv.totals.variance, bv.totals.used, null, bv.totals.overrunPct, null, null, null], pct: [5, 6, 7], est: [11],
+    notes: ['الميزانية هي ميزانية التكاليف المسجلة في المشروع لكامل مدته. الإجماليات تشمل المشاريع ذات الميزانية فقط.', 'الحالة والتجاوز يُحسبان من الفعلي مقابل الميزانية الكاملة فقط. مؤشر السرعة تقديري للمعلومة ولا يُعد تجاوزاً.', bv.totals.noBudgetCount ? 'مشاريع بلا ميزانية: ' + bv.totals.noBudgetCount + ' بإنفاق ' + money(bv.totals.noBudgetActual) + ' ر.س.' : ''] });
+  const bCatSheet = () => ({ name: 'حسب التصنيف', head: ['التصنيف', 'الميزانية', 'الفعلي التشغيلي', 'منه مربوط بمشاريع', 'منه غير موزع', 'مشتريات رأسمالية', 'النسبة من التشغيلي %'],
+    rows: bv.byCategory.map((c) => [c.category, 'غير محددة', c.opex, c.allocated, c.unallocated, c.capex, c.share]), total: [null, null, bv.categoryTotals.opex, bv.categoryTotals.allocated, bv.categoryTotals.unallocated, bv.categoryTotals.capex, null], pct: [6],
+    notes: ['لا يخزن النظام ميزانيات للتصنيفات، فلا يُعرض انحراف لها ولا تُفترض ميزانية. إضافتها تحتاج موافقة المالك في مرحلة لاحقة.'] });
+  const bMonSheet = () => ({ name: 'حسب الشهر', head: ['الشهر', 'الميزانية المرحلية (تقديري)', 'الفعلي للمشاريع ذات الميزانية (فعلي)', 'الفرق عن التقدير (تقديري)', 'فوق التقدير (تقديري)', 'مشاريع بلا ميزانية (فعلي)', 'مصروفات غير موزعة (فعلي)', 'إجمالي التشغيلي (فعلي)', 'رأسمالي (فعلي)'],
+    rows: bv.byMonth.map((m) => [anaMonth(m.key), m.phasedBudget, m.projectActual, m.estDiff, m.aboveEstimate, m.otherProjects, m.unallocated, m.opex, m.capex]),
+    total: [null, bv.monthTotals.phasedBudget, bv.monthTotals.projectActual, bv.monthTotals.estDiff, bv.monthTotals.aboveEstimate, bv.monthTotals.otherProjects, bv.monthTotals.unallocated, bv.monthTotals.opex, bv.monthTotals.capex],
+    est: [1, 3, 4], notes: ['الأعمدة المعلّمة «تقديري» مبنية على توزيع زمني متساوٍ لميزانية كل مشروع على أيام مدته، لأن النظام لا يخزن ميزانية شهرية. الفرق عنها ليس انحرافاً ولا تجاوزاً مثبتاً، ولا يُبنى عليه حكم بتجاوز الميزانية.', 'الأعمدة المعلّمة «فعلي» مسجلة في القيود.', bv.unphased.length ? 'مشاريع لم تُوزَّع ميزانيتها زمنياً لنقص تاريخ البداية أو النهاية: ' + bv.unphased.join('، ') : ''] });
+  const cAccSheet = () => ({ name: 'حسابات العهدة', head: ['الحساب', 'رصيد أول الفترة', 'تمويل وارد', 'مرتجع من العهدة', 'صرف بمستندات معتمدة', 'حركات أخرى', 'الرصيد آخر الفترة', 'مطابق للأرصدة', 'طلبات معلقة', 'الرصيد بعد المعلقة (تقديري)'],
+    rows: cu.accounts.map((a) => [a.name, a.opening, a.funded, a.returned, a.spent, a.other, a.closing, a.reconciled ? 'نعم' : 'لا', a.pendingAmt, a.afterPending]),
+    total: [null, G.sum(cu.accounts, (a) => a.opening), cu.totals.funded, cu.totals.returned, cu.totals.spent, G.sum(cu.accounts, (a) => a.other), cu.totals.closing, null, cu.totals.pendingAmt, cu.totals.afterPending], est: [9],
+    notes: ['الرصيد آخر الفترة = ما لدى الفنيين من عهدة لم يُسوَّ بمستندات معتمدة. الطلب المعلّق لا يُخصم حتى يُعتمد.'] });
+  const cTechSheet = () => ({ name: 'استهلاك الفنيين', head: ['الفني', 'عدد الطلبات', 'معتمدة', 'معلقة', 'مرفوضة', 'إجمالي المعتمد', 'صُرف من العهدة', 'صُرف من حسابات أخرى', 'معتمد غير مسدد', 'معلق (غير محتسب)', 'أقدم طلب معلق (يوم)', 'العهدة المستلمة', 'غير المسوّى'],
+    rows: cu.technicians.map((t) => [t.name, t.requests, t.approvedCount, t.pendingCount, t.rejectedCount, t.approvedAmt, t.paidFromCustody, t.paidOtherAccounts, t.approvedUnpaid, t.pendingAmt, t.oldestPendingDays == null ? '—' : t.oldestPendingDays, UNPROVEN, UNPROVEN]),
+    total: [null, cu.totals.requests, null, null, null, cu.totals.approvedAmt, cu.totals.techPaidFromCustody, G.sum(cu.technicians, (t) => t.paidOtherAccounts), G.sum(cu.technicians, (t) => t.approvedUnpaid), cu.totals.pendingReqAmt, null, null, null], int: [1, 2, 3, 4, 10], notes: [cu.perTechNote, cu.perTechFutureNote] });
+  const exportSets = () => {
+    if (tab === 'projects') return ['تقرير تكلفة المشاريع', [projSheet(), unSheet(), unRowsSheet(), recSheet()]];
+    if (tab === 'budget') return ['تقرير الميزانية مقابل الفعلي', [bProjSheet(), bCatSheet(), bMonSheet()]];
+    if (tab === 'custody') return ['تقرير العهد والاستهلاك', [cAccSheet(), cTechSheet()].concat(cu.unattributed.length ? [{ name: 'صرف عهدة غير منسوب', head: ['المرجع', 'التاريخ', 'البيان', 'المبلغ'], rows: cu.unattributed.map((r) => [r.ref, r.date, r.desc, r.amount]), total: [null, null, null, cu.totals.unattributed] }] : [])];
+    return ['لوحة التحليل المالي للإدارة', [{ name: 'المؤشرات', head: ['المؤشر', 'القيمة', 'مطابق لمصدره', 'ملاحظة'], rows: mg.cards.map((c) => [c.label, c.value, c.reconciled ? 'نعم' : 'لا', c.note]), notes: mg.quality.map((q) => q.text) },
+      { name: 'مؤشرات المشاريع', head: ['المشروع', 'الإيراد', 'المصروفات المباشرة', 'نتيجة المساهمة', 'هامش المساهمة %', 'حالة الهامش', 'استهلاك الميزانية %', 'المدة المنقضية %'], rows: mg.projects.map((p) => [p.code + ' — ' + p.name, p.revenue, p.direct, p.contribution, p.margin, MARGIN_L[p.marginStatus][1], p.budgetUsed, p.elapsed]), pct: [4, 6, 7], notes: [MARGIN_NOTE] }]];
+  };
+  const doExcel = () => {
+    if (!window.XLSX) return toast('err', 'مكتبة Excel لم تُحمَّل. تحقق من الاتصال ثم أعد تحميل الصفحة.');
+    try { const [title, sheets] = exportSets(); saveFile(title.replace(/\s+/g, '-') + '-' + to + '.xlsx', anaXlsx(title, period, sheets, demo), toast); }
+    catch (e) { toast('err', 'تعذّر إنشاء ملف Excel: ' + e.message); }
+  };
+  const doPrint = () => {
+    const [title, sheets] = exportSets();
+    const rows = tab === 'overview' ? [] : tab === 'projects' ? [['الإيرادات المعتمدة', pc.totals.revenue], ['المصروفات المباشرة للمشاريع', pc.totals.direct], ['المصروفات غير الموزعة', pc.totals.unallocated], ['الربح التشغيلي', pc.totals.opProfit]]
+      : tab === 'budget' ? [['إجمالي الميزانيات', bv.totals.budget], ['الفعلي حتى ' + sd(to), bv.totals.actual], ['إجمالي الانحراف', bv.totals.variance], ['عدد المشاريع المتجاوزة', String(bv.totals.overrunCount)]]
+        : [['رصيد العهد آخر الفترة', cu.totals.closing], ['صُرف من العهدة في الفترة', cu.totals.spent], ['طلبات معلقة غير محتسبة', cu.totals.pendingAmt]];
+    setDoc({ title, period, date: today(), demo, rows, sections: sheets });
+  };
+
+  const body = !okRange ? html`<${Callout} kind="warn">حدد فترة صحيحة: تاريخ البداية قبل تاريخ النهاية.<//>`
+    : tab === 'overview' ? html`<${AnaOverview} mg=${mg} openSrc=${openSrc} go=${go} setTab=${setTab} />`
+      : tab === 'projects' ? html`<${AnaProjects} pc=${pc} openSrc=${openSrc} onRow=${setPDet} />`
+        : tab === 'budget' ? html`<${AnaBudget} bv=${bv} view=${bView} setView=${setBView} to=${to} />`
+          : html`<${AnaCustody} cu=${cu} />`;
+  return html`<${Fragment}>
+    <${PageIntro} text="تقارير إدارية للقراءة فقط: مشتقة من القيود والحركات القائمة دون إنشاء أي قيد أو تعديل أي رقم. انقر أي رقم لرؤية مصدره والعمليات التي كوّنته." />
+    <section className="panel ana-bar">
+      <div className="filters" style=${{ borderBottom: 0 }}>
+        <${Seg} label="الفترة" value=${pk} onChange=${pickP} options=${PERIODS} />
+        <label className="small">من <input type="date" value=${from} onInput=${(e) => { setPk(''); setRange([e.target.value, to]); }} /></label>
+        <label className="small">إلى <input type="date" value=${to} onInput=${(e) => { setPk(''); setRange([from, e.target.value]); }} /></label>
+        <span className="sp"></span>
+        ${okRange ? html`<button className="btn sm" onClick=${doPrint}><${Icon} n="doc" s=${15} />طباعة</button><button className="btn sm" onClick=${doExcel}><${Icon} n="download" s=${15} />تصدير Excel</button>` : null}
+      </div>
+      ${demo ? html`<div className="small muted" style=${{ padding: '0 16px 10px' }}>بيانات تجريبية.</div>` : null}
+    </section>
+    <${Tabs} value=${tab} onChange=${setTab} tabs=${ANA_TABS} />
+    ${body}
+    ${doc ? html`<${AnaDocModal} d=${doc} onClose=${() => setDoc(null)} />` : null}
+    ${src ? html`<${AnaSource} e=${src} onClose=${() => setSrc(null)} />` : null}
+    ${pDet ? html`<${AnaProjectModal} p=${pDet} onClose=${() => setPDet(null)} go=${go} />` : null}
+  <//>`;
+}
+
+function AnaOverview({ mg, openSrc, setTab }) {
+  return html`<${Fragment}>
+    <div className="st-grid sm ana-grid">${mg.cards.map((c) => html`<${AnaCard} key=${c.key} c=${c} onOpen=${() => openSrc(c.key)} />`)}</div>
+    <${Panel} title="حدود دقة الأرقام" sub="ما يجب معرفته قبل الاعتماد على هذه المؤشرات">
+      ${mg.quality.length ? html`<div className="stack" style=${{ gap: 8 }}>${mg.quality.map((q, i) => html`<${Callout} key=${i} kind=${q.sev === 'err' ? 'err' : q.sev === 'warn' ? 'warn' : 'info'}>${q.text}<//>`)}</div>` : html`<div className="small muted">لا توجد ملاحظات على اكتمال البيانات في الفترة.</div>`}
+    <//>
+    <${Panel} title="مؤشرات المشاريع" sub="هامش المساهمة مبدئي ما دامت توجد مصروفات غير موزعة" tight actions=${html`<button className="btn ghost sm" onClick=${() => setTab('projects')}>تقرير تكلفة المشاريع</button>`}>
+      <${Table} rows=${mg.projects} cols=${[
+        { key: 'name', label: 'المشروع', render: (p) => html`<span className="small"><span className="num">${p.code}</span> — ${p.name}</span>` },
+        { key: 'revenue', label: 'الإيراد', n: true, render: (p) => mCell(p.revenue) },
+        { key: 'direct', label: 'المصروفات المباشرة', n: true, render: (p) => mCell(p.direct) },
+        { key: 'contribution', label: 'نتيجة المساهمة', n: true, render: (p) => mCell(p.contribution) },
+        { key: 'margin', label: 'هامش المساهمة', n: true, render: (p) => html`<span className="num">${pctTxt(p.margin)}</span>` },
+        { key: 'marginStatus', label: 'حالة الهامش', render: (p) => html`<${StatusBadge} map=${MARGIN_L} k=${p.marginStatus} />` },
+        { key: 'budgetUsed', label: 'استهلاك الميزانية', n: true, render: (p) => html`<span className="num">${pctTxt(p.budgetUsed)}</span>` },
+        { key: 'elapsed', label: 'المدة المنقضية', n: true, render: (p) => html`<span className="num">${pctTxt(p.elapsed)}</span>` }]} />
+    <//>
+    <${Panel} title="العهد الميدانية" sub="كما في نهاية الفترة" actions=${html`<button className="btn ghost sm" onClick=${() => setTab('custody')}>تقرير العهد</button>`}>
+      <div className="calc-box">
+        <div className="kv"><span>رصيد العهد (لم يُسوَّ بمستندات)</span><${M} v=${mg.custody.closing} /></div>
+        <div className="kv"><span>طلبات معلقة غير محتسبة</span><${M} v=${mg.custody.pendingAmt} /></div>
+        <div className="kv tot"><span>الرصيد بعد الطلبات المعلقة (تقديري)</span><${M} v=${mg.custody.afterPending} /></div>
+      </div>
+    <//>
+  <//>`;
+}
+
+function AnaProjects({ pc, openSrc, onRow }) {
+  const un = pc.unallocated, T = pc.totals;
+  return html`<${Fragment}>
+    ${un.total > 0 ? html`<${Callout} kind="warn"><div><b>التكاليف غير مكتملة على مستوى المشاريع.</b> ${money(un.total)} ر.س من المصروفات التشغيلية في الفترة غير مربوطة بأي مشروع${un.salaries ? '، منها رواتب وأجور ' + money(un.salaries) + ' ر.س' : ''}. تُعرض أدناه كما هي ولم تُوزَّع. نسبة المصروفات المربوطة بمشاريع <${Pct} v=${T.allocatedShare} />.</div><//>` : null}
+    <${Panel} title="تكلفة المشاريع ونتيجتها" sub="انقر سطر المشروع لعرض تفاصيله وحدود دقته" tight>
+      <${Table} rows=${pc.projects} onRow=${onRow}
+        foot=${totRow([null, T.revenue, G.sum(pc.projects, (p) => p.collected), T.direct, G.sum(pc.projects, (p) => p.directSalary), T.contribution, '', ''])}
+        cols=${[
+          { key: 'name', label: 'المشروع', render: (p) => html`<span className="small"><span className="num">${p.code}</span> — ${p.name}</span>` },
+          { key: 'revenue', label: 'الإيراد المعتمد', n: true, render: (p) => mCell(p.revenue) },
+          { key: 'collected', label: 'المحصّل نقداً', n: true, render: (p) => mCell(p.collected) },
+          { key: 'direct', label: 'المصروفات المباشرة', n: true, render: (p) => mCell(p.direct) },
+          { key: 'directSalary', label: 'منها رواتب', n: true, render: (p) => mCell(p.directSalary) },
+          { key: 'contribution', label: 'نتيجة المساهمة', n: true, render: (p) => mCell(p.contribution) },
+          { key: 'margin', label: 'هامش المساهمة', n: true, render: (p) => html`<span className="num">${pctTxt(p.margin)}</span>` },
+          { key: 'marginStatus', label: 'حالة الدقة', render: (p) => html`<${StatusBadge} map=${MARGIN_L} k=${p.marginStatus} />` }]} />
+      <div className="panel-b"><div className="note">${MARGIN_NOTE}</div></div>
+    <//>
+    <${Panel} title="المصروفات غير الموزعة" sub="غير مربوطة بمشروع — لم تُوزَّع ولم تُخفَ" actions=${html`<button className="btn sm" onClick=${() => openSrc('unallocated')}>عرض العمليات المكوّنة</button>`}>
+      <div className="calc-box">
+        <div className="kv"><span>رواتب وأجور غير موزعة</span><${M} v=${un.salaries} /></div>
+        <div className="kv"><span>مصروفات تشغيلية أخرى غير موزعة</span><${M} v=${un.other - 0} /></div>
+        ${un.shortage ? html`<div className="kv"><span>عجز وفروقات نقدية</span><${M} v=${un.shortage} /></div>` : null}
+        <div className="kv tot"><span>الإجمالي</span><button type="button" className="num-link" onClick=${() => openSrc('unallocated')}><${M} v=${un.total} /></button></div>
+        ${un.capex ? html`<div className="kv"><span>مشتريات رأسمالية غير مربوطة بمشروع (خارج الربح، دون إهلاك)</span><${M} v=${un.capex} /></div>` : null}
+      </div>
+      <${Table} rows=${Object.entries(un.byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ id: k, k, v }))} empty=${html`<${Empty} icon="check" title="لا توجد مصروفات غير موزعة في الفترة" />`}
+        cols=${[{ key: 'k', label: 'التصنيف', render: (r) => html`<span className="small">${r.k} ${GA.isSalaryCat(r.k) ? html`<${Badge} c="warn">رواتب<//>` : null}</span>` }, { key: 'v', label: 'المبلغ', n: true, render: (r) => mCell(r.v) }]} />
+    <//>
+    <${Panel} title="المطابقة مع قائمة الدخل">
+      <div className="calc-box">
+        <div className="kv"><span>مجموع نتائج المساهمة للمشاريع</span><${M} v=${T.contribution} /></div>
+        ${T.revenueNoProject ? html`<div className="kv"><span>+ إيراد غير مرتبط بمشروع</span><${M} v=${T.revenueNoProject} /></div>` : null}
+        ${T.otherIncome ? html`<div className="kv"><span>+ إيرادات أخرى (زيادة نقدية)</span><${M} v=${T.otherIncome} /></div>` : null}
+        <div className="kv"><span>− المصروفات غير الموزعة</span><${M} v=${-T.unallocated} cls="neg" /></div>
+        <div className="kv tot"><span>= الربح التشغيلي حسب هذا التقرير</span><${M} v=${T.opProfit} /></div>
+        <div className="kv"><span>الربح التشغيلي في قائمة الدخل</span><button type="button" className="num-link" onClick=${() => openSrc('opProfit')}><${M} v=${pc.pnl.opProfit} /></button></div>
+        <div className="kv"><span>النتيجة</span>${pc.reconciled.all ? html`<${Badge} c="ok">مطابق: الإيرادات والمصروفات والربح<//>` : html`<${Badge} c="err">غير مطابق — راجع فحص سلامة المنصة<//>`}</div>
+      </div>
+    <//>
+  <//>`;
+}
+
+function AnaProjectModal({ p, onClose, go }) {
+  return html`<${Modal} title=${'تكلفة المشروع: ' + p.code + ' — ' + p.name} onClose=${onClose} footer=${html`<button className="btn" onClick=${() => { onClose(); go('projects'); }}>فتح المشاريع</button><button className="btn" onClick=${onClose}>إغلاق</button>`}>
+    <div className="calc-box">
+      <div className="kv"><span>الإيراد المعتمد قبل الاستقطاعات</span><${M} v=${p.grossRevenue} /></div>
+      ${p.deductions ? html`<div className="kv"><span>− استقطاعات العميل</span><${M} v=${-p.deductions} cls="neg" /></div>` : null}
+      <div className="kv"><span>= الإيراد المعتمد (صافي قبل الضريبة)</span><${M} v=${p.revenue} /></div>
+      <div className="kv"><span>− المصروفات المباشرة (${p.directDocs} مستند)</span><${M} v=${-p.direct} cls="neg" /></div>
+      <div className="kv tot"><span>= نتيجة المساهمة</span><${M} v=${p.contribution} /></div>
+      <div className="kv"><span>هامش المساهمة</span><span className="row" style=${{ gap: 6 }}><span className="num">${pctTxt(p.margin)}</span><${StatusBadge} map=${MARGIN_L} k=${p.marginStatus} /></span></div>
+      <div className="kv"><span>المحصّل نقداً في الفترة (للمعلومية)</span><${M} v=${p.collected} /></div>
+    </div>
+    ${Object.keys(p.directByCat).length ? html`<h3 className="sec-t">المصروفات المباشرة حسب التصنيف</h3><div className="calc-box">${Object.entries(p.directByCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => html`<div key=${k} className="kv"><span>${k}</span><${M} v=${v} /></div>`)}</div>` : null}
+    <h3 className="sec-t">حدود الدقة</h3>
+    ${p.limits.length ? html`<ul className="small" style=${{ lineHeight: 1.8, margin: 0, paddingInlineStart: 18 }}>${p.limits.map((l, i) => html`<li key=${i}>${l}</li>`)}</ul>` : html`<div className="small muted">لا توجد ملاحظات من البيانات المسجلة. الهامش لا يشمل الإهلاك.</div>`}
+  <//>`;
+}
+
+function AnaBudget({ bv, view, setView, to }) {
+  const T = bv.totals;
+  return html`<${Fragment}>
+    <div className="st-grid sm">
+      ${[['إجمالي ميزانيات المشاريع', T.budget], ['الفعلي حتى ' + sd(to), T.actual], ['إجمالي الانحراف (المتبقي)', T.variance], ['إجمالي مبالغ التجاوز', T.overrun]].map(([l, v]) => html`<article key=${l} className="st compact"><div className="st-h"><span className="st-l">${l}</span></div><div className="st-v" style=${{ cursor: 'default' }}><span className="num">${money(v)}</span>${SAR}</div></article>`)}
+    </div>
+    <div className="row" style=${{ gap: 10, flexWrap: 'wrap', margin: '12px 0' }}>
+      <${Seg} label="عرض" value=${view} onChange=${setView} options=${[['project', 'حسب المشروع'], ['category', 'حسب التصنيف'], ['month', 'حسب الشهر']]} />
+      <span className="small muted">مشاريع تجاوز فعليُّها ميزانيتها: <b className="num">${T.overrunCount}</b> · نسبة التجاوز الإجمالية: <b><${Pct} v=${T.overrunPct} /></b> · نسبة الاستهلاك: <b><${Pct} v=${T.used} /></b></span>
+    </div>
+    ${view === 'project' ? html`<${Panel} title="الميزانية مقابل الفعلي — حسب المشروع" sub="ميزانية التكاليف لكامل مدة المشروع مقابل الإنفاق التشغيلي والرأسمالي حتى نهاية الفترة" tight>
+      <${Table} rows=${bv.byProject} foot=${totRow([null, T.budget, T.actual, G.sum(bv.byProject, (p) => p.periodActual), T.variance, pctTxt(T.used), '', pctTxt(T.overrunPct), ''])} cols=${[
+        { key: 'name', label: 'المشروع', render: (p) => html`<span className="small"><span className="num">${p.code}</span> — ${p.name}</span>` },
+        { key: 'budget', label: 'الميزانية', n: true, render: (p) => (p.budget == null ? html`<span className="small muted">غير محددة</span>` : mCell(p.budget)) },
+        { key: 'actual', label: 'الفعلي حتى التاريخ', n: true, render: (p) => mCell(p.actual) },
+        { key: 'periodActual', label: 'فعلي الفترة', n: true, render: (p) => mCell(p.periodActual) },
+        { key: 'variance', label: 'الانحراف', n: true, render: (p) => (p.variance == null ? '—' : mCell(p.variance)) },
+        { key: 'used', label: 'الاستهلاك', n: true, render: (p) => html`<span className="num">${pctTxt(p.used)}</span>` },
+        { key: 'elapsed', label: 'المدة المنقضية', n: true, render: (p) => html`<span className="num">${pctTxt(p.elapsed)}</span>` },
+        { key: 'overrunPct', label: 'نسبة التجاوز', n: true, render: (p) => html`<span className=${'num' + (p.overrunPct > 0 ? ' neg' : '')}>${p.budget == null ? '—' : pctTxt(p.overrunPct)}</span>` },
+        { key: 'status', label: 'الحالة (من الفعلي)', render: (p) => html`<${StatusBadge} map=${BUD_L} k=${p.status} />` },
+        { key: 'paceAhead', label: html`<${EstHead} t="مؤشر السرعة" />`, nosort: true, cls: () => 'ana-est', render: (p) => (p.paceAhead ? html`<span className="small" title=${PACE_TIP}>أسرع من المدة</span>` : html`<span className="small muted">—</span>`) }]} />
+      <div className="panel-b"><div className="note">الانحراف = الميزانية − الفعلي (سالب يعني تجاوزاً). الحالة والتجاوز يُحسبان من الفعلي مقابل الميزانية الكاملة للمشروع فقط. «مؤشر السرعة» تقديري يفترض إنفاقاً متساوياً على مدة المشروع، وهو للمعلومة ولا يُعد تجاوزاً. الطلبات المعلقة غير محتسبة في الفعلي${G.sum(bv.byProject, (p) => p.pending) ? ' (مجموعها ' + money(G.sum(bv.byProject, (p) => p.pending)) + ' ر.س)' : ''}. ${T.noBudgetCount ? 'مشاريع بلا ميزانية: ' + T.noBudgetCount + ' — خارج الإجماليات.' : ''}</div></div>
+    <//>` : null}
+    ${view === 'category' ? html`<${Fragment}><${Callout} kind="info">النظام لا يخزن ميزانيات للتصنيفات، لذلك يُعرض الفعلي فقط دون انحراف، ولا تُفترض أي ميزانية. إضافة ميزانية للتصنيفات تحتاج موافقتك في مرحلة لاحقة.<//>
+      <${Panel} title="الفعلي حسب التصنيف" sub="مصروفات الفترة: المربوط بمشاريع وغير الموزع، والرأسمالي منفصلاً" tight>
+        <${Table} rows=${bv.byCategory.map((c) => Object.assign({ id: c.category }, c))} empty=${html`<${Empty} title="لا توجد مصروفات في الفترة" />`}
+          foot=${totRow([null, 'غير محددة', bv.categoryTotals.opex, bv.categoryTotals.allocated, bv.categoryTotals.unallocated, bv.categoryTotals.capex, ''])} cols=${[
+          { key: 'category', label: 'التصنيف', render: (c) => html`<span className="small">${c.category} ${c.salary ? html`<${Badge} c="warn">رواتب<//>` : null}</span>` },
+          { key: 'budget', label: 'الميزانية', render: () => html`<span className="small muted">غير محددة</span>` },
+          { key: 'opex', label: 'الفعلي التشغيلي', n: true, render: (c) => mCell(c.opex) },
+          { key: 'allocated', label: 'مربوط بمشاريع', n: true, render: (c) => mCell(c.allocated) },
+          { key: 'unallocated', label: 'غير موزع', n: true, render: (c) => mCell(c.unallocated) },
+          { key: 'capex', label: 'رأسمالي', n: true, render: (c) => mCell(c.capex) },
+          { key: 'share', label: 'من التشغيلي', n: true, render: (c) => html`<span className="num">${pctTxt(c.share)}</span>` }]} />
+      <//><//>` : null}
+    ${view === 'month' ? html`<${Fragment}><${Callout} kind="info"><b>توزيع الميزانية على الأشهر تقديري</b>: النظام لا يخزن ميزانية شهرية، فوُزعت ميزانية كل مشروع على أيام مدته بالتساوي. الفرق بين الفعلي وهذا التقدير للمعلومة فقط، وليس انحرافاً ولا تجاوزاً للميزانية. التجاوز الفعلي يظهر في عرض «حسب المشروع». المصروفات غير الموزعة في عمود مستقل.${bv.trimmed ? ' لم تُعرض الأشهر السابقة لأول حركة (' + (bv.trimmed === 1 ? 'شهر واحد' : bv.trimmed === 2 ? 'شهران' : bv.trimmed <= 10 ? bv.trimmed + ' أشهر' : bv.trimmed + ' شهراً') + ') لأنها بلا أرقام.' : ''}${bv.unphased.length ? ' مشاريع لم تُوزَّع ميزانيتها لنقص التواريخ: ' + bv.unphased.join('، ') + '.' : ''}<//>
+      <${Panel} title="الميزانية مقابل الفعلي — حسب الشهر" tight>
+        <${ActLegend} />
+        <${Table} rows=${bv.byMonth.map((m) => Object.assign({ id: m.key }, m))} foot=${totRow([null, bv.monthTotals.phasedBudget, bv.monthTotals.projectActual, bv.monthTotals.estDiff, bv.monthTotals.aboveEstimate, bv.monthTotals.otherProjects, bv.monthTotals.unallocated, bv.monthTotals.opex, bv.monthTotals.capex], [1, 3, 4])} cols=${[
+          { key: 'key', label: 'الشهر', render: (m) => html`<span className="small">${anaMonth(m.key)}</span>` },
+          { key: 'phasedBudget', label: html`<${EstHead} t="الميزانية المرحلية" />`, n: true, cls: () => 'ana-est', render: (m) => html`<${M} v=${m.phasedBudget} />` },
+          { key: 'projectActual', label: 'فعلي المشاريع ذات الميزانية', n: true, render: (m) => mCell(m.projectActual) },
+          { key: 'estDiff', label: html`<${EstHead} t="الفرق عن التقدير" />`, n: true, cls: () => 'ana-est', render: (m) => html`<${M} v=${m.estDiff} />` },
+          { key: 'aboveEstimate', label: html`<${EstHead} t="فوق التقدير" />`, n: true, cls: () => 'ana-est', render: (m) => html`<${M} v=${m.aboveEstimate} />` },
+          { key: 'otherProjects', label: 'مشاريع بلا ميزانية', n: true, render: (m) => mCell(m.otherProjects) },
+          { key: 'unallocated', label: 'غير موزعة', n: true, render: (m) => mCell(m.unallocated) },
+          { key: 'opex', label: 'إجمالي التشغيلي', n: true, render: (m) => mCell(m.opex) },
+          { key: 'capex', label: 'رأسمالي', n: true, render: (m) => mCell(m.capex) }]} />
+      <//><//>` : null}
+  <//>`;
+}
+
+function AnaCustody({ cu }) {
+  const T = cu.totals;
+  return html`<${Fragment}>
+    <${Callout} kind="info"><div>يُحتسب <b>الصرف من العهدة</b> فقط عند وجود سند صرف معتمد من حساب عهدة. الطلب المعلّق لا يُعد عهدة مستلمة ولا مصروفاً مدفوعاً، والمعتمد غير المسدد التزام على المؤسسة وليس صرفاً من العهدة. تُعرض هنا الأرقام القابلة للإثبات فقط.</div><//>
+    <${Panel} title="حسابات العهدة" sub="الحركة في الفترة والرصيد في نهايتها" tight>
+      <${Table} rows=${cu.accounts} empty=${html`<${Empty} title="لا يوجد حساب من نوع «عهدة ميدانية»">أضفه من «الحسابات النقدية والبنكية».<//>`}
+        foot=${cu.accounts.length > 1 ? totRow([null, G.sum(cu.accounts, (a) => a.opening), T.funded, T.returned, T.spent, T.closing, '', T.pendingAmt, T.afterPending], [8]) : null} cols=${[
+        { key: 'name', label: 'الحساب', render: (a) => html`<span className="small">${a.name}</span>` },
+        { key: 'opening', label: 'رصيد أول الفترة', n: true, render: (a) => mCell(a.opening) },
+        { key: 'funded', label: 'تمويل وارد', n: true, render: (a) => mCell(a.funded) },
+        { key: 'returned', label: 'مرتجع', n: true, render: (a) => mCell(a.returned) },
+        { key: 'spent', label: 'صرف بمستندات معتمدة', n: true, render: (a) => mCell(a.spent) },
+        { key: 'closing', label: 'الرصيد آخر الفترة', n: true, render: (a) => mCell(a.closing) },
+        { key: 'reconciled', label: 'المطابقة', render: (a) => (a.reconciled ? html`<${Badge} c="ok">مطابق للأرصدة<//>` : html`<${Badge} c="err">غير مطابق<//>`) },
+        { key: 'pendingAmt', label: 'طلبات معلقة', n: true, render: (a) => mCell(a.pendingAmt) },
+        { key: 'afterPending', label: html`<${EstHead} t="الرصيد لو اعتُمدت المعلقة" />`, n: true, cls: () => 'ana-est', render: (a) => html`<${M} v=${a.afterPending} />` }]} />
+    <//>
+    <${Panel} title="استهلاك كل فني" sub="طلبات الفترة حسب تاريخ المصروف، والصرف حسب تاريخ سند الصرف" tight>
+      <${Table} rows=${cu.technicians} empty=${html`<${Empty} title="لا يوجد فنيون مسجلون" />`}
+        foot=${totRow([null, String(T.requests), '', T.approvedAmt, T.techPaidFromCustody, G.sum(cu.technicians, (t) => t.paidOtherAccounts), G.sum(cu.technicians, (t) => t.approvedUnpaid), T.pendingReqAmt, '', ''])} cols=${[
+        { key: 'name', label: 'الفني', render: (t) => html`<span className="small">${t.name}</span>` },
+        { key: 'requests', label: 'الطلبات', n: true, render: (t) => html`<span className="num">${t.requests}</span>` },
+        { key: 'approvedCount', label: 'معتمدة / معلقة / مرفوضة', n: true, render: (t) => html`<span className="num small">${t.approvedCount} / ${t.pendingCount} / ${t.rejectedCount}</span>` },
+        { key: 'approvedAmt', label: 'إجمالي المعتمد', n: true, render: (t) => mCell(t.approvedAmt) },
+        { key: 'paidFromCustody', label: 'صُرف من العهدة', n: true, render: (t) => mCell(t.paidFromCustody) },
+        { key: 'paidOtherAccounts', label: 'صُرف من حسابات أخرى', n: true, render: (t) => mCell(t.paidOtherAccounts) },
+        { key: 'approvedUnpaid', label: 'معتمد غير مسدد', n: true, render: (t) => mCell(t.approvedUnpaid) },
+        { key: 'pendingAmt', label: 'معلق (غير محتسب)', n: true, render: (t) => mCell(t.pendingAmt) },
+        { key: 'oldestPendingDays', label: 'أقدم معلق', n: true, render: (t) => (t.oldestPendingDays == null ? '—' : html`<span className="num">${t.oldestPendingDays}</span> يوم`) },
+        { key: 'received', label: 'العهدة المستلمة / غير المسوّى', nosort: true, render: () => html`<span className="small muted">${UNPROVEN}</span>` }]} />
+      <div className="panel-b"><${Callout} kind="info"><div><b>لماذا لا تظهر العهدة المستلمة والرصيد الشخصي لكل فني؟</b> ${cu.perTechNote}</div><div style=${{ marginTop: 6 }}>${cu.perTechFutureNote}</div><//></div>
+    <//>
+    ${cu.unattributed.length ? html`<${Panel} title="صرف من العهدة غير منسوب لفني" sub="سندات صرف من حساب العهدة لفواتير لم يرسلها فني" tight>
+      <${Table} rows=${cu.unattributed.map((r, i) => Object.assign({ id: i }, r))} cols=${[{ key: 'ref', label: 'المرجع', render: (r) => html`<span className="num small">${r.ref}</span>` }, { key: 'date', label: 'التاريخ', render: (r) => html`<span className="num small">${sd(r.date)}</span>` }, { key: 'desc', label: 'البيان', render: (r) => html`<span className="small">${r.desc}</span>` }, { key: 'amount', label: 'المبلغ', n: true, render: (r) => mCell(r.amount) }]} />
+    <//>` : null}
+    <${Panel} title="المطابقة">
+      <div className="calc-box">
+        <div className="kv"><span>الصرف من العهدة في الفترة</span><${M} v=${T.spent} /></div>
+        <div className="kv"><span>المنسوب إلى الفنيين</span><${M} v=${T.techPaidFromCustody} /></div>
+        <div className="kv"><span>غير المنسوب</span><${M} v=${T.unattributed} /></div>
+        <div className="kv"><span>النتيجة</span>${T.spendReconciled && T.balanceReconciled ? html`<${Badge} c="ok">مطابق: الصرف والأرصدة<//>` : html`<${Badge} c="err">غير مطابق<//>`}</div>
+      </div>
+    <//>
+  <//>`;
+}
+
+/* ============================================================
    GRID X — بوابة الفني الميداني + هيكل التطبيق
    ============================================================ */
 const ROLES = { manager: 'المدير العام', accountant: 'المحاسب', partner: 'لوحة الشركاء', technician: 'الفني الميداني' };
@@ -9135,6 +9985,8 @@ const NAV = [
   ['liabilities', 'الالتزامات والمستحقات', Liabilities, R_MAP, 'partnersG'],
   ['distributions', 'الأرباح والتوزيعات', Distributions, R_MAP, 'partnersG'],
   ['reports', 'التقارير الأساسية', Reports, R_MAP, 'reportsG'],
+  // v26 (المرحلة صفر): التحليل المالي للإدارة — قراءة فقط
+  ['analytics', 'التحليل المالي للإدارة', Analytics, R_MA, 'reportsG'],
   ['review', 'مراجعة وفحص', Reports, R_MA, 'reportsG', { focus: 'cat:review' }],
   ['tools', 'أدوات متقدمة', Reports, R_MA, 'reportsG', { focus: 'cat:tools' }],
   // روابط قديمة تبقى تعمل (من التنبيهات ونوافذ المصدر) لكنها لا تظهر في القائمة: تفتح المكان الجديد داخل التقارير
@@ -9144,11 +9996,30 @@ const NAV = [
   ['settings', 'الإعدادات', Settings, R_M, 'settingsG'],
   ['data', 'البيانات: استيراد ونسخ احتياطي', Settings, R_MA, 'settingsG', { focus: 'tab:data' }]
 ];
+/* v25 (2 ديسمبر 2026): قائمة جانبية مسطحة بمستوى واحد بدل المجموعات والصفحات الفرعية.
+   الصفحات ومفاتيحها وصلاحياتها في NAV كما هي؛ هذا ترتيب عرض فقط. الأعطال والمراجعة والأدوات والتنبيهات
+   تبقى روابط تعمل وتفتح داخل صفحتها الأم (المشاريع، التقارير، اللوحة). */
+const SIDE = [
+  [null, ['dashboard']],
+  ['العمليات', ['projects', 'extracts', 'expenses', 'accounts']],
+  ['الشركاء', ['partners', 'loans', 'liabilities', 'distributions']],
+  ['الموارد', ['technicians', 'vehicles']],
+  [null, ['analytics', 'reports', 'settings', 'data']]
+];
+const SHORT = { dashboard: 'لوحة التحكم', projects: 'المشاريع والمهام', extracts: 'المستخلصات', expenses: 'المصروفات', accounts: 'الحسابات', partners: 'الشركاء', loans: 'القروض والسلف', liabilities: 'الالتزامات', distributions: 'الأرباح والتوزيعات', technicians: 'العمالة', vehicles: 'المركبة', analytics: 'التحليل المالي', reports: 'التقارير', settings: 'الإعدادات', data: 'البيانات' };
+const SIDE_IC = { dashboard: 'dashboard', projects: 'projects', extracts: 'extracts', expenses: 'expenses', accounts: 'wallet', partners: 'partners', loans: 'transfer', liabilities: 'liabilities', distributions: 'distributions', technicians: 'technicians', vehicles: 'vehicles', analytics: 'distributions', reports: 'reports', settings: 'settings', data: 'copy' };
+const SIDE_OF = { alerts: 'dashboard', faults: 'projects', review: 'reports', tools: 'reports', acceptance: 'reports', health: 'reports', advanced: 'reports', data: 'settings' };
+// عناصر القائمة لكل دور: «البيانات» تظهر وحدها للمحاسب لأن الإعدادات للمدير فقط وتضمّها
+function sideFor(role) {
+  const ok = (k) => NAV.some((n) => n[0] === k && n[3].includes(role));
+  return SIDE.map(([sec, keys]) => [sec, keys.filter((k) => ok(k) && !(k === 'data' && ok('settings')))]).filter((x) => x[1].length);
+}
+const sideActive = (page, role) => { const items = [].concat(...sideFor(role).map((x) => x[1])); if (items.includes(page)) return page; const p = SIDE_OF[page]; return p && items.includes(p) ? p : SIDE_OF[p] || p; };
 const navFor = (role) => NAV.filter((n) => n[3].includes(role) && !n[6]);
 const routeFor = (role) => NAV.filter((n) => n[3].includes(role));
 const groupOf = (k) => (NAV.find((n) => n[0] === k) || [])[4];
 // نسخة للقراءة فقط تستخدمها اختبارات الواجهة للتحقق من الوصول إلى كل الصفحات
-window.GXNav = { groups: GROUPS.map((g) => g.slice()), pagesFor: (role) => navFor(role).map((n) => [n[0], n[1], n[4]]) };
+window.GXNav = { groups: GROUPS.map((g) => g.slice()), pagesFor: (role) => navFor(role).map((n) => [n[0], n[1], n[4]]), sideFor: (role) => sideFor(role).map((x) => [x[0], x[1].slice()]) };
 
 /* ======================= بوابة الفني الميداني ======================= */
 function TechPortal() {
@@ -9535,15 +10406,10 @@ function App() {
       <aside className=${'side' + (collapsed ? ' collapsed' : '') + (mobOpen ? ' open' : '')} aria-label="القائمة الرئيسية">
         <div className="brand"><${BrandMark} s=${36} /><div className="brand-txt"><span className="wordmark">GRIDX</span><span>جريد اكس — التشغيل والمالية</span></div></div>
         <nav className="nav">
-          ${GROUPS.filter((g) => allowed.some((n) => n[4] === g[0])).map(([gk, gl, gic]) => {
-            const items = allowed.filter((n) => n[4] === gk);
-            const open = cur[4] === gk;
-            const badge = gk === 'home' && alertsN && allowed.some((n) => n[0] === 'alerts') ? alertsN : null;
-            return html`<div key=${gk} className=${'nav-grp' + (open ? ' open' : '')}>
-              <button className=${'grp' + (open ? ' on' : '')} onClick=${() => go(items[0][0])} title=${collapsed ? gl : undefined} aria-label=${collapsed ? gl : undefined} aria-expanded=${open}><${Icon} n=${gic} s=${18} /><span className="nav-l">${gl}</span>${badge ? html`<span className="nav-badge">${badge}</span>` : null}</button>
-              ${open && !collapsed && items.length > 1 ? html`<div className="nav-sub">${items.map(([k, l]) => html`<button key=${k} className=${page === k ? 'on' : ''} aria-current=${page === k ? 'page' : undefined} onClick=${() => go(k)}><span className="nav-l">${l}</span>${k === 'alerts' && alertsN ? html`<span className="nav-badge">${alertsN}</span>` : null}</button>`)}</div>` : null}
-            </div>`;
-          })}
+          ${sideFor(role).map(([sec, keys], si) => html`<${Fragment} key=${'s' + si}>
+            ${sec ? html`<div className="nav-sec">${sec}</div>` : si ? html`<div className="nav-sep" aria-hidden="true"></div>` : null}
+            ${keys.map((k) => { const on = sideActive(page, role) === k; const lb = SHORT[k]; return html`<button key=${k} className=${on ? 'on' : ''} aria-current=${on ? 'page' : undefined} onClick=${() => { go(k); setMobOpen(false); }} title=${collapsed ? lb : undefined} aria-label=${collapsed ? lb : undefined}><${Icon} n=${SIDE_IC[k]} s=${18} /><span className="nav-l">${lb}</span></button>`; })}
+          <//>`)}
         </nav>
         <div className="side-foot">
           <div className="side-foot-txt">بيانات افتراضية · حفظ محلي في هذا المتصفح</div>
@@ -9553,7 +10419,7 @@ function App() {
       <div className="main">
         <header className="top">
           <button className="icon-btn mob-only" onClick=${() => setMobOpen(true)} aria-label="فتح القائمة" data-tip="فتح القائمة"><${Icon} n="menu" s=${18} /></button>
-          <div className="top-title"><div className="crumb"><b>GRID X</b><span>/</span><span>${ROLES[role]}</span><span>/</span><span>${curGroup[1]}</span></div><h1>${cur[1]}</h1></div>
+          <div className="top-title"><div className="crumb"><b>GRID X</b><span>/</span><span>${ROLES[role]}</span><span>/</span><span>${(sideFor(role).find((x) => x[1].includes(sideActive(page, role))) || [])[0] || SHORT[sideActive(page, role)] || curGroup[1]}</span></div><h1>${cur[1]}</h1></div>
           <div className="top-actions">
             <${QuickSearch} go=${go} />
             <span className=${'save-state' + (saved.ok ? '' : ' off')}><i className="tile"></i><span>${saved.ok ? 'محفوظ محلياً' + (saved.at ? ' ' + saved.at : '') : 'لم يُحفظ'}</span></span>
@@ -9565,7 +10431,6 @@ function App() {
         ${saveErr ? html`<${SaveAlert} e=${saveErr} toast=${toast} onClose=${saveErr.info ? () => setSaveErr(null) : null} />` : null}
         <div className="demo-bar" role="note"><${Icon} n="info" s=${15} /><span>${state.meta && state.meta.demo === false ? html`<b>بيانات فعلية — نموذج أولي:</b> البيانات محفوظة في هذا المتصفح فقط؛ صدّر نسخة احتياطية بانتظام من صفحة «استيراد ونسخ احتياطي». تبديل الأدوار محاكاة للواجهات وليس حماية حقيقية.` : html`<b>نموذج أولي تجريبي:</b> جميع الأسماء والمبالغ والمشاريع افتراضية. البيانات محفوظة في هذا المتصفح فقط، وتبديل الأدوار محاكاة للواجهات وليس نظام صلاحيات آمناً.`}${role === 'partner' ? ' واجهة الشركاء للاطلاع فقط.' : ''}</span></div>
         <main className="content" id="main" tabIndex="-1">
-          ${groupPages.length > 1 ? html`<nav className="subnav" aria-label=${'صفحات ' + curGroup[1]}>${groupPages.map(([k, l]) => html`<button key=${k} className=${page === k ? 'on' : ''} aria-current=${page === k ? 'page' : undefined} onClick=${() => go(k)}>${l}</button>`)}</nav>` : null}
           ${quick && quick.page === page ? html`<${QuickBanner} q=${quick} onAgain=${() => { const q = quick; setQuick(null); const ag = QUICK_REOPEN[q.p.quick]; if (ag) openModal(ag[0], ag[1]); else openModal(q.k, q.p); }} onLog=${() => { const q = quick; setQuick(null); go(q.p.quick === 'pay' ? 'expenses' : page, QUICK_LOG[q.p.quick] || null); }} onClose=${() => setQuick(null)} />` : null}
           <${Page} key=${page + nav.n} ...${pageProps} /></main>
         <${SiteFoot} />
