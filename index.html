@@ -2177,6 +2177,45 @@ table.tbl { font-size: 13px !important; }
 .pdf-last li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .pdf-frame { height: 60vh; } }
 
+/* v35.3: تحليل المصروفات حسب البند */
+.exp-ana { display: grid; gap: 16px; }
+.exp-head { display: flex; align-items: center; gap: 32px; padding: 20px 24px; flex-wrap: wrap; }
+.exp-total, .exp-top { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.exp-total b { font-size: 30px; font-weight: 600; letter-spacing: -.01em; color: var(--fg); }
+.exp-top b { font-size: 17px; font-weight: 600; }
+.exp-top { padding-inline-start: 32px; border-inline-start: 1px solid var(--line); }
+.exp-head .btn { margin-inline-start: auto; }
+.exp-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.exp-grid > .panel { margin: 0; }
+.exp-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.exp-bars li { display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.exp-cat { font-size: 13.5px; color: var(--fg); overflow-wrap: anywhere; }
+.exp-track { height: 22px; background: var(--surface-3); border-radius: 6px; overflow: hidden; display: block; }
+.exp-track i { display: block; height: 100%; background: #3B6FB6; border-radius: 6px; transform-origin: right; animation: bal-grow 560ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.exp-val { display: flex; gap: 10px; align-items: baseline; justify-content: flex-end; min-width: 150px; font-size: 13px; }
+.exp-val b { font-weight: 600; }
+.exp-pie { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.exp-donut { width: 210px; height: 210px; flex: none; }
+.exp-donut circle { transition: stroke-width var(--d-fast) ease; }
+.exp-dl { font-size: 9px; fill: var(--fg-3); font-family: var(--f-body); }
+.exp-dv { font-size: 13px; font-weight: 700; fill: var(--fg); font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+.exp-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; flex: 1; min-width: 200px; }
+.exp-legend li { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.exp-legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.exp-legend span { flex: 1; min-width: 0; }
+.exp-legend b { font-weight: 500; color: var(--fg-2); }
+:root[data-gx-theme="dark"] .exp-track i, :root[data-gx-theme="auto"][data-theme="dark"] .exp-track i { background: #5A8FD6; }
+@media (max-width: 1100px) { .exp-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .exp-head { gap: 16px; padding: 16px; } .exp-top { padding-inline-start: 0; border: 0; } .exp-head .btn { margin-inline-start: 0; }
+  .exp-total b { font-size: 26px; }
+  .exp-bars li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .exp-bars .exp-track { grid-column: 1 / -1; grid-row: 2; height: 14px; }
+  .exp-val { min-width: 0; }
+  .exp-donut { width: 180px; height: 180px; }
+}
+@media (prefers-reduced-motion: reduce) { .exp-track i { animation: none; } }
+
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -10153,14 +10192,15 @@ function DataImport() {
     { const es = window.GXImport.emptyState(s); es.log = [dataLog(role, 'بدء بيانات فعلية', 'تفريغ البيانات التجريبية وبدء مساحة فعلية')].concat(es.log || []); if (!setState(XC.carryLog(s, es))) return { ok: false }; } try { localStorage.removeItem(UNDO_KEY); } catch (e) {} setUndo(null); reset(); toast('ok', 'بدأت مساحة بيانات فعلية فارغة. الخطوة التالية: تنزيل القالب.'); return { ok: true };
   } });
   // النسخة الاحتياطية بصيغة v2: بصمة SHA-256 وأعداد السجلات تُفحص قبل أي استعادة
-  const exportBackup = async () => {
+  const exportBackup = async (forOwner) => {
+    forOwner = forOwner === true;
     const ts = new Date().toISOString();
-    const n1 = XC.addEntry(s, { type: 'export_backup', role, ts, note: 'نسخة كاملة ببصمة تحقق' });
+    const n1 = XC.addEntry(s, { type: 'export_backup', role, ts, note: forOwner ? 'نسخة كاملة مرسلة لصاحب العمل' : 'نسخة كاملة ببصمة تحقق' });
     let att = { files: [], missing: [] };
     try { att = await window.GXAtt.collect(n1); } catch (e) { toast('err', 'تعذّرت قراءة المرفقات من هذا المتصفح (' + e.message + '). لم تُصدَّر النسخة.'); return; }
     const b = XC.buildBackup(n1, { role, ts, attachments: att.files, attachmentsMissing: att.missing });
     if (att.missing.length) toast('warn', att.missing.length + ' مرفقاً مسجلاً لا يوجد محتواه في هذا المتصفح؛ لم يُضمَّن في النسخة.');
-    const fname = 'gridx-backup-' + G.todayISO() + '-' + b.sha.slice(0, 8) + '.json';
+    const fname = (forOwner ? 'gridx-from-accountant-' : 'gridx-backup-') + G.todayISO() + '-' + b.sha.slice(0, 8) + '.json';
     const ok = await saveFile(fname, b.text, toast);
     if (!ok) return;
     n1.exchangeLog = n1.exchangeLog.slice(); n1.exchangeLog[0] = Object.assign({}, n1.exchangeLog[0], { file: fname, sha: b.sha.slice(0, 16), counts: { records: Object.values(b.counts).reduce((a, x) => a + x, 0), files: b.files, filesMissing: b.filesMissing } });
@@ -10194,6 +10234,42 @@ function DataImport() {
     };
     rd.readAsText(f);
   };
+  // v35.3: استلام نسخة المحاسب — يستبدل بيانات هذا المتصفح بنسخة المحاسب بعد الفحص نفسه للنسخة الاحتياطية،
+  // ويحفظ بيانات هذا المتصفح قبل الاستبدال للتراجع بضغطة واحدة
+  const RCV_KEY = 'gridx.backup.before-receive';
+  const [rcvPrev, setRcvPrev] = useState(() => { try { const r = localStorage.getItem(RCV_KEY); if (!r) return null; const o = JSON.parse(r); return { ts: o.ts, file: o.file }; } catch (e) { return null; } });
+  const onReceive = (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const v = XC.verifyBackup(String(rd.result || ''), G, s);
+      if (!v.ok) { setState(XC.addEntry(s, { type: 'restore_fail', role, file: f.name, sha: v.info.sha || '', note: 'نسخة المحاسب رُفضت قبل الاستلام', errors: v.fatal.map((x) => ({ error: x })) })); toast('err', 'رُفضت النسخة ' + f.name + ': ' + v.fatal[0]); return; }
+      const c = v.info.counts || {};
+      const when = v.info.createdAt ? String(v.info.createdAt).slice(0, 16).replace('T', ' ') : 'غير معروف';
+      confirm({ typed: 'استلام', title: 'استلام نسخة المحاسب', body: 'ستظهر في منصتك بيانات المحاسب كما صدّرها في ' + when + ': ' + (c.expenses || 0) + ' مصروف، ' + (c.extracts || 0) + ' مستخلص، ' + (c.accounts || 0) + ' حساب، ' + (c.projects || 0) + ' مشروع. ستحل محل البيانات الحالية في هذا المتصفح، وتُحفظ نسخة منها تلقائياً لتتراجع بضغطة واحدة.' + (v.warnings.length ? ' تنبيهات: ' + v.warnings.join(' ') : ' النسخة تجتاز فحوص السلامة.'), label: 'استلام النسخة', danger: true,
+        run: () => {
+          if (!guard('restore')) return { ok: false };
+          try { localStorage.setItem(RCV_KEY, JSON.stringify({ ts: new Date().toISOString(), file: f.name, state: s })); }
+          catch (er) { toast('err', 'لا توجد مساحة في المتصفح لحفظ نسخة من بياناتك الحالية قبل الاستبدال؛ لم يُستلم شيء. صدّر نسخة احتياطية ثم استخدم «استعادة من نسخة».'); return { ok: false }; }
+          let ns = G.clone(v.state); ns.log = [dataLog(role, 'استلام نسخة المحاسب', 'عرض بيانات المحاسب بدل بيانات هذا المتصفح', f.name)].concat(ns.log || []);
+          ns = XC.addEntry(XC.carryLog(s, ns), { type: 'restore', role, file: f.name, sha: v.info.sha || '', note: 'استلام نسخة المحاسب — ' + (v.info.files || 0) + ' مرفقاً' });
+          window.GXAtt.putFiles(v.attachments || []).then(() => { if (!setState(ns)) { toast('err', 'تعذّر حفظ البيانات المستلمة في المتصفح؛ لم يتغير شيء.'); return; } setRcvPrev({ ts: new Date().toISOString(), file: f.name }); toast('ok', 'استُلمت نسخة المحاسب. بياناته الآن في أماكنها: المصروفات والمستخلصات والحسابات والتقارير.'); })
+            .catch((er) => toast('err', 'تعذّر حفظ مرفقات النسخة (' + er.message + '). لم يتغير شيء.'));
+          return { ok: true };
+        } });
+    };
+    rd.readAsText(f);
+  };
+  const undoReceive = () => confirm({ title: 'التراجع عن آخر استلام', body: 'ستعود بيانات هذا المتصفح إلى ما كانت عليه قبل استلام ' + (rcvPrev ? rcvPrev.file : '') + '.', label: 'تراجع', danger: true,
+    run: () => {
+      if (!guard('restore')) return { ok: false };
+      let o; try { o = JSON.parse(localStorage.getItem(RCV_KEY)); } catch (er) { o = null; }
+      if (!o || !o.state) { toast('err', 'لا توجد نسخة محفوظة للتراجع.'); return { ok: false }; }
+      let ns = G.migrate(o.state); ns.log = [dataLog(role, 'تراجع عن استلام نسخة المحاسب', 'إعادة بيانات هذا المتصفح كما كانت قبل الاستلام', o.file)].concat(ns.log || []);
+      if (!setState(ns)) return { ok: false };
+      try { localStorage.removeItem(RCV_KEY); } catch (er) {} setRcvPrev(null); toast('ok', 'عادت البيانات كما كانت قبل الاستلام.'); return { ok: true };
+    } });
 
   const rows = dry ? dry.results.filter((r) => show === 'all' || (show === 'err' ? (r.kind === 'err' || r.kind === 'conflict') : show === 'dup' ? r.kind === 'dup' : r.ok)).map((r, i) => Object.assign({ id: i }, r)) : [];
   const errCsv = dry ? toCSV(['الورقة', 'الصف', 'المعرّف', 'النوع', 'السطر', 'السبب'], dry.results.filter((r) => !r.ok).map((r) => [r.sheetName, r.n, r.ref, ({ err: 'خطأ', conflict: 'تعارض', dup: 'مكرر' })[r.kind], r.label, r.error])).replace(/^﻿/, '') : '';
@@ -10209,6 +10285,17 @@ function DataImport() {
       </div>
     </section>
 
+
+    ${role === 'accountant' || can('settings') ? html`<${Panel} title="مشاركة البيانات مع صاحب العمل" sub="المحاسب يُدخل، وصاحب العمل يستلم نسخة يرى فيها كل شيء في مكانه">
+      <div className="stack">
+        ${role === 'accountant' ? html`<p className="small" style=${{ margin: 0 }}>بعد كل جلسة إدخال: نزّل نسخة وأرسلها لصاحب العمل (واتساب أو بريد). يستلمها من صفحة «البيانات» فتظهر عنده المصروفات والمستخلصات والحسابات والتقارير كما هي عندك.</p>
+          <div className="row"><button className="btn primary" onClick=${() => exportBackup(true)}><${Icon} n="download" s=${16} />إرسال نسخة لصاحب العمل</button></div>` : null}
+        ${can('settings') ? html`<p className="small" style=${{ margin: 0 }}>استلم الملف الذي أرسله المحاسب (gridx-from-accountant-….json). تحل بياناته محل بيانات هذا المتصفح بعد فحصها، وتُحفظ بياناتك الحالية تلقائياً للتراجع.</p>
+          <div className="row"><label className="btn primary" htmlFor="rcv-file" style=${{ cursor: 'pointer' }}><${Icon} n="copy" s=${16} />استلام نسخة المحاسب</label><input id="rcv-file" type="file" accept=".json,application/json" onChange=${onReceive} hidden />
+            ${rcvPrev ? html`<button className="btn" onClick=${undoReceive}><${Icon} n="reset" s=${16} />التراجع عن آخر استلام</button><span className="small muted">آخر استلام: ${rcvPrev.file} — <span className="num">${String(rcvPrev.ts).slice(0, 16).replace('T', ' ')}</span></span>` : null}</div>
+          <div className="formula">ما تُدخله أنت في هذا المتصفح يُستبدل عند الاستلام التالي؛ اجعل الإدخال عند المحاسب. مشاركة بيانات واحدة يُدخل فيها الطرفان تحتاج خادماً مشتركاً.</div>` : null}
+      </div>
+    <//>` : null}
 
     ${canDx ? html`<${Panel} title="ملف بيانات للتبادل مع الموظفين" sub="تصدير السجلات الحالية بمعرّفاتها، ثم استيراد الملف المعدَّل ومراجعته قبل الدمج">
       <div className="stack">
@@ -10288,7 +10375,7 @@ function DataImport() {
       <//>
       <${Panel} title="النسخ الاحتياطي" sub="ملف واحد بكل البيانات">
         <div className="stack">
-          <div className="row"><button className="btn" onClick=${exportBackup}><${Icon} n="download" s=${16} />تصدير نسخة احتياطية</button>
+          <div className="row"><button className="btn" onClick=${() => exportBackup()}><${Icon} n="download" s=${16} />تصدير نسخة احتياطية</button>
             ${can('settings') ? html`<label className="btn" htmlFor="bk-file" style=${{ cursor: 'pointer' }}><${Icon} n="reset" s=${16} />استعادة من نسخة</label><input id="bk-file" type="file" accept=".json,application/json" onChange=${onRestore} style=${{ position: 'absolute', width: 1, height: 1, opacity: 0 }} />` : null}</div>
           ${bkMsg ? html`<${Callout} kind=${bkMsg.kind}><b>${bkMsg.kind === 'err' ? 'رُفضت النسخة ' : 'تنبيهات النسخة '}${bkMsg.file}:</b> ${bkMsg.lines.join(' ')}<//>` : null}
           <div className="formula">النسخة الاحتياطية ملف JSON ببصمة تحقق (SHA-256) وأعداد السجلات. قبل أي استعادة تُفحص البصمة والبنية وتوازن القيود، وتُرفض النسخة المعدَّلة أو التالفة. الاستعادة تستبدل البيانات الحالية بالكامل، وتتطلب صلاحية المدير العام.</div>
@@ -11129,7 +11216,7 @@ function Archive() {
    ============================================================ */
 const GA = window.GXA;
 const pctTxt = (x) => (x == null || isNaN(x) ? '—' : x.toFixed(1) + '%');
-const ANA_TABS = [['overview', 'لوحة التحليل'], ['projects', 'تكلفة المشاريع'], ['budget', 'الميزانية مقابل الفعلي'], ['custody', 'العهد والاستهلاك']];
+const ANA_TABS = [['overview', 'لوحة التحليل'], ['expenses', 'تحليل المصروفات'], ['projects', 'تكلفة المشاريع'], ['budget', 'الميزانية مقابل الفعلي'], ['custody', 'العهد والاستهلاك']];
 const MARGIN_L = { preliminary: ['warn', 'مبدئي — التكاليف غير مكتملة'], recorded: ['blue', 'وفق المسجل فقط'], none: ['gray', 'لا إيراد معتمد في الفترة'] };
 const BUD_L = { over: ['err', 'تجاوز الميزانية'], near: ['warn', 'قارب الحد (90% فأكثر)'], ok: ['ok', 'ضمن الميزانية'], none: ['gray', 'لا ميزانية مسجلة'] };
 const MARGIN_NOTE = 'هامش المساهمة = (الإيراد المعتمد − المصروفات المربوطة مباشرة بالمشروع) ÷ الإيراد. لا يشمل الرواتب والمصروفات العامة غير الموزعة ولا الإهلاك، ولذلك لا يُعد هامش ربح نهائياً للمشروع.';
@@ -11251,6 +11338,54 @@ const StatusBadge = ({ map, k }) => { const v = map[k] || ['gray', k]; return ht
 const mCell = (v) => html`<${M} v=${v} cls=${v < 0 ? 'neg' : ''} />`;
 const totRow = (vals, est) => vals.map((v, i) => { const e = (est || []).includes(i); return html`<td key=${i} className=${(typeof v === 'number' ? 'n' : '') + (e ? ' ana-est' : '')}>${i === 0 ? 'الإجمالي' : typeof v === 'number' ? (e ? html`<${M} v=${v} />` : mCell(v)) : v || ''}</td>`; });
 
+
+/* ---------- v35.3: تحليل المصروفات حسب البند (أعمدة أفقية + حلقة توزيع نسبي) ----------
+   المصدر: قائمة الدخل G.pnl للفترة (المصروفات التشغيلية قبل الضريبة على أساس الاستحقاق)، فيطابق الإجمالي لوحة التحكم والتقارير. */
+const EXP_COLORS = ['#3B6FB6', '#E8923A', '#5E9E4F', '#D25A5A', '#9466D0', '#8C6450', '#5FA8A8', '#C27BA0', '#D9B93E', '#8A96A8'];
+function expBreakdown(s, from, to) {
+  const p = G.pnl(s, from, to); const total = G.r2(p.opex);
+  const rows = Object.entries(p.byCat || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([cat, v], i) => ({ cat, amount: v, pct: total ? v / total * 100 : 0, color: EXP_COLORS[Math.min(i, EXP_COLORS.length - 1)] }));
+  return { total, rows };
+}
+const pct2 = (v) => v.toFixed(2) + '%';
+function ExpDonut({ rows, total }) {
+  const R = 54, C = 2 * Math.PI * R; let acc = 0;
+  const top = rows.slice(0, 8); const rest = rows.slice(8); const segs = top.concat(rest.length ? [{ cat: 'أخرى', amount: G.sum(rest, (r) => r.amount), color: EXP_COLORS[9] }] : []);
+  return html`<svg viewBox="0 0 140 140" className="exp-donut" role="img" aria-label=${'توزيع المصروفات: ' + segs.map((r) => r.cat + ' ' + pct2(total ? r.amount / total * 100 : 0)).join('، ')}>
+    <circle cx="70" cy="70" r=${R} fill="none" stroke="var(--surface-3)" stroke-width="22" />
+    ${segs.map((r) => { const len = total ? r.amount / total * C : 0; const el = html`<circle key=${r.cat} cx="70" cy="70" r=${R} fill="none" stroke=${r.color} stroke-width="22" stroke-dasharray=${Math.max(0, len - 1.2) + ' ' + (C - Math.max(0, len - 1.2))} stroke-dashoffset=${-acc} transform="rotate(-90 70 70)" />`; acc += len; return el; })}
+    <text x="70" y="64" textAnchor="middle" className="exp-dl">الإجمالي</text>
+    <text x="70" y="82" textAnchor="middle" className="exp-dv">${money(total)}</text>
+  </svg>`;
+}
+function AnaExpenses({ s, from, to, go }) {
+  const d = useMemo(() => expBreakdown(s, from, to), [s, from, to]);
+  if (!d.rows.length) return html`<${Empty} title="لا توجد مصروفات معتمدة في هذه الفترة">غيّر الفترة من الأعلى.<//>`;
+  const max = d.rows[0].amount;
+  return html`<div className="exp-ana">
+    <section className="panel exp-head">
+      <div className="exp-total"><span className="st-l">إجمالي المصروفات التشغيلية</span><b className="num">${money(d.total)}</b><span className="hk-s">ر.س · قبل الضريبة · ${d.rows.length} بنداً</span></div>
+      <div className="exp-top"><span className="st-l">أكبر بند</span><b>${d.rows[0].cat}</b><span className="hk-s num">${money(d.rows[0].amount)} · ${pct2(d.rows[0].pct)}</span></div>
+      <button className="btn sm" onClick=${() => go('expenses')}><${Icon} n="expenses" s=${15} />فتح المصروفات</button>
+    </section>
+    <div className="exp-grid">
+      <${Panel} title="المصروفات حسب البند" sub="المبلغ ونسبته من الإجمالي">
+        <ul className="exp-bars">${d.rows.map((r, i) => html`<li key=${r.cat} style=${{ '--i': i }}>
+          <span className="exp-cat">${r.cat}</span>
+          <span className="exp-track"><i style=${{ width: Math.max(1.5, r.amount / max * 100) + '%' }}></i></span>
+          <span className="exp-val"><b className="num">${money(r.amount)}</b><span className="num muted">${pct2(r.pct)}</span></span>
+        </li>`)}</ul>
+      <//>
+      <${Panel} title="التوزيع النسبي للمصروفات">
+        <div className="exp-pie"><${ExpDonut} rows=${d.rows} total=${d.total} />
+          <ul className="exp-legend">${d.rows.map((r, i) => html`<li key=${r.cat}><i style=${{ background: i < 8 ? r.color : EXP_COLORS[9] }}></i><span>${r.cat}</span><b className="num">${pct2(r.pct)}</b></li>`)}</ul>
+        </div>
+      <//>
+    </div>
+    <div className="small muted">المصدر: قائمة الدخل للفترة — المصروفات التشغيلية المعتمدة قبل ضريبة القيمة المضافة، دون المشتريات الرأسمالية. تطابق «المصروفات التشغيلية» في لوحة التحكم.</div>
+  </div>`;
+}
+
 /* ---------- الصفحة ---------- */
 function Analytics({ focus }) {
   const { state: s, openModal, go, toast } = useApp();
@@ -11300,6 +11435,7 @@ function Analytics({ focus }) {
     rows: cu.technicians.map((t) => [t.name, t.requests, t.approvedCount, t.pendingCount, t.rejectedCount, t.approvedAmt, t.paidFromCustody, t.paidOtherAccounts, t.approvedUnpaid, t.pendingAmt, t.oldestPendingDays == null ? '—' : t.oldestPendingDays, UNPROVEN, UNPROVEN]),
     total: [null, cu.totals.requests, null, null, null, cu.totals.approvedAmt, cu.totals.techPaidFromCustody, G.sum(cu.technicians, (t) => t.paidOtherAccounts), G.sum(cu.technicians, (t) => t.approvedUnpaid), cu.totals.pendingReqAmt, null, null, null], int: [1, 2, 3, 4, 10], notes: [cu.perTechNote, cu.perTechFutureNote] });
   const exportSets = () => {
+    if (tab === 'expenses') { const d = expBreakdown(s, from, to); return ['تقرير تحليل المصروفات حسب البند', [{ name: 'المصروفات حسب البند', head: ['البند', 'المبلغ (قبل الضريبة)', 'النسبة من الإجمالي %'], rows: d.rows.map((r) => [r.cat, r.amount, G.r2(r.pct)]), total: [null, d.total, 100], pct: [2], notes: ['المصدر: قائمة الدخل للفترة (المصروفات التشغيلية المعتمدة قبل الضريبة، دون المشتريات الرأسمالية).'] }]]; }
     if (tab === 'projects') return ['تقرير تكلفة المشاريع', [projSheet(), unSheet(), unRowsSheet(), recSheet()]];
     if (tab === 'budget') return ['تقرير الميزانية مقابل الفعلي', [bProjSheet(), bCatSheet(), bMonSheet()]];
     if (tab === 'custody') return ['تقرير العهد والاستهلاك', [cAccSheet(), cTechSheet()].concat(cu.unattributed.length ? [{ name: 'صرف عهدة غير منسوب', head: ['المرجع', 'التاريخ', 'البيان', 'المبلغ'], rows: cu.unattributed.map((r) => [r.ref, r.date, r.desc, r.amount]), total: [null, null, null, cu.totals.unattributed] }] : [])];
@@ -11313,7 +11449,7 @@ function Analytics({ focus }) {
   };
   const doPrint = (pdf) => {
     const [title, sheets] = exportSets();
-    const rows = tab === 'overview' ? [] : tab === 'projects' ? [['الإيرادات المعتمدة', pc.totals.revenue], ['المصروفات المباشرة للمشاريع', pc.totals.direct], ['المصروفات غير الموزعة', pc.totals.unallocated], ['الربح التشغيلي', pc.totals.opProfit]]
+    const rows = tab === 'overview' ? [] : tab === 'expenses' ? [['إجمالي المصروفات التشغيلية', expBreakdown(s, from, to).total]] : tab === 'projects' ? [['الإيرادات المعتمدة', pc.totals.revenue], ['المصروفات المباشرة للمشاريع', pc.totals.direct], ['المصروفات غير الموزعة', pc.totals.unallocated], ['الربح التشغيلي', pc.totals.opProfit]]
       : tab === 'budget' ? [['إجمالي الميزانيات', bv.totals.budget], ['الفعلي حتى ' + sd(to), bv.totals.actual], ['إجمالي الانحراف', bv.totals.variance], ['عدد المشاريع المتجاوزة', String(bv.totals.overrunCount)]]
         : [['رصيد العهد آخر الفترة', cu.totals.closing], ['صُرف من العهدة في الفترة', cu.totals.spent], ['طلبات معلقة غير محتسبة', cu.totals.pendingAmt]];
     setDoc({ title, period, date: today(), demo, rows, sections: sheets, pdf: pdf === true });
@@ -11321,6 +11457,7 @@ function Analytics({ focus }) {
 
   const body = !okRange ? html`<${Callout} kind="warn">حدد فترة صحيحة: تاريخ البداية قبل تاريخ النهاية.<//>`
     : tab === 'overview' ? html`<${AnaOverview} mg=${mg} openSrc=${openSrc} go=${go} setTab=${setTab} />`
+      : tab === 'expenses' ? html`<${AnaExpenses} s=${s} from=${from} to=${to} go=${go} />`
       : tab === 'projects' ? html`<${AnaProjects} pc=${pc} openSrc=${openSrc} onRow=${setPDet} />`
         : tab === 'budget' ? html`<${AnaBudget} bv=${bv} view=${bView} setView=${setBView} to=${to} />`
           : html`<${AnaCustody} cu=${cu} />`;
