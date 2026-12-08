@@ -2170,6 +2170,13 @@ table.tbl { font-size: 13px !important; }
 @media print and (max-width: 480px) { body:has(#doc-print) #doc-print { zoom: .58; } }
 @media print and (max-width: 360px) { body:has(#doc-print) #doc-print { zoom: .5; } }
 
+/* v35.2: عارض PDF واستيراد التقارير */
+.pdf-frame { display: block; width: 100%; height: min(72vh, 900px); border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.pdf-last { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pdf-last li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.pdf-last li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .pdf-frame { height: 60vh; } }
+
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -10291,6 +10298,8 @@ function DataImport() {
       <//>
     </div>
 
+    <${PdfReportsImport} />
+
     <${Panel} title="سجل الاستيراد والتصدير والأخطاء" sub=${(s.exchangeLog || []).length + ' عملية — يبقى عند الاستعادة والتراجع'} tight>
       <${Table} rows=${s.exchangeLog || []} maxH=${360} empty=${html`<${Empty} title="لا توجد عمليات تبادل مسجلة بعد">يُسجَّل هنا: تنزيل القوالب، الاستيراد، الملفات المرفوضة، تصدير النسخ واستعادتها، والتراجع.<//>`} cols=${[
         { key: 'ts', label: 'الوقت', render: (e) => html`<span className="num small">${glLocalTs(e.ts)}</span>` },
@@ -10951,6 +10960,73 @@ const ARC_CATS = [['report', 'تقرير'], ['bank', 'كشف بنك'], ['invoice
 const ARC_CL = Object.fromEntries(ARC_CATS);
 const arcSize = (n) => (n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' ك.ب' : (n / 1024 / 1024).toFixed(1) + ' م.ب');
 const readBytes = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(new Uint8Array(r.result)); r.onerror = () => rej(r.error); r.readAsArrayBuffer(f); });
+// اسم ملف PDF الذي تصدره المنصة: «تقرير-المصروفات-2026-12-08.pdf» (وقد يضيف الجهاز « (1)» أو « 2»)
+function arcParseName(name) {
+  const base = String(name || '').replace(/\.pdf$/i, '');
+  const m = /^(.+?)-(\d{4}-\d{2}-\d{2})(?:[\s_-]*\(?\d{1,3}\)?)?$/.exec(base);
+  return m ? { title: m[1].replace(/[-_]+/g, ' ').trim(), date: m[2], fromApp: true } : { title: base.replace(/[_]+/g, ' ').trim() || 'ملف', date: null, fromApp: false };
+}
+// حفظ ملفات PDF في الأرشيف: يتحقق من النوع والحجم والتكرار. يعيد { ok: [السجلات], bad: [أسباب] }
+async function arcAddFiles(files, { cat, date, note, role }) {
+  const list = Array.from(files || []); // نسخة قبل أي انتظار: قائمة الملفات تُفرَّغ بعد اختيارها
+  const have = new Set((await GXArc.list()).map((x) => x.sha));
+  const ok = [], bad = [];
+  for (const f of list) {
+    try {
+      if (f.size > GXArc.MAX) { bad.push(f.name + ' (أكبر من 20 م.ب)'); continue; }
+      const b = await readBytes(f);
+      if (!GXArc.isPdf(b)) { bad.push(f.name + ' (ليس ملف PDF)'); continue; }
+      const h = GXArc.sha(b); if (have.has(h)) { bad.push(f.name + ' (موجود في الأرشيف)'); continue; }
+      const pn = arcParseName(f.name);
+      const rec = { id: 'arc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: pn.title, name: f.name, cat: pn.fromApp ? 'report' : cat, date: pn.date || date, note: (note || '').trim(), size: b.length, sha: h, addedAt: new Date().toISOString(), role, bytes: new Blob([b], { type: 'application/pdf' }) };
+      await GXArc.put(rec); have.add(h); const { bytes, ...m } = rec; ok.push(m);
+    } catch (e) { bad.push(f.name + ' (' + String(e.message || e).slice(0, 60) + ')'); }
+  }
+  return { ok, bad };
+}
+// عارض PDF داخل المنصة. على بعض الأجهزة (iPhone) قد يعرض الإطار الصفحة الأولى فقط؛ «فتح في نافذة جديدة» يعرض الملف كاملاً
+function PdfViewer({ it, onClose }) {
+  const { toast } = useApp();
+  const [url, setUrl] = useState(null); const [err, setErr] = useState('');
+  useEffect(() => { let u = null, on = true; GXArc.get(it.id).then((r) => { if (!on) return; if (!r || !r.bytes) { setErr('الملف غير موجود في أرشيف هذا المتصفح.'); return; } u = URL.createObjectURL(r.bytes); setUrl(u); }).catch((e) => on && setErr(String(e.message || e))); return () => { on = false; if (u) URL.revokeObjectURL(u); }; }, [it.id]);
+  const openNew = () => { if (!url) return; const w = window.open(url, '_blank', 'noopener'); if (!w) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.click(); } };
+  const down = async () => { try { const r = await GXArc.get(it.id); saveFile(it.name || (it.title + '.pdf'), new Uint8Array(await r.bytes.arrayBuffer()), toast); } catch (e) { toast('err', 'تعذّر التنزيل: ' + e.message); } };
+  // يُعرض في جذر الصفحة: العناصر المتحركة (transform) تغيّر موضع النوافذ الثابتة داخلها
+  return ReactDOM.createPortal(html`<${Modal} title=${it.title} sub=${[ARC_CL[it.cat] || '', it.date || '', arcSize(it.size || 0)].filter(Boolean).join(' · ')} size="wide" onClose=${onClose} footer=${html`
+    <button className="btn primary" disabled=${!url} onClick=${openNew}><${Icon} n="eye" s=${16} />فتح في نافذة جديدة</button>
+    <button className="btn" disabled=${!url} onClick=${down}><${Icon} n="download" s=${16} />تنزيل</button>
+    <button className="btn" onClick=${onClose}>إغلاق</button>
+    <span className="small muted" style=${{ alignSelf: 'center' }}>إن لم تظهر كل الصفحات هنا، افتحه في نافذة جديدة.</span>`}>
+    ${err ? html`<${Callout} kind="err">${err}<//>` : url ? html`<iframe className="pdf-frame" src=${url} title=${'عرض ' + it.title}></iframe>` : html`<div className="small muted">جارٍ فتح الملف…</div>`}
+  <//>`, document.body);
+}
+// v35.2: استيراد تقارير PDF في صفحة البيانات — للعرض والقراءة فقط (تُحفظ في أرشيف PDF)
+function PdfReportsImport() {
+  const { role, can, toast, go } = useApp();
+  const [busy, setBusy] = useState(false); const [last, setLast] = useState([]); const [view, setView] = useState(null);
+  const ref = useRef(null);
+  const pick = async (files) => {
+    if (!files || !files.length) return; setBusy(true);
+    try { const r = await arcAddFiles(files, { cat: 'report', date: todayStr(), note: '', role }); setLast(r.ok);
+      if (r.ok.length) toast('ok', 'استُورد ' + (r.ok.length === 1 ? 'تقرير واحد' : r.ok.length + ' تقارير') + ' إلى أرشيف PDF على هذا المتصفح.');
+      if (r.bad.length) toast('warn', 'لم يُستورد: ' + r.bad.join('، ') + '.');
+    } catch (e) { toast('err', String(e.message || e)); } finally { setBusy(false); }
+  };
+  if (!can('edit')) return null;
+  return html`<${Panel} title="استيراد تقارير PDF" sub="للعرض والقراءة فقط">
+    <div className="stack">
+      <p className="small" style=${{ margin: 0 }}>استورد تقارير PDF التي صدّرها المحاسب أو غيره من المنصة لتقرأها هنا. تُحفظ في «أرشيف PDF» على هذا المتصفح، ولا تُقرأ أرقامها إلى الحسابات ولا تتغير أي بيانات.</p>
+      <div className="row">
+        <button className="btn primary" disabled=${busy} onClick=${() => ref.current && ref.current.click()}><${Icon} n="plus" s=${16} />اختر تقارير PDF</button>
+        <button className="btn ghost" onClick=${() => go('archive')}><${Icon} n="doc" s=${16} />فتح أرشيف PDF</button>
+        <input ref=${ref} type="file" aria-label="اختر تقارير PDF" accept="application/pdf,.pdf" multiple hidden onChange=${(e) => { pick(e.target.files); e.target.value = ''; }} />
+      </div>
+      ${last.length ? html`<ul className="pdf-last">${last.map((it) => html`<li key=${it.id}><${Icon} n="doc" s=${15} /><span>${it.title}${it.date ? html` <span className="num muted">${it.date}</span>` : null}</span><button className="btn sm" onClick=${() => setView(it)}>عرض</button></li>`)}</ul>` : null}
+      <div className="formula">التقرير صورة ثابتة لبيانات من صدّره وقت التصدير. لنقل البيانات نفسها إلى متصفحك استخدم «النسخة الاحتياطية» أو «ملف بيانات للتبادل» في هذه الصفحة.</div>
+    </div>
+    ${view ? html`<${PdfViewer} it=${view} onClose=${() => setView(null)} />` : null}
+  <//>`;
+}
 
 function Archive() {
   const { role, can, toast, confirm } = useApp();
@@ -10964,26 +11040,16 @@ function Archive() {
   const load = () => GXArc.list().then((a) => { setItems(a); setErr(''); }).catch((e) => { setItems([]); setErr(String(e.message || e)); });
   useEffect(() => { load(); }, []);
 
+  const [view, setView] = useState(null);
   const addFiles = async (files) => {
     if (!files || !files.length) return;
-    setBusy(true); let ok = 0; const bad = [];
-    const have = new Set((items || []).map((x) => x.sha));
-    for (const f of Array.from(files)) {
-      try {
-        if (f.size > GXArc.MAX) { bad.push(f.name + ' (أكبر من 20 م.ب)'); continue; }
-        const b = await readBytes(f);
-        if (!GXArc.isPdf(b)) { bad.push(f.name + ' (ليس ملف PDF)'); continue; }
-        const h = GXArc.sha(b); if (have.has(h)) { bad.push(f.name + ' (موجود في الأرشيف)'); continue; }
-        await GXArc.put({ id: 'arc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: f.name.replace(/\.pdf$/i, ''), name: f.name, cat, date, note: note.trim(), size: b.length, sha: h, addedAt: new Date().toISOString(), role, bytes: new Blob([b], { type: 'application/pdf' }) });
-        have.add(h); ok++;
-      } catch (e) { bad.push(f.name + ' (' + String(e.message || e).slice(0, 60) + ')'); }
-    }
+    setBusy(true);
+    const r = await arcAddFiles(files, { cat, date, note, role }).catch((e) => ({ ok: [], bad: [String(e.message || e)] }));
     setBusy(false); setNote(''); await load();
-    if (ok) toast('ok', 'حُفظ ' + (ok === 1 ? 'ملف واحد' : ok + ' ملفات') + ' في الأرشيف على هذا المتصفح.');
-    if (bad.length) toast('warn', 'لم يُحفظ: ' + bad.join('، ') + '.');
+    if (r.ok.length) toast('ok', 'حُفظ ' + (r.ok.length === 1 ? 'ملف واحد' : r.ok.length + ' ملفات') + ' في الأرشيف على هذا المتصفح.');
+    if (r.bad.length) toast('warn', 'لم يُحفظ: ' + r.bad.join('، ') + '.');
   };
   const blobOf = async (it) => { const r = await GXArc.get(it.id); if (!r || !r.bytes) throw new Error('الملف غير موجود'); return r.bytes; };
-  const openIt = async (it) => { try { const u = URL.createObjectURL(await blobOf(it)); const w = window.open(u, '_blank', 'noopener'); if (!w) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.click(); } setTimeout(() => URL.revokeObjectURL(u), 60000); } catch (e) { toast('err', 'تعذّر فتح الملف: ' + e.message); } };
   const downIt = async (it) => { try { const b = new Uint8Array(await (await blobOf(it)).arrayBuffer()); saveFile(it.name || (it.title + '.pdf'), b, toast); } catch (e) { toast('err', 'تعذّر تنزيل الملف: ' + e.message); } };
   const delIt = (it) => confirm({ title: 'حذف «' + it.title + '» من الأرشيف', body: 'سيُحذف الملف من أرشيف هذا المتصفح فقط. لا أثر لذلك على الحسابات أو القيود. نزّل نسخة منه أولاً إن كنت تحتاجه.', label: 'حذف الملف', danger: true, run: () => { GXArc.del(it.id).then(() => { toast('ok', 'حُذف الملف من الأرشيف.'); load(); }).catch((e) => toast('err', e.message)); return { ok: true }; } });
 
@@ -11043,13 +11109,14 @@ function Archive() {
       ${items && items.length > 5 ? html`<div className="filters">
         <label className="search-wrap"><span className="search-name">بحث</span><span className="search"><${Icon} n="search" s=${15} /><input type="search" placeholder="بحث بالاسم أو الملاحظة" value=${q} onInput=${(e) => setQ(e.target.value)} /></span></label>
         <select aria-label="النوع" value=${fc} onChange=${(e) => setFc(e.target.value)}><option value="">كل الأنواع</option>${ARC_CATS.map(([v, l]) => html`<option key=${v} value=${v}>${l}</option>`)}</select></div>` : null}
+      ${view ? html`<${PdfViewer} it=${view} onClose=${() => setView(null)} />` : null}
       ${items == null ? html`<div className="small muted">جارٍ التحميل…</div>` : html`<${Table} rows=${rows} empty=${html`<${Empty} title=${items.length ? 'لا نتائج' : 'لا توجد ملفات في الأرشيف'}>${items.length ? 'غيّر البحث أو النوع.' : edit ? 'اختر ملفات PDF من الأعلى لحفظها هنا.' : 'لم يُضف أي ملف بعد.'}<//>`} cols=${[
         { key: 'title', label: 'الملف', render: (r) => html`<div><b>${r.title}</b>${r.note ? html`<div className="xs muted">${r.note}</div>` : null}</div>` },
         { key: 'cat', label: 'النوع', render: (r) => ARC_CL[r.cat] || r.cat },
         { key: 'date', label: 'التاريخ', render: (r) => html`<span className="num">${r.date || '—'}</span>` },
         { key: 'size', label: 'الحجم', render: (r) => html`<span className="num">${arcSize(r.size || 0)}</span>` },
         { key: 'a', label: '', nosort: true, render: (r) => html`<div className="row" style=${{ flexWrap: 'nowrap', gap: 4 }}>
-          <button className="btn ghost sm" onClick=${() => openIt(r)}><${Icon} n="eye" s=${15} />فتح</button>
+          <button className="btn ghost sm" onClick=${() => setView(r)}><${Icon} n="eye" s=${15} />عرض</button>
           <button className="btn ghost sm" onClick=${() => downIt(r)} aria-label=${'تنزيل ' + r.title}><${Icon} n="download" s=${15} /></button>
           ${del ? html`<button className="btn ghost sm" onClick=${() => delIt(r)} aria-label=${'حذف ' + r.title}><${Icon} n="x" s=${15} /></button>` : null}</div>` }]} />`}
     <//>
