@@ -2157,6 +2157,19 @@ table.tbl { font-size: 13px !important; }
 .tabbar button, .btn, .icon-btn, .dz-row, .bal-legend button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 @media (max-width: 900px) { html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); } }
 
+/* v35.1: المستند المطبوع/PDF يتسع للورقة مهما ضاق عرض الشاشة (الجوال يطبع بعرض الجهاز فيُقص الجدول):
+   الأرقام لا تنكسر، والنصوص تلتف، وعلى العرض الضيق يُصغَّر المستند كله بنسبة ثابتة ليتسع للورقة */
+@media print {
+  body:has(#doc-print) #doc-print { width: auto !important; overflow: visible !important; }
+  body:has(#doc-print) #doc-print table { width: 100% !important; max-width: 100% !important; }
+  body:has(#doc-print) #doc-print td, body:has(#doc-print) #doc-print th { white-space: normal; overflow-wrap: break-word; padding: 3px 4px; }
+  body:has(#doc-print) #doc-print td.num, body:has(#doc-print) #doc-print .num { white-space: nowrap; overflow-wrap: normal; }
+}
+@media print { body:has(#doc-print) #doc-print .doc-h > div:last-child { flex: none; white-space: nowrap; } body:has(#doc-print) #doc-print .doc-h > div:first-child { min-width: 0; } }
+@media print and (max-width: 640px) { body:has(#doc-print) #doc-print { zoom: .78; } }
+@media print and (max-width: 480px) { body:has(#doc-print) #doc-print { zoom: .58; } }
+@media print and (max-width: 360px) { body:has(#doc-print) #doc-print { zoom: .5; } }
+
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -6869,6 +6882,7 @@ function Waterfall({ stages, selected, onSelect }) {
 /* ---------- المستندات القابلة للطباعة (ورقة بيضاء دائماً بألوان الشعار) ---------- */
 const LOGO_SVG = '<svg width="34" height="34" viewBox="0 0 40 40"><g transform="rotate(45 20 20)"><rect x="7.5" y="7.5" width="11.6" height="11.6" rx="2.6" fill="#0B5CAD"/><rect x="20.9" y="7.5" width="11.6" height="11.6" rx="2.6" fill="#1CAAE8"/><rect x="7.5" y="20.9" width="11.6" height="11.6" rx="2.6" fill="#1CAAE8"/><rect x="20.9" y="20.9" width="11.6" height="11.6" rx="2.6" fill="#0B5CAD"/></g></svg>';
 function DocView({ d, org }) {
+  const demo = isDemo(useApp().state);
   return html`<div className="doc" id="doc-print">
     <div className="doc-h">
       <div>
@@ -6885,20 +6899,23 @@ function DocView({ d, org }) {
     ${d.total != null ? html`<table><tbody><tr><th>${d.totalLabel || 'المبلغ الإجمالي'}</th><td><span className="amt num">${money(d.total)}</span> ريال سعودي</td></tr></tbody></table>` : null}
     ${d.notes ? html`<p style=${{ marginTop: 12 }}><b>ملاحظات:</b> ${d.notes}</p>` : null}
     <div className="doc-sign"><div>المُعِد</div><div>المحاسب</div><div>الاعتماد — المدير العام</div></div>
-    <div className="doc-foot">صادر من نموذج أولي تجريبي لنظام GRID X — البيانات افتراضية، والمستند غير معتمد رسمياً ولا يُعد فاتورة ضريبية. ${new Date().toLocaleString('en-GB')}</div>
+    <div className="doc-foot">${docFoot(demo)} ${new Date().toLocaleString('en-GB')}</div>
   </div>`;
 }
-function docHTML(d, org) {
+// v35.1: سطر التذييل في المستندات المطبوعة: «البيانات افتراضية» للبيانات التجريبية فقط
+const docFoot = (demo) => (demo ? 'صادر من نموذج أولي تجريبي لنظام GRID X — البيانات افتراضية، والمستند غير معتمد رسمياً ولا يُعد فاتورة ضريبية.' : 'صادر من نظام GRID X.');
+const isDemo = (s) => !(s && s.meta && s.meta.demo === false);
+function docHTML(d, org, demo) {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   function flat(v) { if (v == null || typeof v === 'boolean') return ''; if (typeof v === 'string' || typeof v === 'number') return String(v); if (Array.isArray(v)) return v.map(flat).join(''); if (v.props) return flat(v.props.children); return ''; }
   const tr = (d.rows || []).map(([k, v]) => '<tr><th>' + esc(k) + '</th><td>' + esc(flat(v)) + '</td></tr>').join('');
   const lines = d.lines && d.lines.length ? '<table><thead><tr>' + d.lineHead.map((x) => '<th style="width:auto">' + esc(x) + '</th>').join('') + '</tr></thead><tbody>' + d.lines.map((l) => '<tr>' + l.map((c) => '<td' + (typeof c === 'number' || /^\d{2}\/\d{2}\/\d{4}$/.test(String(c)) || /^[A-Z]{2,4}-\d+$/.test(String(c)) ? ' class="n"' : '') + '>' + esc(typeof c === 'number' ? money(c) : flat(c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : '';
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(d.title + ' ' + d.no) + '</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;text-align:center;color:#0B5CAD;font-weight:600}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #ccc;padding:7px 10px;text-align:right}th{background:#F3F6FA;width:34%}.n{white-space:nowrap}.h{display:flex;justify-content:space-between;border-bottom:2px solid #0B5CAD;padding-bottom:10px}.logo{display:flex;align-items:center;gap:8px;direction:ltr;justify-content:flex-end}.logo b{font:800 24px Arial,sans-serif;color:#0B5CAD}.sign{display:flex;justify-content:space-between;margin-top:40px}.sign div{width:30%;border-top:1px solid #999;text-align:center;padding-top:6px;font-size:12px}.f{margin-top:24px;font-size:12px;color:#666;border-top:1px dashed #ccc;padding-top:8px}@media print{body{margin:0;font-size:10px}td,th{padding:4px 5px}tr{break-inside:avoid}@page{size:A4;margin:10mm}}</style></head><body>'
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(d.title + ' ' + d.no) + '</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;text-align:center;color:#0B5CAD;font-weight:600}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #ccc;padding:7px 10px;text-align:right}th{background:#F3F6FA;width:34%}.n{white-space:nowrap}.h{display:flex;justify-content:space-between;border-bottom:2px solid #0B5CAD;padding-bottom:10px}.logo{display:flex;align-items:center;gap:8px;direction:ltr;justify-content:flex-end}.logo b{font:800 24px Arial,sans-serif;color:#0B5CAD}.sign{display:flex;justify-content:space-between;margin-top:40px}.sign div{width:30%;border-top:1px solid #999;text-align:center;padding-top:6px;font-size:12px}.f{margin-top:24px;font-size:12px;color:#666;border-top:1px dashed #ccc;padding-top:8px}@media print{body{margin:0;font-size:10px}td,th{padding:4px 5px;overflow-wrap:break-word}.n{white-space:nowrap}tr{break-inside:avoid}@page{size:A4;margin:10mm}}@media print and (max-width:640px){body{zoom:.78}}@media print and (max-width:480px){body{zoom:.58}}@media print and (max-width:360px){body{zoom:.5}}</style></head><body>'
     + '<div class="h"><div><div class="logo">' + LOGO_SVG + '<b>GRIDX</b></div><div>' + esc(org) + '</div></div><div>رقم المستند: <b>' + esc(d.no) + '</b><br>التاريخ: ' + esc(d.date) + (d.status ? '<br>الحالة: ' + esc(d.status) : '') + '</div></div>'
     + '<h1>' + esc(d.title) + '</h1><table>' + tr + '</table>' + lines
     + (d.total != null ? '<table><tr><th>' + esc(d.totalLabel || 'المبلغ الإجمالي') + '</th><td><b>' + money(d.total) + '</b> ريال سعودي</td></tr></table>' : '')
     + (d.notes ? '<p><b>ملاحظات:</b> ' + esc(d.notes) + '</p>' : '')
-    + '<div class="sign"><div>المُعِد</div><div>المحاسب</div><div>الاعتماد — المدير العام</div></div><div class="f">صادر من نموذج أولي تجريبي لنظام GRID X — البيانات افتراضية، والمستند غير معتمد رسمياً ولا يُعد فاتورة ضريبية.</div></body></html>';
+    + '<div class="sign"><div>المُعِد</div><div>المحاسب</div><div>الاعتماد — المدير العام</div></div><div class="f">' + esc(docFoot(demo !== false)) + '</div></body></html>';
 }
 // طباعة المستند المعروض فقط (أنماط @media print تخفي بقية الواجهة)
 function printDoc(toast) {
@@ -6927,7 +6944,7 @@ function DocModal({ d, onClose }) {
   return html`<${Modal} title=${'معاينة: ' + d.title} size="wide" onClose=${onClose} footer=${html`
     <button className="btn primary" onClick=${() => exportPdf(d.title, toast)}><${Icon} n="download" s=${16} /> تصدير PDF</button>
     <button className="btn" onClick=${() => printDoc(toast)}><${Icon} n="doc" s=${16} /> طباعة</button>
-    <button className="btn" onClick=${() => saveFile((d.no || 'doc') + '.html', docHTML(d, state.settings.orgName), toast)}><${Icon} n="download" s=${16} /> تنزيل نسخة للطباعة</button>
+    <button className="btn" onClick=${() => saveFile((d.no || 'doc') + '.html', docHTML(d, state.settings.orgName, isDemo(state)), toast)}><${Icon} n="download" s=${16} /> تنزيل نسخة للطباعة</button>
     <button className="btn" onClick=${onClose}>إغلاق</button>
     <span className="small muted" style=${{ alignSelf: 'center' }}>إن لم تظهر نافذة الطباعة داخل إطار المعاينة، نزّل النسخة وافتحها في المتصفح ثم اطبعها.</span>`}>
     <div className="doc-wrap"><${DocView} d=${d} org=${state.settings.orgName} /></div>
