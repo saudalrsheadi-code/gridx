@@ -2216,6 +2216,148 @@ table.tbl { font-size: 13px !important; }
 }
 @media (prefers-reduced-motion: reduce) { .exp-track i { animation: none; } }
 
+/* ======================= v36: التصور البصري للبيانات المالية (مهارة dataviz) =======================
+   لوحة فئوية مُتحقَّق منها بـ validate_palette.js: الخانة 1 لون الهوية التفاعلي، والبقية من اللوحة المرجعية بترتيبها.
+   فاتح على #FFFFFF: نجاح الفحوص كلها (تباين أقل من 3:1 لأربع خانات ← تعويضه بالعرض الجدولي والتسميات المباشرة).
+   داكن على #111720: نجاح الفحوص كلها. الحالة (متأخر/قريب/…) ألوان محجوزة تُرفق دائماً بأيقونة ونص. */
+:root {
+  --vz-1: #0B5CAD; --vz-2: #f47230; --vz-3: #00b894; --vz-4: #f2a600; --vz-5: #ee7fac; --vz-6: #008a17; --vz-7: #6a4ce2;
+  --vz-prev: #C9D1DB; --vz-calm: #5B7A9E;
+  --vz-crit: #dc3c3d; --vz-serious: #f18a59; --vz-warn: #fbb315; --vz-good: #006c10; --vz-bad: #B42318;
+  --vz-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+:root[data-gx-theme="dark"], :root[data-gx-theme="auto"][data-theme="dark"] {
+  --vz-1: #5AA2F0; --vz-2: #e76624; --vz-3: #00a888; --vz-4: #d28e05; --vz-5: #e24d8b; --vz-6: #0aac23; --vz-7: #9887ef;
+  --vz-prev: #3A4553; --vz-calm: #7F9CC0; --vz-good: #53c556; --vz-bad: #F2797A;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-gx-theme="auto"]:not([data-theme="light"]) {
+    --vz-1: #5AA2F0; --vz-2: #e76624; --vz-3: #00a888; --vz-4: #d28e05; --vz-5: #e24d8b; --vz-6: #0aac23; --vz-7: #9887ef;
+    --vz-prev: #3A4553; --vz-calm: #7F9CC0; --vz-good: #53c556; --vz-bad: #F2797A;
+  }
+}
+.vz-dash { display: grid; gap: 16px; }
+.vz-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.vz-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.vz-note { margin: -6px 0 0; font-size: 12.5px; color: var(--fg-2); }
+.vz-card .panel-b { position: relative; }
+.vz-h3 { margin: 14px 0 8px; font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.vz-h3:first-child { margin-top: 0; }
+.vz-empty { margin: 0; padding: 24px 0; color: var(--fg-2); font-size: 13.5px; text-align: center; }
+
+/* المفتاح: مربع للأعمدة والمساحات، خط للخطوط؛ النص بلون النص لا بلون السلسلة */
+.vz-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 12.5px; color: var(--fg-2); }
+.vz-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.vz-key { display: inline-block; flex: none; background: var(--c); }
+.vz-key.box { width: 10px; height: 10px; border-radius: 3px; }
+.vz-key.line { width: 14px; height: 2px; border-radius: 2px; }
+.vz-st-ic { display: inline-flex; }
+
+/* المخطط: علامات رفيعة، شبكة شعرية صلبة غير منقطة، محور هادئ */
+.vz-plot { position: relative; width: 100%; min-height: 40px; }
+.vz-plot svg { display: block; overflow: visible; }
+.vz-grid { stroke: var(--chart-grid); stroke-width: 1; shape-rendering: crispEdges; }
+.vz-base { stroke: var(--chart-axis); stroke-opacity: .55; stroke-width: 1; shape-rendering: crispEdges; }
+.vz-ax { fill: var(--chart-axis); font-size: 11.5px; font-family: var(--f-body); }
+.vz-ax.on { fill: var(--fg); font-weight: 600; }
+.vz-lbl { fill: var(--fg); font-size: 12px; font-weight: 600; font-family: var(--f-body); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.vz-cross { stroke: var(--chart-axis); stroke-opacity: .6; stroke-width: 1; shape-rendering: crispEdges; pointer-events: none; }
+.vz-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.vz-area { opacity: .10; pointer-events: none; }
+.vz-dot { stroke: var(--surface); stroke-width: 2; pointer-events: none; transition: r var(--d-fast) var(--ease); }
+.vz-hit { fill: transparent; cursor: pointer; outline: none; }
+.vz-hit:focus-visible { fill: var(--selected); }
+.vz-g { transition: opacity 150ms ease; }
+.vz-g.dim { opacity: .4; }
+
+/* التلميح: القيمة بارزة، الاسم ثانوي، مفتاح خطي */
+.vz-tip { position: absolute; top: 0; z-index: 3; width: 192px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(13, 23, 38, .12); pointer-events: none; font-size: 12.5px; }
+.vz-tip-h { font-weight: 600; margin-bottom: 4px; color: var(--fg); }
+.vz-tip-r { display: flex; align-items: center; gap: 6px; padding: 2px 0; color: var(--fg-2); }
+.vz-tip-r span { flex: 1; min-width: 0; }
+.vz-tip-r b { color: var(--fg); font-weight: 600; }
+
+/* أعمدة أفقية مرتبة */
+.vz-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.vz-rank li { transition: opacity 150ms ease; }
+.vz-rank li.dim { opacity: .5; }
+.vz-rank-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 7px 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: start; }
+button.vz-rank-row { cursor: pointer; }
+.vz-rank-row:hover, .vz-rank-row:focus-visible { background: var(--hover); }
+.vz-rank-k { font-size: 13.5px; color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vz-rank-k small, .vz-m-k small { display: block; font-size: 12px; color: var(--fg-2); }
+.vz-rank-v { display: inline-flex; gap: 10px; align-items: baseline; font-size: 13px; }
+.vz-rank-v b { font-weight: 600; color: var(--fg); }
+.vz-rank-v span { color: var(--fg-2); font-size: 12px; min-width: 42px; text-align: end; }
+.vz-track { grid-column: 1 / -1; display: block; height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+.vz-track i { display: block; height: 100%; border-radius: 4px; transform-origin: right center; }
+
+/* شريط مقسّم طويل: 28px، فجوة 2px بلون السطح، النسبة داخل الجزء إن اتسع */
+.vz-seg-wrap { margin-bottom: 12px; }
+.vz-seg { display: flex; gap: 2px; height: 28px; border-radius: 6px; overflow: hidden; }
+.vz-seg-b { flex: none; min-width: 3px; height: 100%; border: 0; border-radius: 4px; padding: 0 8px; display: flex; align-items: center; justify-content: flex-start; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity 150ms ease, filter 150ms ease; }
+.vz-seg-b.dim { opacity: .45; }
+.vz-seg-b:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+.vz-seg-read { display: flex; gap: 10px; align-items: baseline; min-height: 22px; margin: 6px 0 8px; font-size: 13px; }
+.vz-seg-read b { font-weight: 600; }
+
+/* قائمة مقاييس: المسار درجة أفتح من لون التعبئة نفسه */
+.vz-meters { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.vz-m-h { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+.vz-m-k { font-size: 13.5px; min-width: 0; }
+.vz-m-v { text-align: end; font-size: 13px; }
+.vz-m-v b { font-weight: 600; }
+.vz-m-v small { display: block; font-size: 12px; color: var(--fg-2); }
+.vz-meter { display: block; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--vz-1) 16%, var(--surface)); overflow: hidden; }
+.vz-meter i { display: block; height: 100%; border-radius: 4px; transform-origin: right center; }
+
+/* بطاقة المؤشر */
+.vz-stat { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px !important; }
+.vz-stat .st-v { font-variant-numeric: normal; font-feature-settings: normal; text-align: start; padding: 0; border: 0; background: none; cursor: pointer; }
+span.st-v { cursor: default; }
+.vz-stat-f { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; min-height: 28px; }
+.vz-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--fg-2); line-height: 1.4; }
+.vz-delta.good { color: var(--vz-good); }
+.vz-delta.bad { color: var(--vz-bad); }
+.vz-spark { flex: none; }
+.vz-spark path { fill: none; stroke: var(--chart-axis); stroke-opacity: .7; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.vz-spark circle { fill: var(--vz-1); stroke: var(--surface); stroke-width: 1.5; }
+
+/* مقارنة الفترتين */
+.vz-cmp { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.vz-cmp-h { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 13.5px; }
+.vz-cmp-b { display: grid; grid-template-columns: 52px minmax(0, 1fr) 104px; gap: 8px; align-items: center; font-size: 12.5px; }
+.vz-cmp-b .vz-track { grid-column: auto; height: 8px; }
+.vz-cmp-b .num { text-align: end; }
+.vz-cmp-b.prev { color: var(--fg-2); margin-top: 3px; }
+.vz-cmp-l { font-size: 12px; color: var(--fg-2); }
+.vz-table { max-height: 420px; overflow: auto; }
+.vz-table tfoot td { border-top: 1px solid var(--line); }
+.vz-tt { margin-inline-start: 8px; }
+
+/* الحركة: نمو الأعمدة من خط الأساس ورسم الخط مرة واحدة عند الظهور — ease-out قوي، تتابع 30ms.
+   «تقليل الحركة»: تلاشٍ خفيف بالتوقيت نفسه دون تحريك. */
+@keyframes vzGrowY { from { transform: scaleY(0); } }
+@keyframes vzGrowX { from { transform: scaleX(0); } }
+@keyframes vzDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes vzFade { from { opacity: 0; } }
+.vz-col { transform-box: fill-box; animation: vzGrowY 380ms var(--vz-ease) both; animation-delay: calc(var(--i, 0) * 30ms); }
+.vz-col.up { transform-origin: center bottom; }
+.vz-col.down { transform-origin: center top; }
+.vz-draw { stroke-dasharray: 1; animation: vzDraw 520ms var(--vz-ease) 120ms both; }
+.vz-area, .vz-dot, .vz-lbl { animation: vzFade 300ms ease-out 200ms both; }
+.vz-rank li .vz-track i, .vz-cmp .vz-track i, .vz-meter i { animation: vzGrowX 380ms var(--vz-ease) both; animation-delay: calc(var(--i, 0) * 30ms); }
+.vz-seg-b { animation: vzFade 260ms ease-out both; animation-delay: calc(var(--i, 0) * 40ms); }
+@media (prefers-reduced-motion: reduce) {
+  .vz-col, .vz-rank li .vz-track i, .vz-cmp .vz-track i, .vz-meter i { animation: vzFade 200ms ease-out both; }
+  .vz-draw { animation: vzFade 200ms ease-out both; stroke-dasharray: none; }
+}
+@media (forced-colors: active) { .vz-col, .vz-seg-b, .vz-track i, .vz-meter i { forced-color-adjust: none; } }
+@media (max-width: 1100px) { .vz-2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .vz-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vz-stat .st-v { font-size: 20px !important; } .vz-cmp-b { grid-template-columns: 44px minmax(0, 1fr) 92px; } }
+@media (max-width: 420px) { .vz-kpis { grid-template-columns: minmax(0, 1fr); } }
+@media print { .vz-tt, .vz-tip { display: none !important; } .vz-col, .vz-draw, .vz-track i, .vz-meter i, .vz-seg-b, .vz-area, .vz-dot, .vz-lbl { animation: none !important; } }
+
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -6997,6 +7139,307 @@ function DocModal({ d, onClose }) {
   <//>`;
 }
 /* ============================================================
+   GRID X — v36: مكتبة التصور البصري للبيانات المالية (قراءة فقط)
+   منهج مهارة dataviz: الشكل أولاً، ثم اللون حسب وظيفته، لوحة ألوان مُتحقَّق منها
+   (validate_palette.js فاتح/داكن)، علامات رفيعة، طبقة تمرير افتراضية، وعرض جدولي لكل مخطط.
+   لا معادلات محاسبية هنا: كل رقم من دوال المحرك (G.dashboard / G.pnl / G.totalCash /
+   G.partnerSummary / G.partnerObligations / G.obligations) مقسوماً على الشهور فقط.
+   ============================================================ */
+
+/* ---------- البيانات: تقسيم الفترة إلى شهور، وكل شهر من G.dashboard نفسه ---------- */
+const VZ_MAX_MONTHS = 24;
+function vizMonths(s, from, to) {
+  if (!from || !to || from > to) return [];
+  const segs = [];
+  let a = from;
+  while (a <= to && segs.length < 400) {
+    const y = +a.slice(0, 4), m = +a.slice(5, 7);
+    const last = new Date(y, m, 0).getDate();
+    const end = a.slice(0, 8) + String(last).padStart(2, '0');
+    const b = end < to ? end : to;
+    segs.push([a, b]);
+    a = G.addDays(b, 1);
+  }
+  const t = today();
+  return segs.slice(-VZ_MAX_MONTHS).map(([a, b]) => {
+    const d = G.dashboard(s, a, b, t);
+    return { key: a.slice(0, 7), from: a, to: b, partial: a.slice(8) !== '01' || b !== G.addDays(G.iso(new Date(+b.slice(0, 4), +b.slice(5, 7), 1)), -1),
+      revenue: d.pnl.revenue, opex: d.pnl.opex, profit: d.pnl.opProfit, cin: d.cin, cout: d.cout, net: d.netFlow, cashEnd: G.totalCash(s, b < t ? b : t) };
+  });
+}
+/* الفترة السابقة بالطول نفسه، تنتهي في اليوم السابق لبداية الفترة */
+function vizPrevRange(from, to) { const len = G.daysBetween(from, to) + 1; return [G.addDays(from, -len), G.addDays(from, -1)]; }
+function vizTotals(s, from, to) {
+  const d = G.dashboard(s, from, to, today());
+  return { revenue: d.pnl.revenue, opex: d.pnl.opex, profit: d.pnl.opProfit, margin: d.pnl.revenue ? d.pnl.opProfit / d.pnl.revenue : null, cin: d.cin, cout: d.cout, net: d.netFlow, byCat: d.pnl.byCat };
+}
+/* تسمية المحور الأفقي: عند ضيق المسافة تُعرض كل ثانية بدءاً من الأحدث */
+const vzAxisL = (rows, i, gap) => { const k = Math.max(1, Math.ceil(54 / Math.max(1, gap))); return (rows.length - 1 - i) % k === 0 ? vzMonthL(rows[i].key) : ''; };
+const vzMonthL = (k) => MONTHS_AR[+k.slice(5, 7) - 1] || k;
+const vzMonthF = (r) => vzMonthL(r.key) + ' ' + r.key.slice(0, 4) + (r.partial ? ' (جزئي)' : '');
+const vzTick = (v) => { const a = Math.abs(v); const s = a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + ' مليون' : a >= 1e4 ? Math.round(a / 1e3) + ' ألف' : nf0.format(a); return (v < 0 ? '−' : '') + s; };
+function vzNice(v) { if (!(v > 0)) return 0; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function vzScale(lo, hi) { const mx = vzNice(Math.max(0, hi)), mn = -vzNice(Math.max(0, -lo)); return mx === mn ? [0, 1] : [mn, mx]; }
+/* علامات المحور الرأسي: أولوية للصفر والطرفين، وتُسقط أي علامة أقرب من 18px لأخرى فلا تتداخل الأرقام */
+function vzTicks(mn, mx, Y) {
+  const cand = mn < 0 && mx > 0 ? [0, mx, mn, mx / 2, mn / 2] : [mn, mx, mn + (mx - mn) / 2, mn + (mx - mn) / 4, mn + 3 * (mx - mn) / 4];
+  const kept = [];
+  cand.forEach((v) => { if (!kept.includes(v) && (!Y || kept.every((k) => Math.abs(Y(k) - Y(v)) >= 18))) kept.push(v); });
+  return kept;
+}
+
+/* عرض الحاوية بالبكسل: المخطط يُرسم بأبعاده الفعلية فلا يصغر النص على الجوال */
+function useVzWidth() {
+  const [el, setEl] = useState(null);   // مرجع استدعائي: يعيد القياس إن تغيّر العنصر (فارغ ← مخطط)
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    if (!el) return;
+    const upd = () => setW(Math.round(el.getBoundingClientRect().width));
+    upd();
+    if (typeof ResizeObserver === 'undefined') { window.addEventListener('resize', upd); return () => window.removeEventListener('resize', upd); }
+    const ro = new ResizeObserver(upd); ro.observe(el); return () => ro.disconnect();
+  }, [el]);
+  return [setEl, w];
+}
+
+/* ---------- الحاوية: عنوان + مفتاح + تبديل «عرض كجدول» (التوأم الجدولي لكل مخطط) ---------- */
+function VizCard({ title, sub, legend, table, children, id, actions }) {
+  const [tbl, setTbl] = useState(false);
+  return html`<section className="panel vz-card" id=${id} aria-label=${title}>
+    <div className="panel-h"><h2>${title}</h2>${sub ? html`<span className="sub">${sub}</span>` : null}<span className="sp"></span>${actions || null}
+      ${table ? html`<button type="button" className="btn ghost sm vz-tt" aria-pressed=${tbl} onClick=${() => setTbl(!tbl)}><${Icon} n=${tbl ? 'reports' : 'list'} s=${15} />${tbl ? 'عرض كمخطط' : 'عرض كجدول'}</button>` : null}</div>
+    <div className="panel-b">
+      ${legend && !tbl ? html`<ul className="vz-legend">${legend.map((l) => html`<li key=${l.label}><i className=${'vz-key ' + (l.line ? 'line' : 'box')} style=${{ '--c': l.color }} aria-hidden="true"></i>${l.label}</li>`)}</ul>` : null}
+      ${tbl ? table : children}
+    </div>
+  </section>`;
+}
+function VzTable({ caption, head, rows, total, numFrom = 1 }) {
+  return html`<div className="tbl-wrap vz-table"><table className="tbl"><caption className="sr-only">${caption}</caption>
+    <thead><tr>${head.map((h, i) => html`<th key=${i} className=${i >= numFrom ? 'n' : ''}>${h}</th>`)}</tr></thead>
+    <tbody>${rows.map((r, ri) => html`<tr key=${ri}>${r.map((c, i) => html`<td key=${i} className=${i >= numFrom ? 'n num' : ''}>${typeof c === 'number' ? money(c) : c}</td>`)}</tr>`)}</tbody>
+    ${total ? html`<tfoot><tr>${total.map((c, i) => html`<td key=${i} className=${(i >= numFrom ? 'n num ' : '') + 'strong'}>${i === 0 ? 'الإجمالي' : typeof c === 'number' ? money(c) : c || ''}</td>`)}</tr></tfoot>` : null}
+  </table></div>`;
+}
+/* تلميح التمرير: القيمة أولاً بخط بارز ثم اسم السلسلة، ومفتاح خطي بلون السلسلة */
+function VzTip({ x, w, title, rows }) {
+  const left = Math.max(4, Math.min(w - 196, x - 96));
+  return html`<div className="vz-tip" style=${{ left: left + 'px' }} role="status" aria-live="polite">
+    <div className="vz-tip-h">${title}</div>
+    ${rows.map((r) => html`<div key=${r.label} className="vz-tip-r"><i className=${'vz-key ' + (r.line ? 'line' : 'box')} style=${{ '--c': r.color }} aria-hidden="true"></i><span>${r.label}</span><b className="num">${money(r.v)}</b></div>`)}
+  </div>`;
+}
+/* عمود بحافة بيانات مستديرة 4px وقاعدة مربعة على خط الأساس (للأعلى أو للأسفل) */
+function vzColPath(x, w, y0, y1) {
+  const h = Math.abs(y1 - y0); if (h < 0.5) return '';
+  const r = Math.min(4, h, w / 2);
+  if (y1 < y0) return `M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + w - r} Q${x + w},${y1} ${x + w},${y1 + r} V${y0} Z`;
+  return `M${x},${y0} V${y1 - r} Q${x},${y1} ${x + r},${y1} H${x + w - r} Q${x + w},${y1} ${x + w},${y1 - r} V${y0} Z`;
+}
+const VZ_EMPTY = (t) => html`<p className="vz-empty">${t}</p>`;
+
+/* ---------- 1) الإيرادات والمصروفات (أعمدة) والربح التشغيلي (خط) — محور واحد ---------- */
+function VzRevExp({ rows, h = 260 }) {
+  const [ref, W] = useVzWidth();
+  const [on, setOn] = useState(null);
+  const has = rows.some((r) => r.revenue || r.opex);
+  const n = rows.length;
+  const PR = 64, PL = 6, PT = 22, PB = 30;
+  const [mn, mx] = vzScale(Math.min(0, ...rows.map((r) => r.profit)), Math.max(0, ...rows.map((r) => Math.max(r.revenue, r.opex, r.profit))));
+  const iw = Math.max(10, W - PL - PR), ih = h - PT - PB, gw = iw / Math.max(1, n);
+  const bw = Math.max(3, Math.min(20, (gw - 14) / 2));
+  const Y = (v) => PT + ih - ((v - mn) / (mx - mn)) * ih;
+  const cx = (i) => W - PR - (i + .5) * gw; // الأقدم يميناً
+  const y0 = Y(0);
+  const line = rows.map((r, i) => (i ? 'L' : 'M') + cx(i).toFixed(1) + ',' + Y(r.profit).toFixed(1)).join(' ');
+  const k = on == null ? null : rows[on];
+  const lab = (i) => vzAxisL(rows, i, gw);
+  return html`<div className="vz-plot" ref=${ref} onMouseLeave=${() => setOn(null)}>
+    ${!has ? VZ_EMPTY('لا توجد إيرادات معتمدة أو مصروفات في هذه الفترة.') : W > 0 ? html`<svg width=${W} height=${h} role="img" aria-label=${'الإيرادات المعتمدة والمصروفات التشغيلية والربح التشغيلي شهرياً من ' + vzMonthF(rows[0]) + ' إلى ' + vzMonthF(rows[n - 1])}>
+      ${vzTicks(mn, mx, Y).map((t) => html`<g key=${t}><line className=${t === 0 ? 'vz-base' : 'vz-grid'} x1=${PL} x2=${W - PR} y1=${Y(t)} y2=${Y(t)} /><text className="vz-ax" x=${W - PR + 8} y=${Y(t) + 4} textAnchor="end">${vzTick(t)}</text></g>`)}
+      ${on != null ? html`<line className="vz-cross" x1=${cx(on)} x2=${cx(on)} y1=${PT - 6} y2=${PT + ih} />` : null}
+      ${rows.map((r, i) => { const x = cx(i);
+        return html`<g key=${r.key} className=${'vz-g' + (on != null && on !== i ? ' dim' : '')} style=${{ '--i': i }}>
+          <path className="vz-col up" style=${{ fill: 'var(--vz-1)' }} d=${vzColPath(x + 1, bw, y0, Y(r.revenue))} />
+          <path className="vz-col up" style=${{ fill: 'var(--vz-2)' }} d=${vzColPath(x - 1 - bw, bw, y0, Y(r.opex))} />
+          <text className=${'vz-ax' + (on === i ? ' on' : '')} x=${x} y=${h - 9} textAnchor="middle">${lab(i)}</text></g>`; })}
+      ${n > 1 ? html`<path className="vz-line vz-draw" pathLength="1" d=${line} style=${{ stroke: 'var(--vz-3)' }} />` : null}
+      ${rows.map((r, i) => html`<circle key=${'p' + i} className="vz-dot" cx=${cx(i)} cy=${Y(r.profit)} r=${on === i || i === n - 1 ? 5 : 4} style=${{ fill: 'var(--vz-3)' }} />`)}
+      ${(() => { const i = n - 1, r = rows[i]; return html`<text className="vz-lbl" x=${cx(i)} y=${Y(r.profit) - 11} textAnchor="middle">${vzTick(r.profit)}</text>`; })()}
+      ${rows.map((r, i) => html`<rect key=${'h' + i} className="vz-hit" x=${cx(i) - gw / 2} y=${PT - 8} width=${gw} height=${ih + PB} tabIndex="0" role="img"
+        aria-label=${vzMonthF(r) + ': الإيرادات ' + money(r.revenue) + '، المصروفات ' + money(r.opex) + '، الربح التشغيلي ' + money(r.profit)}
+        onMouseEnter=${() => setOn(i)} onFocus=${() => setOn(i)} onBlur=${() => setOn(null)} onClick=${() => setOn(on === i ? null : i)} />`)}
+    </svg>` : null}
+    ${k ? html`<${VzTip} x=${cx(on)} w=${W} title=${vzMonthF(k)} rows=${[{ label: 'الإيرادات المعتمدة', v: k.revenue, color: 'var(--vz-1)' }, { label: 'المصروفات التشغيلية', v: k.opex, color: 'var(--vz-2)' }, { label: 'الربح التشغيلي', v: k.profit, color: 'var(--vz-3)', line: true }]} />` : null}
+  </div>`;
+}
+const vzRevExpTable = (rows) => html`<${VzTable} caption="الإيرادات والمصروفات والربح التشغيلي شهرياً" head=${['الشهر', 'الإيرادات المعتمدة', 'المصروفات التشغيلية', 'الربح التشغيلي']}
+  rows=${rows.map((r) => [vzMonthF(r), r.revenue, r.opex, r.profit])} total=${[null, G.sum(rows, (r) => r.revenue), G.sum(rows, (r) => r.opex), G.sum(rows, (r) => r.profit)]} />`;
+
+/* ---------- 2أ) رصيد النقد آخر كل شهر (خط ومساحة خفيفة، مؤشر عمودي يتبع المؤشر) ---------- */
+function VzCashLine({ rows, h = 220 }) {
+  const [ref, W] = useVzWidth();
+  const [on, setOn] = useState(null);
+  const n = rows.length;
+  const PR = 64, PL = 10, PT = 24, PB = 30;
+  const [mn, mx] = vzScale(Math.min(0, ...rows.map((r) => r.cashEnd)), Math.max(0, ...rows.map((r) => r.cashEnd)));
+  const iw = Math.max(10, W - PL - PR), ih = h - PT - PB;
+  const X = (i) => (n === 1 ? W - PR - iw / 2 : W - PR - (i / (n - 1)) * iw);
+  const Y = (v) => PT + ih - ((v - mn) / (mx - mn)) * ih;
+  const line = rows.map((r, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(r.cashEnd).toFixed(1)).join(' ');
+  const area = n > 1 ? line + ' L' + X(n - 1).toFixed(1) + ',' + Y(Math.max(0, mn)) + ' L' + X(0).toFixed(1) + ',' + Y(Math.max(0, mn)) + ' Z' : '';
+  const k = on == null ? n - 1 : on;
+  const step = n > 1 ? iw / (n - 1) : iw;
+  return html`<div className="vz-plot" ref=${ref} onMouseLeave=${() => setOn(null)}>
+    ${!n ? VZ_EMPTY('لا توجد بيانات في هذه الفترة.') : W > 0 ? html`<svg width=${W} height=${h} role="img" aria-label=${'رصيد النقد في نهاية كل شهر، آخره ' + money(rows[n - 1].cashEnd)}>
+      ${vzTicks(mn, mx, Y).map((t) => html`<g key=${t}><line className=${t === 0 ? 'vz-base' : 'vz-grid'} x1=${PL} x2=${W - PR} y1=${Y(t)} y2=${Y(t)} /><text className="vz-ax" x=${W - PR + 8} y=${Y(t) + 4} textAnchor="end">${vzTick(t)}</text></g>`)}
+      <path className="vz-area" d=${area} style=${{ fill: 'var(--vz-1)' }} />
+      <line className="vz-cross" x1=${X(k)} x2=${X(k)} y1=${PT - 6} y2=${PT + ih} />
+      <path className="vz-line vz-draw" pathLength="1" d=${line} style=${{ stroke: 'var(--vz-1)' }} />
+      <circle className="vz-dot" cx=${X(k)} cy=${Y(rows[k].cashEnd)} r="5" style=${{ fill: 'var(--vz-1)' }} />
+      ${on == null ? html`<text className="vz-lbl" x=${Math.max(PL + 34, Math.min(W - PR - 34, X(k)))} y=${Y(rows[k].cashEnd) - 12} textAnchor="middle">${vzTick(rows[k].cashEnd)}</text>` : null}
+      ${rows.map((r, i) => html`<g key=${r.key}><text className=${'vz-ax' + (i === k ? ' on' : '')} x=${X(i)} y=${h - 9} textAnchor=${n > 1 && i === n - 1 ? 'end' : n > 1 && i === 0 ? 'start' : 'middle'}>${vzAxisL(rows, i, step)}</text>
+        <rect className="vz-hit" x=${X(i) - step / 2} y=${PT - 8} width=${step} height=${ih + PB} tabIndex="0" role="img" aria-label=${vzMonthF(r) + ': رصيد النقد ' + money(r.cashEnd)}
+          onMouseEnter=${() => setOn(i)} onFocus=${() => setOn(i)} onBlur=${() => setOn(null)} onClick=${() => setOn(on === i ? null : i)} /></g>`)}
+    </svg>` : null}
+    ${on != null ? html`<${VzTip} x=${X(on)} w=${W} title=${'نهاية ' + vzMonthF(rows[on])} rows=${[{ label: 'رصيد النقد', v: rows[on].cashEnd, color: 'var(--vz-1)', line: true }]} />` : null}
+  </div>`;
+}
+
+/* ---------- 2ب) الداخل والخارج نقداً شهرياً: أعمدة متباعدة حول الصفر (الداخل للأعلى، الخارج للأسفل) ---------- */
+function VzCashFlow({ rows, h = 240 }) {
+  const [ref, W] = useVzWidth();
+  const [on, setOn] = useState(null);
+  const has = rows.some((r) => r.cin || r.cout);
+  const n = rows.length;
+  const PR = 64, PL = 6, PT = 14, PB = 30;
+  const [mn, mx] = vzScale(-Math.max(0, ...rows.map((r) => r.cout)), Math.max(0, ...rows.map((r) => r.cin)));
+  const iw = Math.max(10, W - PL - PR), ih = h - PT - PB, gw = iw / Math.max(1, n);
+  const bw = Math.max(3, Math.min(24, gw - 14));
+  const Y = (v) => PT + ih - ((v - mn) / (mx - mn)) * ih;
+  const cx = (i) => W - PR - (i + .5) * gw;
+  const y0 = Y(0);
+  const k = on == null ? null : rows[on];
+  return html`<div className="vz-plot" ref=${ref} onMouseLeave=${() => setOn(null)}>
+    ${!has ? VZ_EMPTY('لا توجد حركة نقدية في هذه الفترة.') : W > 0 ? html`<svg width=${W} height=${h} role="img" aria-label="المقبوضات والمدفوعات النقدية شهرياً، دون التحويلات الداخلية">
+      ${vzTicks(mn, mx, Y).map((t) => html`<g key=${t}><line className=${t === 0 ? 'vz-base' : 'vz-grid'} x1=${PL} x2=${W - PR} y1=${Y(t)} y2=${Y(t)} /><text className="vz-ax" x=${W - PR + 8} y=${Y(t) + 4} textAnchor="end">${vzTick(t)}</text></g>`)}
+      ${on != null ? html`<line className="vz-cross" x1=${cx(on)} x2=${cx(on)} y1=${PT} y2=${PT + ih} />` : null}
+      ${rows.map((r, i) => { const x = cx(i) - bw / 2;
+        return html`<g key=${r.key} className=${'vz-g' + (on != null && on !== i ? ' dim' : '')} style=${{ '--i': i }}>
+          <path className="vz-col up" style=${{ fill: 'var(--vz-1)' }} d=${vzColPath(x, bw, y0 - 1, Y(r.cin) - 1)} />
+          <path className="vz-col down" style=${{ fill: 'var(--vz-2)' }} d=${vzColPath(x, bw, y0 + 1, Y(-r.cout) + 1)} />
+          <text className=${'vz-ax' + (on === i ? ' on' : '')} x=${cx(i)} y=${h - 9} textAnchor="middle">${vzAxisL(rows, i, gw)}</text></g>`; })}
+      ${rows.map((r, i) => html`<rect key=${'h' + i} className="vz-hit" x=${cx(i) - gw / 2} y=${PT} width=${gw} height=${ih + PB - 4} tabIndex="0" role="img"
+        aria-label=${vzMonthF(r) + ': المقبوضات ' + money(r.cin) + '، المدفوعات ' + money(r.cout) + '، الصافي ' + money(r.net)}
+        onMouseEnter=${() => setOn(i)} onFocus=${() => setOn(i)} onBlur=${() => setOn(null)} onClick=${() => setOn(on === i ? null : i)} />`)}
+    </svg>` : null}
+    ${k ? html`<${VzTip} x=${cx(on)} w=${W} title=${vzMonthF(k)} rows=${[{ label: 'المقبوضات', v: k.cin, color: 'var(--vz-1)' }, { label: 'المدفوعات', v: k.cout, color: 'var(--vz-2)' }, { label: 'صافي التدفق', v: k.net, color: 'var(--chart-axis)', line: true }]} />` : null}
+  </div>`;
+}
+const vzCashTable = (rows) => html`<${VzTable} caption="التدفق النقدي شهرياً" head=${['الشهر', 'المقبوضات', 'المدفوعات', 'صافي التدفق', 'رصيد النقد آخر الشهر']}
+  rows=${rows.map((r) => [vzMonthF(r), r.cin, r.cout, r.net, r.cashEnd])} total=${[null, G.sum(rows, (r) => r.cin), G.sum(rows, (r) => r.cout), G.sum(rows, (r) => r.net), null]} />`;
+
+/* ---------- 3) أعمدة أفقية مرتبة (جزء من كل للمقارنة): لون واحد، الأكبر أولاً ---------- */
+function VzRank({ items, total, onRow, unit = 'ر.س', color = 'var(--vz-1)', empty = 'لا توجد بيانات في هذه الفترة.' }) {
+  const [on, setOn] = useState(null);
+  if (!items.length) return VZ_EMPTY(empty);
+  const mx = Math.max(...items.map((i) => i.v), 1);
+  return html`<ul className="vz-rank" onMouseLeave=${() => setOn(null)}>${items.map((it, i) => {
+    const share = total ? it.v / total : null;
+    const Tag = onRow ? 'button' : 'div';
+    return html`<li key=${it.k} className=${on != null && on !== i ? 'dim' : ''} style=${{ '--i': i }}>
+      <${Tag} type=${onRow ? 'button' : undefined} className="vz-rank-row" onMouseEnter=${() => setOn(i)} onFocus=${() => setOn(i)} onBlur=${() => setOn(null)} onClick=${onRow ? () => onRow(it) : undefined}
+        aria-label=${it.k + ': ' + money(it.v) + ' ' + unit + (share != null ? '، ' + pct(share) + ' من الإجمالي' : '')}>
+        <span className="vz-rank-k" title=${it.k}>${it.k}${it.sub ? html`<small>${it.sub}</small>` : null}</span>
+        <span className="vz-rank-v"><b className="num">${money(it.v)}</b>${share != null ? html`<span className="num">${pct(share)}</span>` : null}</span>
+        <span className="vz-track" aria-hidden="true"><i style=${{ width: Math.max(1.5, it.v / mx * 100) + '%', background: it.color || color }}></i></span>
+      <//></li>`;
+  })}</ul>`;
+}
+
+/* ---------- 4) شريط مقسّم طويل: كل واحد مقسوم إلى ≤ 6 أجزاء، النسبة داخل الجزء إن اتسع ---------- */
+function VzSegBar({ parts, label, unit = 'ر.س' }) {
+  const [on, setOn] = useState(null);
+  const [ref, W] = useVzWidth();
+  const tot = G.sum(parts, (p) => p.v);
+  if (!(tot > 0)) return html`<div ref=${ref}></div>`;
+  const shown = parts.filter((p) => p.v > 0);
+  const cur = on == null ? null : shown[on];
+  return html`<div className="vz-seg-wrap">
+    <div className="vz-seg" ref=${ref} role="list" aria-label=${label} onMouseLeave=${() => setOn(null)}>${shown.map((p, i) => { const w = p.v / tot * 100;
+      return html`<button type="button" role="listitem" key=${p.k} className=${'vz-seg-b' + (on != null && on !== i ? ' dim' : '')} style=${{ width: w + '%', background: p.color, color: p.ink || '#fff', '--i': i }}
+        onMouseEnter=${() => setOn(i)} onFocus=${() => setOn(i)} onBlur=${() => setOn(null)} aria-label=${p.k + ': ' + money(p.v) + ' ' + unit + '، ' + pct(p.v / tot)}>
+        ${W && w / 100 * W >= 56 ? html`<span className="num">${pct(p.v / tot)}</span>` : null}</button>`; })}</div>
+    <div className="vz-seg-read" aria-hidden="true">${cur ? html`<span>${cur.k}</span><b className="num">${money(cur.v)}</b><span className="num muted">${pct(cur.v / tot)}</span>` : html`<span className="muted">مرّر فوق أي جزء لعرض مبلغه</span>`}</div>
+    <ul className="vz-legend">${shown.map((p) => html`<li key=${p.k}>${p.icon ? html`<span className="vz-st-ic" style=${{ color: p.color }} aria-hidden="true">${p.icon}</span>` : html`<i className="vz-key box" style=${{ '--c': p.color }} aria-hidden="true"></i>`}${p.k}</li>`)}</ul>
+  </div>`;
+}
+
+/* ---------- 5) قائمة مقاييس: لكل صف اسم وشريط ورقم؛ المسار درجة أفتح من اللون نفسه ---------- */
+function VzMeters({ rows }) {
+  return html`<ul className="vz-meters">${rows.map((r, i) => { const f = r.max > 0 ? Math.max(0, Math.min(1, r.v / r.max)) : 0;
+    return html`<li key=${r.k} style=${{ '--i': i }}>
+      <div className="vz-m-h"><span className="vz-m-k">${r.k}${r.sub ? html`<small>${r.sub}</small>` : null}</span><span className="vz-m-v"><b className="num">${r.text != null ? r.text : money(r.v)}</b>${r.of ? html`<small>${r.of}</small>` : null}</span></div>
+      <span className="vz-meter" role="meter" aria-valuemin="0" aria-valuemax=${r.max} aria-valuenow=${r.v} aria-label=${r.k + ': ' + (r.aria || money(r.v))}><i style=${{ width: f * 100 + '%', background: r.color || 'var(--vz-1)' }}></i></span>
+    </li>`; })}</ul>`;
+}
+
+/* ---------- 6) بطاقة مؤشر: القيمة + التغير عن الفترة السابقة (اتجاه × هل الصعود جيد) + خط صغير ---------- */
+const VzArrow = ({ up }) => html`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d=${up ? 'M6 2.5v7M2.8 5.6L6 2.5l3.2 3.1' : 'M6 9.5v-7M2.8 6.4L6 9.5l3.2-3.1'} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+function VzSpark({ vals }) {
+  if (vals.length < 2) return null;
+  const W = 96, H = 28, mn = Math.min(0, ...vals), mx = Math.max(...vals, mn + 1);
+  const X = (i) => W - 2 - (i / (vals.length - 1)) * (W - 4);
+  const Y = (v) => 3 + (H - 6) * (1 - (v - mn) / (mx - mn));
+  const d = vals.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+  const l = vals.length - 1;
+  return html`<svg className="vz-spark" width=${W} height=${H} viewBox=${`0 0 ${W} ${H}`} aria-hidden="true"><path d=${d} /><circle cx=${X(l)} cy=${Y(vals[l])} r="3" /></svg>`;
+}
+function vzDelta(cur, prev, upGood, isPct) {
+  if (prev == null || cur == null) return null;
+  if (isPct) { const dp = (cur - prev) * 100; if (Math.abs(dp) < 0.05) return { flat: true, txt: 'دون تغيير عن الفترة السابقة' }; return { up: dp > 0, good: (dp > 0) === upGood, txt: (dp > 0 ? 'أعلى بـ ' : 'أقل بـ ') + Math.abs(dp).toFixed(1) + ' نقطة مئوية عن الفترة السابقة' }; }
+  if (!prev) return cur ? { none: true, txt: 'لا قيمة في الفترة السابقة للمقارنة' } : { flat: true, txt: 'دون تغيير عن الفترة السابقة' };
+  const ch = (cur - prev) / Math.abs(prev);
+  if (Math.abs(ch) < 0.0005) return { flat: true, txt: 'دون تغيير عن الفترة السابقة' };
+  return { up: cur > prev, good: (cur > prev) === upGood, txt: (cur > prev ? 'أعلى بـ ' : 'أقل بـ ') + pct(Math.abs(ch)) + ' عن الفترة السابقة' };
+}
+function VzStat({ label, value, prev, upGood = true, isPct, spark, onOpen, note }) {
+  const dl = vzDelta(value, prev, upGood, isPct);
+  const fl = useNumFlash(value);
+  const V = html`<span className=${'num ' + fl}>${isPct ? (value == null ? '—' : pct(value)) : money(value)}</span>${isPct || value == null ? null : SAR}`;
+  return html`<article className="st vz-stat" aria-label=${label}>
+    <span className="st-l">${label}</span>
+    ${onOpen ? html`<button className="st-v" onClick=${onOpen} title="عرض مصدر الرقم" aria-label=${'عرض مصدر الرقم: ' + label}>${V}</button>` : html`<span className="st-v">${V}</span>`}
+    <div className="vz-stat-f">
+      ${dl ? html`<span className=${'vz-delta' + (dl.flat || dl.none ? '' : dl.good ? ' good' : ' bad')}>${dl.flat || dl.none ? null : html`<${VzArrow} up=${dl.up} />`}${dl.txt}</span>` : note ? html`<span className="vz-delta">${note}</span>` : null}
+      ${spark ? html`<${VzSpark} vals=${spark} />` : null}
+    </div>
+  </article>`;
+}
+
+/* ---------- 7) مقارنة الفترتين لكل بند: شريطان رفيعان (الحالية بلون، السابقة رمادي) + الفرق ---------- */
+function VzCompare({ rows, curL, prevL }) {
+  const mx = Math.max(1, ...rows.map((r) => Math.max(Math.abs(r.cur), Math.abs(r.prev))));
+  return html`<ul className="vz-cmp">${rows.map((r, i) => { const dl = vzDelta(r.cur, r.prev, r.upGood);
+    return html`<li key=${r.k} style=${{ '--i': i }}>
+      <div className="vz-cmp-h"><span className="vz-cmp-k">${r.k}</span>${dl ? html`<span className=${'vz-delta' + (dl.flat || dl.none ? '' : dl.good ? ' good' : ' bad')}>${dl.flat || dl.none ? null : html`<${VzArrow} up=${dl.up} />`}${dl.none ? 'لا مقارنة' : dl.flat ? 'دون تغيير' : (dl.up ? '+' : '−') + money(Math.abs(r.cur - r.prev))}</span>` : null}</div>
+      <div className="vz-cmp-b"><span className="vz-cmp-l">${curL}</span><span className="vz-track"><i className=${r.cur < 0 ? 'neg' : ''} style=${{ width: Math.max(r.cur ? 1.5 : 0, Math.abs(r.cur) / mx * 100) + '%', background: 'var(--vz-1)' }}></i></span><b className="num">${money(r.cur)}</b></div>
+      <div className="vz-cmp-b prev"><span className="vz-cmp-l">${prevL}</span><span className="vz-track"><i style=${{ width: Math.max(r.prev ? 1.5 : 0, Math.abs(r.prev) / mx * 100) + '%', background: 'var(--vz-prev)' }}></i></span><span className="num">${money(r.prev)}</span></div>
+    </li>`; })}</ul>`;
+}
+
+/* ---------- ألوان ثابتة لكل تصنيف مصروف (اللون يتبع الكيان لا ترتيبه في الفترة) ----------
+   أكبر سبعة تصنيفات على كامل السجل تأخذ الخانات 1..7 بترتيب ثابت؛ الباقي «أخرى» رمادي. */
+const VZ_SLOTS = ['var(--vz-1)', 'var(--vz-2)', 'var(--vz-3)', 'var(--vz-4)', 'var(--vz-5)', 'var(--vz-6)', 'var(--vz-7)'];
+const VZ_INK = ['#fff', '#fff', '#fff', '#0b0b0b', '#fff', '#fff', '#fff'];
+function vzCatColors(s) {
+  const all = G.pnl(s, '1900-01-01', '2999-12-31').byCat || {};
+  const order = Object.entries(all).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 7).map(([k]) => k);
+  const map = {}; order.forEach((k, i) => { map[k] = i; });
+  return map;
+}
+
+/* ============================================================
    GRID X — المستندات ونماذج الإدخال
    ============================================================ */
 const today = () => G.todayISO();
@@ -8145,11 +8588,11 @@ function OwnerHome({ d, from, to, period }) {
       <section className="panel" aria-label="الإيرادات والمصروفات">
         <div className="panel-h"><h2>الإيرادات والمصروفات</h2><span className="sub">الفترة المختارة، والرسم لآخر ستة أشهر</span></div>
         <div className="dz-pnl">
-          <button type="button" onClick=${() => go('extracts')}><span><i style=${{ background: 'var(--ch-rev)' }}></i>الإيرادات المعتمدة</span><b className="num">${money(rev)}</b></button>
-          <button type="button" onClick=${() => go('expenses')}><span><i style=${{ background: 'var(--ch-exp)' }}></i>المصروفات التشغيلية</span><b className="num">${money(d.pnl.opex)}</b></button>
+          <button type="button" onClick=${() => go('extracts')}><span><i style=${{ background: 'var(--vz-1)' }}></i>الإيرادات المعتمدة</span><b className="num">${money(rev)}</b></button>
+          <button type="button" onClick=${() => go('expenses')}><span><i style=${{ background: 'var(--vz-2)' }}></i>المصروفات التشغيلية</span><b className="num">${money(d.pnl.opex)}</b></button>
           <button type="button" onClick=${() => go('reports')}><span>صافي الربح التشغيلي</span><b className=${'num' + (op < 0 ? ' neg' : '')}>${money(op)}</b></button>
         </div>
-        <div className="panel-b"><${MonthChart} series=${series} /></div>
+        <div className="panel-b"><${OwnerMonths} s=${s} first=${series.length ? series[0].from : null} /></div>
       </section>
       ${staff ? html`<section className="panel" aria-label="يحتاج منك">
         <div className="panel-h"><h2>يحتاج منك</h2>${items.length ? html`<span className="sub">${dl(items.length)}</span>` : null}</div>
@@ -8186,6 +8629,18 @@ function OwnerHome({ d, from, to, period }) {
       ${recent.length ? html`<ul className="dz-list dz-cols">${recent.map((m) => html`<${Row} key=${m.id} ic=${m.amount < 0 ? 'expenses' : 'extracts'} tone=${m.amount < 0 ? '' : 'c'} k=${m.desc || m.ref || KL[m.kind] || ''} sub=${(KL[m.kind] || '') + ' · ' + sd(m.date)} v=${(m.amount < 0 ? '−' : '+') + money(Math.abs(m.amount))} neg=${m.amount < 0} onClick=${() => go('accounts')} />`)}</ul>`
         : html`<p className="dz-empty">لم تُسجَّل حركة نقدية بعد. تظهر هنا بعد أول مصروف أو تحصيل.</p>`}
     </section>` : null}
+  </div>`;
+}
+/* v36: رسم صاحب العمل — أعمدة الإيرادات والمصروفات وخط الربح لآخر ستة أشهر (من vizMonths = G.dashboard لكل شهر) */
+const VZ_PNL_LEGEND = [{ label: 'الإيرادات المعتمدة', color: 'var(--vz-1)' }, { label: 'المصروفات التشغيلية', color: 'var(--vz-2)' }, { label: 'الربح التشغيلي', color: 'var(--vz-3)', line: true }];
+function OwnerMonths({ s, first }) {
+  const rows = useMemo(() => (first ? vizMonths(s, first, today()) : []), [s, first]);
+  const [tbl, setTbl] = useState(false);
+  if (!rows.some((r) => r.revenue || r.opex)) return html`<p className="small muted" style=${{ margin: 0 }}>لا توجد إيرادات معتمدة أو مصروفات في آخر ستة أشهر. يظهر الرسم بعد اعتماد أول مستخلص أو تسجيل أول مصروف.</p>`;
+  return html`<div className="vz-own">
+    <div className="vz-own-h"><ul className="vz-legend">${VZ_PNL_LEGEND.map((l) => html`<li key=${l.label}><i className=${'vz-key ' + (l.line ? 'line' : 'box')} style=${{ '--c': l.color }} aria-hidden="true"></i>${l.label}</li>`)}</ul>
+      <button type="button" className="btn ghost sm vz-tt" aria-pressed=${tbl} onClick=${() => setTbl(!tbl)}><${Icon} n=${tbl ? 'reports' : 'list'} s=${15} />${tbl ? 'عرض كمخطط' : 'عرض كجدول'}</button></div>
+    ${tbl ? vzRevExpTable(rows) : html`<${VzRevExp} rows=${rows} h=${240} />`}
   </div>`;
 }
 /* v34: كتلة الرصيد — الرقم وتطوره خلال ستة أشهر وتوزيعه على الحسابات في جسم واحد (من dashboard وmonthlySeries فقط) */
@@ -8282,7 +8737,8 @@ function Dashboard({ forceMode }) {
   }, [s, d]);
   const cur = rings.find((r) => r.k === ring) || rings[0];
   const cats = Object.entries(d.pnl.byCat).map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v);
-  const catItems = cats.length > 7 ? cats.slice(0, 6).concat([{ k: 'فئات أخرى', v: G.sum(cats.slice(6), (c) => c.v) }]) : cats;
+  const catItems = cats.length > 8 ? cats.slice(0, 7).concat([{ k: 'فئات أخرى (' + (cats.length - 7) + ')', v: G.sum(cats.slice(7), (c) => c.v) }]) : cats;
+  const m6 = useMemo(() => (series.length ? vizMonths(s, series[0].from, today()) : []), [s, series]);
   const full = (k) => fmonth(k) + ' ' + k.slice(0, 4);
   return html`<${Fragment}>
     ${s.meta && s.meta.clean && !s.expenses.length && !s.extracts.length && !s.contributions.length ? html`<${StartGuide} />` : null}
@@ -8349,16 +8805,16 @@ function Dashboard({ forceMode }) {
     </div>
 
     <div className="grid g-main">
-      <${Panel} title="الإيرادات المعتمدة والمصروفات التشغيلية" sub="آخر ستة أشهر · مرّر فوق أي شهر" actions=${html`<div className="legend"><span><i style=${{ background: 'var(--chart-a)' }}></i>إيرادات</span><span><i style=${{ background: 'var(--chart-muted)' }}></i>مصروفات</span></div>`}>
-        <${BarChart} data=${series.map((m) => ({ label: fmonth(m.key), full: full(m.key), a: m.revenue, b: m.opex, note: ['النتيجة', money(m.revenue - m.opex)] }))} series=${[{ key: 'a', label: 'إيرادات', color: 'var(--chart-a)' }, { key: 'b', label: 'مصروفات', color: 'var(--chart-muted)' }]} />
+      <${VizCard} title="الإيرادات والمصروفات والربح التشغيلي" sub="آخر ستة أشهر · مرّر فوق أي شهر" legend=${VZ_PNL_LEGEND} table=${vzRevExpTable(m6)}>
+        <${VzRevExp} rows=${m6} />
       <//>
-      <${Panel} title="المصروفات حسب الفئة" sub="الفترة المختارة · قبل الضريبة">
-        <${Donut} items=${catItems} />
+      <${VizCard} title="المصروفات حسب الفئة" sub=${'الفترة المختارة · قبل الضريبة · الإجمالي ' + money(d.pnl.opex)} table=${html`<${VzTable} caption="المصروفات حسب الفئة" head=${['الفئة', 'المبلغ', 'النسبة']} rows=${cats.map((c) => [c.k, c.v, pct(d.pnl.opex ? c.v / d.pnl.opex : null)])} total=${[null, d.pnl.opex, d.pnl.opex ? '100%' : '']} />`}>
+        <${VzRank} items=${catItems} total=${d.pnl.opex} empty="لا توجد مصروفات تشغيلية معتمدة في الفترة." />
       <//>
     </div>
     <div className="grid g2">
-      <${Panel} title="تطور الرصيد النقدي" sub="نهاية كل شهر">
-        <${LineChart} data=${series.map((m) => ({ label: fmonth(m.key), v: m.cashEnd }))} />
+      <${VizCard} title="تطور الرصيد النقدي" sub="نهاية كل شهر" table=${vzCashTable(m6)}>
+        <${VzCashLine} rows=${m6} />
       <//>
       <${Panel} title="المعتمد مقابل المحصّل" sub="شاملاً الضريبة" actions=${html`<div className="legend"><span><i style=${{ background: 'var(--chart-a)' }}></i>معتمد</span><span><i style=${{ background: 'var(--chart-b)' }}></i>محصّل</span></div>`}>
         <${BarChart} h=${210} data=${series.map((m) => ({ label: fmonth(m.key), full: full(m.key), a: m.approved, b: m.collected }))} series=${[{ key: 'a', label: 'معتمد', color: 'var(--chart-a)' }, { key: 'b', label: 'محصّل', color: 'var(--chart-b)' }]} />
@@ -11216,7 +11672,7 @@ function Archive() {
    ============================================================ */
 const GA = window.GXA;
 const pctTxt = (x) => (x == null || isNaN(x) ? '—' : x.toFixed(1) + '%');
-const ANA_TABS = [['overview', 'لوحة التحليل'], ['expenses', 'تحليل المصروفات'], ['projects', 'تكلفة المشاريع'], ['budget', 'الميزانية مقابل الفعلي'], ['custody', 'العهد والاستهلاك']];
+const ANA_TABS = [['finance', 'المؤشرات المالية'], ['overview', 'لوحة التحليل'], ['expenses', 'تحليل المصروفات'], ['projects', 'تكلفة المشاريع'], ['budget', 'الميزانية مقابل الفعلي'], ['custody', 'العهد والاستهلاك']];
 const MARGIN_L = { preliminary: ['warn', 'مبدئي — التكاليف غير مكتملة'], recorded: ['blue', 'وفق المسجل فقط'], none: ['gray', 'لا إيراد معتمد في الفترة'] };
 const BUD_L = { over: ['err', 'تجاوز الميزانية'], near: ['warn', 'قارب الحد (90% فأكثر)'], ok: ['ok', 'ضمن الميزانية'], none: ['gray', 'لا ميزانية مسجلة'] };
 const MARGIN_NOTE = 'هامش المساهمة = (الإيراد المعتمد − المصروفات المربوطة مباشرة بالمشروع) ÷ الإيراد. لا يشمل الرواتب والمصروفات العامة غير الموزعة ولا الإهلاك، ولذلك لا يُعد هامش ربح نهائياً للمشروع.';
@@ -11341,23 +11797,15 @@ const totRow = (vals, est) => vals.map((v, i) => { const e = (est || []).include
 
 /* ---------- v35.3: تحليل المصروفات حسب البند (أعمدة أفقية + حلقة توزيع نسبي) ----------
    المصدر: قائمة الدخل G.pnl للفترة (المصروفات التشغيلية قبل الضريبة على أساس الاستحقاق)، فيطابق الإجمالي لوحة التحكم والتقارير. */
-const EXP_COLORS = ['#3B6FB6', '#E8923A', '#5E9E4F', '#D25A5A', '#9466D0', '#8C6450', '#5FA8A8', '#C27BA0', '#D9B93E', '#8A96A8'];
 function expBreakdown(s, from, to) {
   const p = G.pnl(s, from, to); const total = G.r2(p.opex);
-  const rows = Object.entries(p.byCat || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([cat, v], i) => ({ cat, amount: v, pct: total ? v / total * 100 : 0, color: EXP_COLORS[Math.min(i, EXP_COLORS.length - 1)] }));
-  return { total, rows };
+  const rows = Object.entries(p.byCat || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([cat, v]) => ({ cat, amount: v, pct: total ? v / total * 100 : 0 }));
+  // v36: لون كل بند ثابت عبر الفترات (vzCatColors)، وما خرج عن أكبر سبعة على كامل السجل يُجمع في «أخرى»
+  const cmap = vzCatColors(s); const top = rows.filter((r) => cmap[r.cat] != null).slice(0, 5); const restV = G.r2(total - G.sum(top, (r) => r.amount));
+  const seg = top.map((r) => ({ k: r.cat, v: r.amount, color: VZ_SLOTS[cmap[r.cat]], ink: VZ_INK[cmap[r.cat]] })).concat(restV > 0.004 ? [{ k: 'أخرى', v: restV, color: 'var(--vz-prev)', ink: '#0b0b0b' }] : []);
+  return { total, rows, seg };
 }
 const pct2 = (v) => v.toFixed(2) + '%';
-function ExpDonut({ rows, total }) {
-  const R = 54, C = 2 * Math.PI * R; let acc = 0;
-  const top = rows.slice(0, 8); const rest = rows.slice(8); const segs = top.concat(rest.length ? [{ cat: 'أخرى', amount: G.sum(rest, (r) => r.amount), color: EXP_COLORS[9] }] : []);
-  return html`<svg viewBox="0 0 140 140" className="exp-donut" role="img" aria-label=${'توزيع المصروفات: ' + segs.map((r) => r.cat + ' ' + pct2(total ? r.amount / total * 100 : 0)).join('، ')}>
-    <circle cx="70" cy="70" r=${R} fill="none" stroke="var(--surface-3)" stroke-width="22" />
-    ${segs.map((r) => { const len = total ? r.amount / total * C : 0; const el = html`<circle key=${r.cat} cx="70" cy="70" r=${R} fill="none" stroke=${r.color} stroke-width="22" stroke-dasharray=${Math.max(0, len - 1.2) + ' ' + (C - Math.max(0, len - 1.2))} stroke-dashoffset=${-acc} transform="rotate(-90 70 70)" />`; acc += len; return el; })}
-    <text x="70" y="64" textAnchor="middle" className="exp-dl">الإجمالي</text>
-    <text x="70" y="82" textAnchor="middle" className="exp-dv">${money(total)}</text>
-  </svg>`;
-}
 function AnaExpenses({ s, from, to, go }) {
   const d = useMemo(() => expBreakdown(s, from, to), [s, from, to]);
   if (!d.rows.length) return html`<${Empty} title="لا توجد مصروفات معتمدة في هذه الفترة">غيّر الفترة من الأعلى.<//>`;
@@ -11376,13 +11824,105 @@ function AnaExpenses({ s, from, to, go }) {
           <span className="exp-val"><b className="num">${money(r.amount)}</b><span className="num muted">${pct2(r.pct)}</span></span>
         </li>`)}</ul>
       <//>
-      <${Panel} title="التوزيع النسبي للمصروفات">
-        <div className="exp-pie"><${ExpDonut} rows=${d.rows} total=${d.total} />
-          <ul className="exp-legend">${d.rows.map((r, i) => html`<li key=${r.cat}><i style=${{ background: i < 8 ? r.color : EXP_COLORS[9] }}></i><span>${r.cat}</span><b className="num">${pct2(r.pct)}</b></li>`)}</ul>
-        </div>
+      <${Panel} title="التوزيع النسبي للمصروفات" sub="أكبر خمسة بنود والباقي «أخرى» · لون كل بند ثابت">
+        <${VzSegBar} parts=${d.seg} label="التوزيع النسبي للمصروفات" />
+        <ul className="exp-legend">${d.rows.map((r) => html`<li key=${r.cat}><span>${r.cat}</span><b className="num">${pct2(r.pct)}</b></li>`)}</ul>
       <//>
     </div>
     <div className="small muted">المصدر: قائمة الدخل للفترة — المصروفات التشغيلية المعتمدة قبل ضريبة القيمة المضافة، دون المشتريات الرأسمالية. تطابق «المصروفات التشغيلية» في لوحة التحكم.</div>
+  </div>`;
+}
+
+/* ---------- v36: المؤشرات المالية المصوّرة (مهارة dataviz) — قراءة فقط من دوال المحرك ----------
+   كل رقم هنا يساوي رقمه في لوحة التحكم والتقارير للفترة نفسها: الشهور تقسيم للفترة فقط، ومجموعها = الفترة. */
+const OBL_SRC = { bill: 'فواتير موردين غير مسددة', scheduled: 'التزامات مجدولة', partner: 'مستحقات الشركاء (قروض وسلف ومصروفات)', dividend: 'أرباح معتمدة غير مصروفة', vat: 'ضريبة القيمة المضافة المستحقة' };
+const IC_CRIT = html`<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/><path d="M7 3.8v3.6M7 9.6v.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const IC_SOON = html`<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1.2l6.2 11H.8z" fill="currentColor"/><path d="M7 5.2v3.2M7 10.2v.1" stroke="#0b0b0b" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const IC_CLOCK = html`<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.2V7l2 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const IC_DOT = html`<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="4" fill="currentColor"/></svg>`;
+function finData(s, from, to) {
+  const months = vizMonths(s, from, to);
+  const cur = vizTotals(s, from, to);
+  const [pf, pt] = vizPrevRange(from, to);
+  const prev = vizTotals(s, pf, pt);
+  const colors = vzCatColors(s);
+  const cats = Object.entries(cur.byCat || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const t = today();
+  const obl = G.obligations(s, t);
+  const bucket = (o) => (o.due == null ? 'none' : o.days < 0 ? 'late' : o.days <= 7 ? 'd7' : o.days <= 30 ? 'd30' : 'later');
+  const BK = [['late', 'متأخرة', 'var(--vz-crit)', '#fff', IC_CRIT], ['d7', 'خلال 7 أيام', 'var(--vz-serious)', '#0b0b0b', IC_SOON], ['d30', 'خلال 8–30 يوماً', 'var(--vz-warn)', '#0b0b0b', IC_CLOCK], ['later', 'بعد 30 يوماً', 'var(--vz-calm)', '#fff', IC_DOT], ['none', 'بلا تاريخ استحقاق', 'var(--vz-prev)', '#0b0b0b', IC_DOT]];
+  const oblB = BK.map(([k, l, c, ink, ic]) => ({ k: l, key: k, v: G.r2(G.sum(obl.filter((o) => bucket(o) === k), (o) => o.amount)), n: obl.filter((o) => bucket(o) === k).length, color: c, ink, icon: ic }));
+  const oblT = Object.keys(OBL_SRC).map((k) => ({ k: OBL_SRC[k], v: G.r2(G.sum(obl.filter((o) => o.src === k), (o) => o.amount)), sub: obl.filter((o) => o.src === k).length + ' بند' })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+  const po = G.partnerObligations(s);
+  const parts = s.partners.map((p) => {
+    const sm = G.partnerSummary(s, p.id); const mine = po.filter((o) => o.partnerId === p.id);
+    return { p, capital: G.r2(sm.original + sm.additional), principal: G.r2(G.sum(mine, (o) => o.principal)), paid: G.r2(G.sum(mine, (o) => o.paid)), remaining: G.r2(G.sum(mine, (o) => o.remaining)), sm };
+  });
+  return { months, cur, prev, pf, pt, cats, colors, obl, oblB, oblT, oblTotal: G.r2(G.sum(obl, (o) => o.amount)), parts };
+}
+function AnaFinance({ s, from, to, go, openSrc }) {
+  const d = useMemo(() => finData(s, from, to), [s, from, to]);
+  const { months: M_, cur, prev } = d;
+  const spark = (f) => (M_.length > 1 ? M_.map(f) : null);
+  const prevL = 'السابقة', curL = 'الحالية';
+  const capTot = G.sum(d.parts, (x) => x.capital);
+  const catItems = (() => { const top = d.cats.slice(0, 8); const rest = d.cats.slice(8); return top.map(([k, v]) => ({ k, v })).concat(rest.length ? [{ k: 'تصنيفات أخرى (' + rest.length + ')', v: G.r2(G.sum(rest, (x) => x[1])) }] : []); })();
+  const segCats = (() => { const inMap = d.cats.filter(([k]) => d.colors[k] != null); const top = inMap.slice(0, 5); const restV = G.r2(cur.opex - G.sum(top, (x) => x[1]));
+    return top.map(([k, v]) => ({ k, v, color: VZ_SLOTS[d.colors[k]], ink: VZ_INK[d.colors[k]] })).concat(restV > 0.004 ? [{ k: 'أخرى', v: restV, color: 'var(--vz-prev)', ink: '#0b0b0b' }] : []); })();
+  return html`<div className="vz-dash">
+    <div className="vz-kpis">
+      <${VzStat} label="الإيرادات المعتمدة" value=${cur.revenue} prev=${prev.revenue} spark=${spark((m) => m.revenue)} onOpen=${() => openSrc('revenue')} />
+      <${VzStat} label="المصروفات التشغيلية" value=${cur.opex} prev=${prev.opex} upGood=${false} spark=${spark((m) => m.opex)} onOpen=${() => openSrc('opex')} />
+      <${VzStat} label="الربح التشغيلي" value=${cur.profit} prev=${prev.profit} spark=${spark((m) => m.profit)} onOpen=${() => openSrc('opProfit')} />
+      <${VzStat} label="هامش الربح التشغيلي" value=${cur.margin} prev=${prev.margin} isPct note=${cur.margin == null ? 'لا إيرادات في الفترة' : null} />
+      <${VzStat} label="المقبوضات النقدية" value=${cur.cin} prev=${prev.cin} spark=${spark((m) => m.cin)} />
+      <${VzStat} label="صافي التدفق النقدي" value=${cur.net} prev=${prev.net} spark=${spark((m) => m.net)} onOpen=${() => openSrc('netFlow')} />
+    </div>
+    <p className="vz-note">المقارنة مع الفترة السابقة بالطول نفسه: ${sd(d.pf)} — ${sd(d.pt)}. الأرقام على أساس الاستحقاق للربح، وعلى أساس النقد للمقبوضات والتدفق.</p>
+
+    <${VizCard} id="vz-pnl" title="الإيرادات والمصروفات والربح التشغيلي" sub="شهرياً · قبل الضريبة · مرّر فوق أي شهر"
+      legend=${[{ label: 'الإيرادات المعتمدة', color: 'var(--vz-1)' }, { label: 'المصروفات التشغيلية', color: 'var(--vz-2)' }, { label: 'الربح التشغيلي', color: 'var(--vz-3)', line: true }]}
+      table=${vzRevExpTable(M_)}><${VzRevExp} key=${from + to} rows=${M_} /><//>
+
+    <div className="vz-2">
+      <${VizCard} title="رصيد النقد" sub="في نهاية كل شهر · كل الحسابات والمحافظ" table=${vzCashTable(M_)}><${VzCashLine} key=${from + to} rows=${M_} /><//>
+      <${VizCard} title="الداخل والخارج نقداً" sub="شهرياً · دون التحويلات الداخلية" legend=${[{ label: 'المقبوضات', color: 'var(--vz-1)' }, { label: 'المدفوعات', color: 'var(--vz-2)' }]} table=${vzCashTable(M_)}><${VzCashFlow} key=${from + to} rows=${M_} /><//>
+    </div>
+
+    <div className="vz-2">
+      <${VizCard} title="المصروفات حسب التصنيف" sub=${'الإجمالي ' + money(cur.opex) + ' ر.س · قبل الضريبة'} actions=${html`<button className="btn ghost sm" onClick=${() => go('expenses')}>المصروفات</button>`}
+        table=${html`<${VzTable} caption="المصروفات حسب التصنيف" head=${['التصنيف', 'المبلغ', 'النسبة']} rows=${d.cats.map(([k, v]) => [k, v, pct(cur.opex ? v / cur.opex : null)])} total=${[null, cur.opex, cur.opex ? '100%' : '']} />`}>
+        <${VzSegBar} parts=${segCats} label="توزيع المصروفات على أكبر التصنيفات" />
+        <${VzRank} items=${catItems} total=${cur.opex} empty="لا توجد مصروفات تشغيلية معتمدة في هذه الفترة." />
+      <//>
+      <${VizCard} title="مقارنة بالفترة السابقة" sub=${'الحالية ' + sd(from) + ' — ' + sd(to)}
+        table=${html`<${VzTable} caption="مقارنة الفترتين" head=${['البند', 'الفترة الحالية', 'الفترة السابقة', 'الفرق']} rows=${[['الإيرادات المعتمدة', cur.revenue, prev.revenue], ['المصروفات التشغيلية', cur.opex, prev.opex], ['الربح التشغيلي', cur.profit, prev.profit], ['المقبوضات النقدية', cur.cin, prev.cin], ['المدفوعات النقدية', cur.cout, prev.cout], ['صافي التدفق النقدي', cur.net, prev.net]].map((r) => r.concat([G.r2(r[1] - r[2])]))} />`}>
+        <ul className="vz-legend"><li><i className="vz-key box" style=${{ '--c': 'var(--vz-1)' }}></i>الفترة الحالية</li><li><i className="vz-key box" style=${{ '--c': 'var(--vz-prev)' }}></i>الفترة السابقة</li></ul>
+        <${VzCompare} curL=${curL} prevL=${prevL} rows=${[{ k: 'الإيرادات المعتمدة', cur: cur.revenue, prev: prev.revenue, upGood: true }, { k: 'المصروفات التشغيلية', cur: cur.opex, prev: prev.opex, upGood: false }, { k: 'الربح التشغيلي', cur: cur.profit, prev: prev.profit, upGood: true }, { k: 'المقبوضات النقدية', cur: cur.cin, prev: prev.cin, upGood: true }, { k: 'المدفوعات النقدية', cur: cur.cout, prev: prev.cout, upGood: false }]} />
+      <//>
+    </div>
+
+    <div className="vz-2">
+      <${VizCard} title="الالتزامات المالية القائمة" sub=${'حتى اليوم · الإجمالي ' + money(d.oblTotal) + ' ر.س'} actions=${html`<button className="btn ghost sm" onClick=${() => go('liabilities')}>الالتزامات</button>`}
+        table=${html`<${VzTable} caption="الالتزامات حسب الاستحقاق والنوع" head=${['البند', 'عدد البنود', 'المبلغ']} rows=${d.oblB.filter((b) => b.v > 0).map((b) => [b.k, String(b.n), b.v]).concat(d.oblT.map((t) => [t.k, t.sub, t.v]))} />`}>
+        ${d.oblTotal > 0 ? html`<${Fragment}>
+          <h3 className="vz-h3">حسب موعد الاستحقاق</h3>
+          <${VzSegBar} parts=${d.oblB} label="الالتزامات حسب موعد الاستحقاق" />
+          <h3 className="vz-h3">حسب النوع</h3>
+          <${VzRank} items=${d.oblT} total=${d.oblTotal} />
+        <//>` : VZ_EMPTY('لا توجد التزامات قائمة.')}
+      <//>
+      <${VizCard} title="الشركاء: رأس المال والمستحقات" sub="حتى اليوم · رأس المال منفصل عن القروض والسلف" actions=${html`<button className="btn ghost sm" onClick=${() => go('partners')}>الشركاء</button>`}
+        table=${html`<${VzTable} caption="الشركاء" head=${['الشريك', 'رأس المال المدفوع', 'المستحقات الناشئة', 'المسدد منها', 'المتبقي له']} rows=${d.parts.map((x) => [x.p.name, x.capital, x.principal, x.paid, x.remaining])} total=${[null, capTot, G.sum(d.parts, (x) => x.principal), G.sum(d.parts, (x) => x.paid), G.sum(d.parts, (x) => x.remaining)]} />`}>
+        ${d.parts.length ? html`<${Fragment}>
+          <h3 className="vz-h3">رأس المال المدفوع</h3>
+          <${VzRank} items=${d.parts.filter((x) => x.capital > 0).sort((a, b) => b.capital - a.capital).map((x) => ({ k: x.p.name, v: x.capital }))} total=${capTot} empty="لا رأس مال مدفوع معتمد بعد." />
+          <h3 className="vz-h3">المستحقات للشركاء: المسدد من الإجمالي</h3>
+          ${d.parts.some((x) => x.principal > 0) ? html`<${VzMeters} rows=${d.parts.filter((x) => x.principal > 0).map((x) => ({ k: x.p.name, sub: 'المتبقي ' + money(x.remaining) + ' ر.س', v: x.paid, max: x.principal, text: money(x.paid), of: 'من ' + money(x.principal), aria: 'سُدد ' + money(x.paid) + ' من ' + money(x.principal) }))} />` : VZ_EMPTY('لا قروض أو سلف أو أرباح مستحقة للشركاء.')}
+        <//>` : VZ_EMPTY('لم يُضف شريك بعد.')}
+      <//>
+    </div>
+    <div className="small muted">المصدر: دوال المحرك نفسها التي تبني لوحة التحكم والتقارير (قائمة الدخل، حركة النقد، الالتزامات، كشوف الشركاء). لا تُنشئ هذه الصفحة أي قيد.</div>
   </div>`;
 }
 
@@ -11390,7 +11930,7 @@ function AnaExpenses({ s, from, to, go }) {
 function Analytics({ focus }) {
   const { state: s, openModal, go, toast } = useApp();
   const f0 = String(focus || '');
-  const [tab, setTab] = useState(ANA_TABS.some((t) => 'tab:' + t[0] === f0) ? f0.slice(4) : 'overview');
+  const [tab, setTab] = useState(ANA_TABS.some((t) => 'tab:' + t[0] === f0) ? f0.slice(4) : 'finance');
   const [pk, setPk] = useState('fy');
   const [[from, to], setRange] = useState(() => periodRange(s, 'fy'));
   const [bView, setBView] = useState('project');
@@ -11456,6 +11996,7 @@ function Analytics({ focus }) {
   };
 
   const body = !okRange ? html`<${Callout} kind="warn">حدد فترة صحيحة: تاريخ البداية قبل تاريخ النهاية.<//>`
+    : tab === 'finance' ? html`<${AnaFinance} s=${s} from=${from} to=${to} go=${go} openSrc=${openSrc} />`
     : tab === 'overview' ? html`<${AnaOverview} mg=${mg} openSrc=${openSrc} go=${go} setTab=${setTab} />`
       : tab === 'expenses' ? html`<${AnaExpenses} s=${s} from=${from} to=${to} go=${go} />`
       : tab === 'projects' ? html`<${AnaProjects} pc=${pc} openSrc=${openSrc} onRow=${setPDet} />`
