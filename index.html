@@ -2358,6 +2358,354 @@ span.st-v { cursor: default; }
 @media (max-width: 420px) { .vz-kpis { grid-template-columns: minmax(0, 1fr); } }
 @media print { .vz-tt, .vz-tip { display: none !important; } .vz-col, .vz-draw, .vz-track i, .vz-meter i, .vz-seg-b, .vz-area, .vz-dot, .vz-lbl { animation: none !important; } }
 
+/* ==========================================================================
+   GRID X — v37 «Glass»: طبقة التصميم الزجاجي (واجهة فقط)
+   مستلهمة من أسلوب لوحات SaaS الحديثة: أسطح زجاجية متدرجة بحافة واضحة، خلفية بتدرج ناعم
+   من لوني الشعار، قائمة جانبية عائمة، بطاقات مستديرة، وحركة هادئة.
+   الهوية كما هي: #0B5CAD التفاعلي، #1CAAE8 للهوية والبيانات، IBM Plex Sans Arabic، الشعار.
+   قرار المالك (9 ديسمبر 2026): اعتماد الزجاج والتدرجات الناعمة، بشرط حافة صلبة 1px وتباين AA.
+   الأداء: blur الحقيقي (backdrop-filter) فقط على القائمة والشريط العلوي والنوافذ؛ البطاقات
+   زجاج «مرسوم» (تدرج شبه معتم + حافة + لمعة علوية) فلا يُعاد رسم الخلفية لكل بطاقة.
+   يأتي بعد _ds.css فيغلبه. لا يمسّ أي منطق أو بيانات.
+   ========================================================================== */
+
+/* ---------- 1) الرموز ---------- */
+:root {
+  --bg: #EDF2F8;
+  --gl-bg-1: rgba(28, 170, 232, .16);  /* هالة سماوية أعلى اليمين */
+  --gl-bg-2: rgba(11, 92, 173, .13);   /* هالة زرقاء أسفل اليسار */
+  --gl-bg-base: linear-gradient(180deg, #F3F7FC 0%, #EAF0F7 100%);
+  --gl-card: linear-gradient(180deg, rgba(255, 255, 255, .94) 0%, rgba(255, 255, 255, .80) 100%);
+  --gl-card-solid: rgba(255, 255, 255, .92);
+  --gl-chrome: rgba(255, 255, 255, .62);
+  --gl-chrome-strong: rgba(255, 255, 255, .80);
+  --gl-line: rgba(255, 255, 255, .85);          /* لمعة الحافة */
+  --gl-edge: rgba(16, 42, 84, .09);              /* الحافة الصلبة */
+  --gl-edge-2: rgba(16, 42, 84, .14);
+  --gl-sh: 0 1px 2px rgba(16, 42, 84, .04), 0 10px 28px -14px rgba(16, 42, 84, .20);
+  --gl-sh-hover: 0 2px 4px rgba(16, 42, 84, .05), 0 18px 40px -16px rgba(16, 42, 84, .28);
+  --gl-blur: saturate(160%) blur(18px);
+  --gl-pill: #FFFFFF;
+  --gl-pill-sh: 0 1px 2px rgba(16, 42, 84, .08), 0 4px 12px -4px rgba(16, 42, 84, .14);
+  --gl-hover: rgba(255, 255, 255, .62);
+  --gl-hero: linear-gradient(135deg, #0B5CAD 0%, #0A4C91 46%, #083A70 100%);
+  --gl-hero-glow: radial-gradient(520px 260px at 88% 0%, rgba(28, 170, 232, .45), transparent 62%);
+  --r-card: 20px; --r-ctl: 12px;
+  --gl-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+:root[data-gx-theme="dark"], :root[data-gx-theme="auto"][data-theme="dark"] {
+  --bg: #090E15;
+  --gl-bg-1: rgba(28, 170, 232, .13);
+  --gl-bg-2: rgba(11, 92, 173, .22);
+  --gl-bg-base: linear-gradient(180deg, #0B111A 0%, #080C13 100%);
+  --gl-card: linear-gradient(180deg, rgba(24, 33, 46, .92) 0%, rgba(18, 25, 36, .86) 100%);
+  --gl-card-solid: rgba(20, 28, 40, .94);
+  --gl-chrome: rgba(18, 25, 36, .62);
+  --gl-chrome-strong: rgba(18, 25, 36, .82);
+  --gl-line: rgba(255, 255, 255, .07);
+  --gl-edge: rgba(255, 255, 255, .08);
+  --gl-edge-2: rgba(255, 255, 255, .13);
+  --gl-sh: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 30px -14px rgba(0, 0, 0, .6);
+  --gl-sh-hover: 0 2px 4px rgba(0, 0, 0, .3), 0 18px 40px -16px rgba(0, 0, 0, .7);
+  --gl-pill: rgba(255, 255, 255, .10);
+  --gl-pill-sh: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  --gl-hover: rgba(255, 255, 255, .06);
+  --gl-hero: linear-gradient(135deg, #0D4E93 0%, #0A3B70 50%, #072A52 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-gx-theme="auto"]:not([data-theme="light"]) {
+    --bg: #090E15; --gl-bg-1: rgba(28, 170, 232, .13); --gl-bg-2: rgba(11, 92, 173, .22);
+    --gl-bg-base: linear-gradient(180deg, #0B111A 0%, #080C13 100%);
+    --gl-card: linear-gradient(180deg, rgba(24, 33, 46, .92) 0%, rgba(18, 25, 36, .86) 100%); --gl-card-solid: rgba(20, 28, 40, .94);
+    --gl-chrome: rgba(18, 25, 36, .62); --gl-chrome-strong: rgba(18, 25, 36, .82);
+    --gl-line: rgba(255, 255, 255, .07); --gl-edge: rgba(255, 255, 255, .08); --gl-edge-2: rgba(255, 255, 255, .13);
+    --gl-sh: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 30px -14px rgba(0, 0, 0, .6); --gl-sh-hover: 0 2px 4px rgba(0, 0, 0, .3), 0 18px 40px -16px rgba(0, 0, 0, .7);
+    --gl-pill: rgba(255, 255, 255, .10); --gl-pill-sh: inset 0 0 0 1px rgba(255, 255, 255, .08); --gl-hover: rgba(255, 255, 255, .06);
+    --gl-hero: linear-gradient(135deg, #0D4E93 0%, #0A3B70 50%, #072A52 100%);
+  }
+}
+
+/* ---------- 2) الخلفية: تدرج ناعم من لوني الشعار (ثابت، لا يتحرك) ---------- */
+html { background: var(--bg); }
+body {
+  background:
+    radial-gradient(1100px 680px at 100% -8%, var(--gl-bg-1), transparent 62%),
+    radial-gradient(1000px 760px at -12% 108%, var(--gl-bg-2), transparent 60%),
+    var(--gl-bg-base) !important;
+  background-attachment: fixed !important;
+  min-height: 100vh;
+}
+.app, .shell, .main { background: transparent !important; }
+
+/* ---------- 3) القائمة الجانبية العائمة ---------- */
+@media (min-width: 901px) {
+  .shell > .side {
+    top: 12px !important; height: calc(100vh - 24px) !important; margin: 12px 12px 12px 0;
+    border-radius: 22px; overflow: hidden;
+    background: var(--gl-chrome) !important;
+    -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur);
+    border: 1px solid var(--gl-line) !important;
+    box-shadow: 0 0 0 1px var(--gl-edge), var(--gl-sh) !important;
+    color: var(--fg) !important;
+  }
+}
+@media (max-width: 900px) {
+  .shell > .side {
+    background: var(--gl-chrome-strong) !important; -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur);
+    border-inline-start: 1px solid var(--gl-edge-2) !important; border-radius: 22px 0 0 22px; color: var(--fg) !important;
+    transition: transform 320ms var(--gl-ease) !important;
+  }
+  .scrim { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: gl-fade 200ms ease-out both; }
+}
+.side-brand { border-bottom: 1px solid var(--gl-edge) !important; }
+.side-brand .brand:hover { background: var(--gl-hover) !important; }
+.side-brand .brand-txt .wordmark { color: var(--fg) !important; }
+.side-brand .brand-txt span:not(.wordmark) { color: var(--fg-3) !important; }
+.side-tog, .side .icon-btn { color: var(--fg-3) !important; }
+.side-tog:hover { background: var(--gl-hover) !important; color: var(--fg) !important; }
+.side .nav-acc button { color: var(--fg-2) !important; border-radius: 12px !important; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease !important; }
+.side .nav-acc button svg { color: var(--fg-3) !important; }
+@media (hover: hover) and (pointer: fine) {
+  .side .nav-acc button:hover { background: var(--gl-hover) !important; color: var(--fg) !important; }
+  .side .nav-acc button:hover svg { color: var(--primary) !important; }
+}
+.side .nav-acc .nav-top.on, .side .nav-acc .nav-it.on {
+  background: var(--gl-pill) !important; color: var(--fg) !important; font-weight: 600 !important; box-shadow: var(--gl-pill-sh) !important;
+}
+.side .nav-acc .nav-top.on svg, .side .nav-acc .nav-it.on svg { color: var(--primary) !important; }
+.side .nav-acc .nav-it.on::before { background: var(--primary) !important; }
+.side.min .nav-n { box-shadow: 0 0 0 2px var(--gl-card-solid) !important; }
+.side .nav-acc button:focus-visible { outline: 2px solid var(--primary) !important; outline-offset: -2px; }
+.side-foot { border-top: 1px solid var(--gl-edge) !important; }
+.side-foot-txt { color: var(--fg-3) !important; }
+.side .nav-gb, .side .nav-sec { color: var(--fg-3) !important; }
+
+/* ---------- 4) الشريط العلوي الزجاجي ---------- */
+.top.top-v32 {
+  position: sticky; top: 12px !important; z-index: 30;
+  margin: 12px 12px 0 !important; border-radius: 18px !important;
+  background: var(--gl-chrome) !important; -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur);
+  border: 1px solid var(--gl-line) !important; box-shadow: 0 0 0 1px var(--gl-edge), 0 6px 20px -12px rgba(16, 42, 84, .22) !important;
+}
+@media (max-width: 900px) { .top.top-v32 { top: 8px !important; margin: 8px 8px 0 !important; border-radius: 16px !important; } }
+.cmd-open { border-radius: 12px !important; background: var(--gl-card-solid) !important; border: 1px solid var(--gl-edge-2) !important; transition: border-color 160ms ease, box-shadow 160ms ease !important; }
+@media (hover: hover) and (pointer: fine) { .cmd-open:hover { box-shadow: var(--gl-pill-sh) !important; border-color: var(--primary-100) !important; } }
+.role-sel { border-radius: 12px !important; }
+.demo-bar { margin: 10px 12px 0 !important; border-radius: 12px !important; background: var(--gl-chrome) !important; border: 1px solid var(--gl-edge) !important; }
+
+/* ---------- 5) البطاقات الزجاجية ---------- */
+.panel, .st, .card, .vz-card, .calc-box.card, .ana-bar, .exp-head, .hub-q, .modal .panel {
+  background: var(--gl-card) !important;
+  border: 1px solid var(--gl-line) !important;
+  box-shadow: 0 0 0 1px var(--gl-edge), var(--gl-sh) !important;
+  border-radius: var(--r-card) !important;
+}
+.panel .panel, .panel .st, .bal-side > .st.hk { box-shadow: none !important; background: transparent !important; border-color: var(--gl-edge) !important; }
+.panel-h { border-bottom-color: var(--gl-edge) !important; }
+.panel-h h2 { font-weight: 600 !important; letter-spacing: -.005em; }
+/* بطاقات قابلة للنقر: ارتفاع خفيف عند المرور */
+.st, .vz-stat, .ana-card, .ring-card, .sc-card { transition: transform 220ms var(--gl-ease), box-shadow 220ms var(--gl-ease) !important; }
+@media (hover: hover) and (pointer: fine) {
+  .st:not(.bal-main):not(.hk):hover, .vz-stat:hover, .ana-card:hover, .ring-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--gl-edge-2), var(--gl-sh-hover) !important; }
+  .panel { transition: box-shadow 220ms var(--gl-ease); }
+}
+
+/* ---------- 6) العناوين ---------- */
+.pg-head h1, #pageTitle { font-size: 28px !important; font-weight: 600 !important; letter-spacing: -.01em; }
+.pg-tabs { border-bottom: 0 !important; gap: 4px !important; padding: 4px; border-radius: 14px; background: var(--gl-chrome); border: 1px solid var(--gl-edge); width: max-content; max-width: 100%; }
+.pg-tabs button { padding: 7px 14px !important; border-radius: 10px !important; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease !important; }
+.pg-tabs button::after { display: none !important; }
+.pg-tabs button.on { background: var(--gl-pill) !important; color: var(--fg) !important; box-shadow: var(--gl-pill-sh); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .pg-tabs button:not(.on):hover { background: var(--gl-hover); color: var(--fg); } }
+
+/* التبويبات داخل الصفحات: مقطع زجاجي */
+.tabs { border-bottom: 0 !important; gap: 4px !important; padding: 4px; border-radius: 14px; background: var(--gl-chrome); border: 1px solid var(--gl-edge); width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { padding: 7px 14px !important; border-radius: 10px !important; white-space: nowrap; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease !important; }
+.tabs button::after { display: none !important; }
+.tabs button.on { background: var(--gl-pill) !important; color: var(--fg) !important; box-shadow: var(--gl-pill-sh); }
+@media (hover: hover) and (pointer: fine) { .tabs button:not(.on):hover { background: var(--gl-hover); color: var(--fg); } }
+.panel .tabs { margin: 10px 14px 0; }
+.seg { border-radius: 12px !important; background: var(--gl-chrome) !important; border: 1px solid var(--gl-edge) !important; }
+.seg button { border-radius: 9px !important; transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease !important; }
+.seg button.on, .seg button[aria-pressed="true"] { background: var(--gl-pill) !important; box-shadow: var(--gl-pill-sh) !important; }
+
+/* ---------- 7) الأزرار ---------- */
+.btn { border-radius: var(--r-ctl) !important; transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms var(--gl-ease) !important; }
+.btn:not(.primary):not(.danger):not(.ghost) { background: var(--gl-card-solid) !important; border-color: var(--gl-edge-2) !important; }
+.btn.primary { background: linear-gradient(180deg, #1468C2 0%, #0B5CAD 100%) !important; border-color: #0A55A0 !important; color: #fff !important; box-shadow: 0 1px 2px rgba(11, 92, 173, .25), 0 6px 16px -8px rgba(11, 92, 173, .55), inset 0 1px 0 rgba(255, 255, 255, .18) !important; }
+:root[data-gx-theme="dark"] .btn.primary { background: linear-gradient(180deg, #2F7FD6 0%, #1B67BA 100%) !important; border-color: #2F7FD6 !important; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover { box-shadow: var(--gl-pill-sh) !important; }
+  .btn.primary:not(:disabled):hover { background: linear-gradient(180deg, #1A72CF 0%, #0E62B6 100%) !important; box-shadow: 0 2px 4px rgba(11, 92, 173, .28), 0 10px 22px -10px rgba(11, 92, 173, .65), inset 0 1px 0 rgba(255, 255, 255, .2) !important; }
+}
+.btn:not(:disabled):active, .icon-btn:active { transform: scale(.97); }
+.icon-btn { border-radius: 12px !important; transition: background-color 160ms ease, transform 120ms var(--gl-ease) !important; }
+
+/* ---------- 8) الحقول ---------- */
+input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea {
+  border-radius: 10px !important; background-color: var(--gl-card-solid) !important; border-color: var(--gl-edge-2) !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease !important;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--primary) !important; box-shadow: var(--ring) !important; }
+
+/* ---------- 9) الجداول ---------- */
+.tbl-wrap { border-radius: 14px; }
+.tbl thead th { background: rgba(255, 255, 255, .55) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom-color: var(--gl-edge-2) !important; }
+:root[data-gx-theme="dark"] .tbl thead th { background: rgba(255, 255, 255, .03) !important; }
+.tbl tbody tr { transition: background-color 140ms ease; }
+@media (hover: hover) and (pointer: fine) { .tbl tbody tr:hover td { background: rgba(11, 92, 173, .045) !important; } }
+.tbl td, .tbl th { border-color: var(--gl-edge) !important; }
+.badge, .bdg { border-radius: 999px !important; }
+
+/* ---------- 10) النوافذ المنبثقة: دخول وخروج ناعمان ---------- */
+.ov { background: rgba(9, 18, 32, .34) !important; -webkit-backdrop-filter: blur(6px) saturate(120%); backdrop-filter: blur(6px) saturate(120%); animation: gl-fade 200ms ease-out both !important; }
+.modal { background: var(--gl-card-solid) !important; border: 1px solid var(--gl-line) !important; box-shadow: 0 0 0 1px var(--gl-edge-2), 0 30px 70px -20px rgba(9, 18, 32, .45) !important; border-radius: 24px !important; animation: gl-pop 260ms var(--gl-ease) both !important; }
+.modal-h { border-bottom-color: var(--gl-edge) !important; }
+.modal-f { border-top-color: var(--gl-edge) !important; background: transparent !important; }
+.ov.closing { animation: gl-fade-out 170ms ease-in both !important; }
+.ov.closing .modal { animation: gl-pop-out 170ms ease-in both !important; }
+@media (max-width: 640px) {
+  .modal { border-radius: 24px 24px 0 0 !important; animation: gl-sheet 300ms var(--gl-ease) both !important; }
+  .ov.closing .modal { animation: gl-sheet-out 200ms ease-in both !important; }
+}
+@keyframes gl-fade { from { opacity: 0; } }
+@keyframes gl-fade-out { to { opacity: 0; } }
+@keyframes gl-pop { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes gl-pop-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
+@keyframes gl-sheet { from { transform: translateY(100%); } }
+@keyframes gl-sheet-out { to { transform: translateY(100%); } }
+
+/* القوائم المنسدلة والتلميحات والإشعارات */
+.toast { border-radius: 14px !important; background: var(--gl-chrome-strong) !important; -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur); border: 1px solid var(--gl-edge-2) !important; }
+.cmd, .pop, .menu { border-radius: 18px !important; }
+
+/* ---------- 11) الانتقال بين الصفحات: ظهور متتابع ---------- */
+.content > * { animation: gl-rise 360ms var(--gl-ease) both !important; }
+.content > *:nth-child(2) { animation-delay: 40ms !important; }
+.content > *:nth-child(3) { animation-delay: 80ms !important; }
+.content > *:nth-child(4) { animation-delay: 120ms !important; }
+.content > *:nth-child(n+5) { animation-delay: 150ms !important; }
+@keyframes gl-rise { from { opacity: 0; transform: translateY(10px); } }
+/* داخل الصفحة: الأقسام تظهر تباعاً */
+.home2 > *, .vz-dash > *, .gl-stagger > * { animation: gl-rise 420ms var(--gl-ease) both; }
+.home2 > *:nth-child(2), .vz-dash > *:nth-child(2), .gl-stagger > *:nth-child(2) { animation-delay: 60ms; }
+.home2 > *:nth-child(3), .vz-dash > *:nth-child(3), .gl-stagger > *:nth-child(3) { animation-delay: 110ms; }
+.home2 > *:nth-child(4), .vz-dash > *:nth-child(4), .gl-stagger > *:nth-child(4) { animation-delay: 160ms; }
+.home2 > *:nth-child(5), .vz-dash > *:nth-child(5), .gl-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.home2 > *:nth-child(n+6), .vz-dash > *:nth-child(n+6), .gl-stagger > *:nth-child(n+6) { animation-delay: 230ms; }
+
+/* ---------- 12) شريط التنقل السفلي في الجوال: كبسولة زجاجية عائمة ---------- */
+@media (max-width: 900px) {
+  .tabbar { margin: 0 10px 10px !important; border-radius: 20px !important; background: var(--gl-chrome-strong) !important; -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur); border: 1px solid var(--gl-edge-2) !important; box-shadow: 0 10px 30px -12px rgba(16, 42, 84, .35) !important; inset-inline: 0; }
+}
+
+/* ---------- 13) هيكل التحميل ---------- */
+.skel { background: rgba(16, 42, 84, .07) !important; border-radius: 10px !important; }
+:root[data-gx-theme="dark"] .skel { background: rgba(255, 255, 255, .06) !important; }
+.vz-skel { display: block; width: 100%; border-radius: 12px; }
+
+/* ---------- 14) الصفحة الرئيسية v37 ---------- */
+.gl-greet { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gl-greet h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.gl-greet p { margin: 2px 0 0; color: var(--fg-2); font-size: 13.5px; }
+
+/* البطاقة البطلة: النقد المتاح بتدرج الهوية */
+.bal .bal-g { background: transparent !important; border: 0 !important; box-shadow: none !important; gap: 16px !important; display: grid !important; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr) !important; }
+.bal-main.st {
+  position: relative; overflow: hidden; color: #fff !important;
+  background: var(--gl-hero-glow), var(--gl-hero) !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important; border-radius: 24px !important;
+  box-shadow: 0 0 0 1px rgba(11, 60, 120, .35), 0 24px 48px -22px rgba(11, 60, 120, .65) !important;
+}
+.bal-main.st::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .10), transparent 38%); border-radius: inherit; }
+.bal-main .st-l, .bal-main .hk-s, .bal-main .bal-legend span, .bal-main .bal-ax span { color: rgba(255, 255, 255, .78) !important; }
+.bal-main .st-v, .bal-main .st-v .num, .bal-main .bal-legend b, .bal-main .bal-tip b { color: #fff !important; }
+.bal-main .st-v small { color: rgba(255, 255, 255, .75) !important; }
+.bal-main .st-v .num { font-size: 40px !important; font-weight: 600 !important; letter-spacing: -.02em; font-variant-numeric: normal !important; font-feature-settings: normal !important; }
+.bal-main .bal-tip span { color: rgba(255, 255, 255, .78) !important; }
+.bal-main .bal-ax span.on { color: #fff !important; }
+.bal-main .bal-line { stroke: #fff !important; }
+.bal-main .bal-area { fill: rgba(255, 255, 255, .14) !important; }
+.bal-main .grid { stroke: rgba(255, 255, 255, .22) !important; }
+.bal-main .bal-dot { background: #fff !important; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25) !important; border-color: #fff !important; }
+.bal-main .bal-bar { background: rgba(255, 255, 255, .14) !important; }
+.bal-main .bal-legend button { color: #fff !important; }
+@media (hover: hover) and (pointer: fine) { .bal-main .bal-legend button:hover { background: rgba(255, 255, 255, .10) !important; } }
+.bal-main .st-v:focus-visible, .bal-main button:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px; }
+.bal-main .gl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .2); font-size: 12px; color: #fff; width: max-content; }
+.bal-main .gl-chip i { width: 7px; height: 7px; border-radius: 50%; background: #7FD8FF; box-shadow: 0 0 0 3px rgba(127, 216, 255, .25); }
+/* المؤشرات الجانبية بجانب البطاقة البطلة: بطاقات زجاجية منفصلة */
+.bal-side { border: 0 !important; gap: 12px; }
+.bal-side > .st.hk { flex: 1; background: var(--gl-card) !important; border: 1px solid var(--gl-line) !important; box-shadow: 0 0 0 1px var(--gl-edge), var(--gl-sh) !important; border-radius: 18px !important; }
+.bal-side > .st.hk:last-child { border-bottom: 1px solid var(--gl-line) !important; }
+@media (hover: hover) and (pointer: fine) { .bal-side > .st.hk:hover { background: var(--gl-card) !important; transform: translateY(-2px); box-shadow: 0 0 0 1px var(--gl-edge-2), var(--gl-sh-hover) !important; } }
+.bal-side .hk-ic { border-radius: 12px !important; background: var(--primary-50) !important; color: var(--primary) !important; }
+@media (max-width: 1180px) { .bal .bal-g { grid-template-columns: minmax(0, 1fr) !important; } .bal-side { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .bal-side { grid-template-columns: minmax(0, 1fr); } .bal-main .st-v .num { font-size: 32px !important; } }
+
+/* صف المؤشرات الأربعة */
+.gl-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1180px) { .gl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .gl-kpis { grid-template-columns: minmax(0, 1fr); } }
+.gl-kpis .vz-stat { border-radius: 18px !important; }
+.gl-kpis .vz-stat .gl-ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--primary-50); color: var(--primary); }
+.vz-stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vz-stat-sub { font-size: 12px; color: var(--fg-3); }
+
+/* لوحتان جديدتان: التصنيفات والعهد */
+.gl-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .gl-duo { grid-template-columns: minmax(0, 1fr); } }
+.gl-cust { list-style: none; margin: 0; padding: 0; }
+.gl-cust li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--gl-edge); }
+.gl-cust li:last-child { border-bottom: 0; }
+.gl-cust .k { flex: 1; min-width: 0; font-size: 13.5px; }
+.gl-cust .k small { display: block; color: var(--fg-3); font-size: 12px; }
+.gl-cust .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+.gl-cust-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-bottom: 1px solid var(--gl-edge); }
+.gl-cust-sum > div { padding: 14px 16px; border-inline-start: 1px solid var(--gl-edge); }
+.gl-cust-sum > div:first-child { border-inline-start: 0; }
+.gl-cust-sum span { display: block; font-size: 12px; color: var(--fg-3); }
+.gl-cust-sum b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .gl-cust-sum { grid-template-columns: minmax(0, 1fr); } .gl-cust-sum > div { border-inline-start: 0; border-top: 1px solid var(--gl-edge); } .gl-cust-sum > div:first-child { border-top: 0; } }
+
+/* قوائم اللوحة الرئيسية */
+.dz-row { border-radius: 12px; transition: background-color 160ms ease !important; }
+@media (hover: hover) and (pointer: fine) { .dz-row:hover { background: rgba(11, 92, 173, .05) !important; } }
+.dz-ic { border-radius: 11px !important; }
+.hub-call { border-radius: 16px !important; }
+
+/* ---------- 15) تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .content > *, .home2 > *, .vz-dash > *, .gl-stagger > *, .modal, .ov, .ov.closing, .ov.closing .modal { animation: v34-fade 1ms both !important; }
+  .st:hover, .vz-stat:hover, .bal-side > .st.hk:hover { transform: none !important; }
+}
+/* الطباعة: بلا زجاج ولا تدرجات */
+@media print {
+  body { background: #fff !important; }
+  .panel, .st, .card, .vz-card { background: #fff !important; box-shadow: none !important; border: 1px solid #ddd !important; }
+  .bal-main.st { background: #fff !important; color: #000 !important; }
+}
+/* المتصفحات بلا دعم للضبابية: سطح شبه معتم */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .shell > .side, .top.top-v32, .tabbar, .toast { background: var(--gl-card-solid) !important; }
+}
+
+/* v37: العمود الجانبي (العهد + الشركاء) بجوار الفئات، والصف الأخير بعمودين */
+.gl-stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.dz-trio.gl-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .dz-trio.gl-pair { grid-template-columns: minmax(0, 1fr); } }
+.gl-cust-sum b.warn { color: var(--warn-fg, #8a5a00); }
+/* v37: الشريط العلوي العائم يبقى سطراً واحداً على الجوال (الهامش الجانبي يضيّق العرض) */
+.top.top-v32 { flex-wrap: nowrap !important; }
+@media (max-width: 760px) {
+  .top.top-v32 { padding: 0 8px !important; gap: 4px !important; }
+  .top-v32 .crumbs { flex: 1 1 0; min-width: 0; }
+  .top-v32 .top-actions { gap: 2px; min-width: 0; }
+}
+@media (max-width: 760px) { .top-v32 .cmd-open { flex: 0 0 40px !important; width: 40px !important; min-width: 40px !important; height: 40px; padding: 0 !important; justify-content: center; } .top-v32 .cmd-open > :not(svg) { display: none !important; } }
+@media (max-width: 400px) { .top-v32 .role-sel .avatar { display: none; } .top-v32 .role-sel { min-width: 0; } }
+
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -6573,6 +6921,24 @@ function useNumFlash(v) {
   useEffect(() => { const p = prev.current; prev.current = v; if (typeof v !== 'number' || typeof p !== 'number' || p === v) return; setCls(v > p ? 'num-up' : 'num-down'); const t = setTimeout(() => setCls(''), 560); return () => clearTimeout(t); }, [v]);
   return cls;
 }
+/* v37: عدّاد الأرقام — يعدّ من القيمة السابقة (أو الصفر عند أول ظهور) إلى القيمة الفعلية خلال 650ms بتباطؤ.
+   القيمة النهائية هي رقم المحرك نفسه حرفياً؛ مع «تقليل الحركة» أو القيم غير العددية يظهر الرقم مباشرة. */
+function useCountUp(v, dur = 650) {
+  const num = typeof v === 'number' && isFinite(v);
+  const [shown, setShown] = useState(() => (num && !gxReduced2() ? 0 : v));
+  const from = useRef(num ? 0 : v);
+  useEffect(() => {
+    if (!num || gxReduced2() || typeof requestAnimationFrame === 'undefined') { setShown(v); from.current = v; return; }
+    const a = typeof from.current === 'number' ? from.current : 0; if (a === v) { setShown(v); return; }
+    let raf = 0; const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 3); if (k < 1) { setShown(a + (v - a) * e); raf = requestAnimationFrame(step); } else { setShown(v); from.current = v; } };
+    raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); from.current = v; };
+  }, [v]);
+  return shown;
+}
+function gxReduced2() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+const CountMoney = ({ v }) => { const x = useCountUp(v); return money(x); };
 const M = ({ v, cls }) => html`<span className=${'num ' + (cls || '')}>${money(v)}</span>`;
 
 /* ---------- أيقونات (خطية بأسلوب Lucide) ---------- */
@@ -6651,7 +7017,7 @@ function Kpi({ label, value, sub, tip, tone, unit = true, raw, src, onGo, active
   // onGo: النقر يعرض القائمة المصفّاة المرتبطة بالرقم داخل الصفحة نفسها
   const app = useApp();
   const fl = useNumFlash(raw == null ? value : null);
-  const val = html`<span className=${'num ' + fl}>${raw != null ? raw : money(value)}</span>${unit && raw == null ? SAR : null}`;
+  const val = html`<span className=${'num ' + fl}>${raw != null ? raw : html`<${CountMoney} v=${value} />`}</span>${unit && raw == null ? SAR : null}`;
   return html`<div className=${'kpi' + (tone ? ' t-' + tone : '') + (active ? ' kpi-on' : '')}>
     <div className="kpi-l">${label}${tip ? html`<${Tip} t=${tip} />` : null}</div>
     ${onGo ? html`<button className="kpi-v kpi-link" onClick=${onGo} aria-pressed=${!!active} aria-label=${'عرض القائمة: ' + label} title="عرض القائمة المرتبطة بهذا الرقم">${val}</button>`
@@ -6850,8 +7216,20 @@ function AttList({ rec, fld }) {
 }
 
 /* ---------- نافذة منبثقة ---------- */
-function Modal({ title, onClose, children, footer, size, sub }) {
+/* v37: إغلاق ناعم — عند الإغلاق بيد المستخدم (×، الخلفية، Esc) تُشغَّل حركة خروج 170ms ثم يُستدعى onClose نفسه.
+   الإغلاق بعد الحفظ وغيره لا يمر من هنا فيبقى فورياً كما كان. «تقليل الحركة» = إغلاق فوري. */
+const gxReduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function Modal({ title, onClose: onCloseRaw, children, footer, size, sub }) {
   const ref = useRef(null);
+  const ovRef = useRef(null);
+  const closing = useRef(false);
+  const onClose = useCallback(() => {
+    if (closing.current) return;
+    const ov = ovRef.current;
+    if (!ov || gxReduced()) { onCloseRaw(); return; }
+    closing.current = true; ov.classList.add('closing');
+    setTimeout(() => { closing.current = false; onCloseRaw(); }, 170);
+  }, [onCloseRaw]);
   const app = useApp();
   const [err, setErrRaw] = useState(null);
   const [atField, setAtField] = useState(false);
@@ -6880,7 +7258,7 @@ function Modal({ title, onClose, children, footer, size, sub }) {
     document.addEventListener('keydown', key);
     return () => { document.removeEventListener('keydown', key); if (prev && prev.focus) prev.focus(); };
   }, []);
-  return html`<div className="ov" onMouseDown=${(e) => { if (e.target === e.currentTarget) onClose(); }}>
+  return html`<div className="ov" ref=${ovRef} onMouseDown=${(e) => { if (e.target === e.currentTarget) onClose(); }}>
     <div className=${'modal ' + (size || '')} role="dialog" aria-modal="true" aria-label=${title} ref=${ref}>
       <div className="modal-h"><h3 aria-level="2">${title}${sub ? html`<div className="small muted" style=${{ fontWeight: 400 }}>${sub}</div>` : null}</h3><button className="icon-btn" onClick=${onClose} aria-label="إغلاق النافذة" data-tip="إغلاق"><${Icon} n="x" s=${16} /></button></div>
       <div className="modal-b">
@@ -7406,7 +7784,7 @@ function vzDelta(cur, prev, upGood, isPct) {
 function VzStat({ label, value, prev, upGood = true, isPct, spark, onOpen, note }) {
   const dl = vzDelta(value, prev, upGood, isPct);
   const fl = useNumFlash(value);
-  const V = html`<span className=${'num ' + fl}>${isPct ? (value == null ? '—' : pct(value)) : money(value)}</span>${isPct || value == null ? null : SAR}`;
+  const V = html`<span className=${'num ' + fl}>${isPct ? (value == null ? '—' : pct(value)) : html`<${CountMoney} v=${value} />`}</span>${isPct || value == null ? null : SAR}`;
   return html`<article className="st vz-stat" aria-label=${label}>
     <span className="st-l">${label}</span>
     ${onOpen ? html`<button className="st-v" onClick=${onOpen} title="عرض مصدر الرقم" aria-label=${'عرض مصدر الرقم: ' + label}>${V}</button>` : html`<span className="st-v">${V}</span>`}
@@ -8312,7 +8690,7 @@ function RingKpi({ c }) {
   const tot = G.sum(c.parts.filter((p) => !p.aside), (p) => Math.max(0, p.amount));
   const shade = (i) => 'color-mix(in srgb, ' + c.hue + ' ' + RK_SHADES[Math.min(i, RK_SHADES.length - 1)] + '%, var(--surface))';
   const ringColor = c.bad ? 'var(--err)' : c.hue;
-  const val = html`<span className="num">${c.raw != null ? c.raw : money(c.value)}</span>${c.raw == null ? SAR : null}`;
+  const val = html`<span className="num">${c.raw != null ? c.raw : html`<${CountMoney} v=${c.value} />`}</span>${c.raw == null ? SAR : null}`;
   const main = c.parts.filter((p) => !p.aside);
   const act = on != null ? main[on] : null;
   return html`<article className=${'kpi rk' + (c.bad ? ' rk-bad' : '')} aria-label=${c.label}>
@@ -8408,11 +8786,13 @@ function StatCard({ c, compact }) {
   const fl = useNumFlash(c.raw == null ? c.value : null);
   return html`<article className=${'st ' + t + (compact ? ' compact' : '') + (c.bad && !compact ? ' st-bad' : '')} aria-label=${c.label}>
     <div className="st-h">${compact ? null : html`<span className="st-ic" aria-hidden="true"><${Icon} n=${ic} s=${20} /></span>`}<span className="st-l">${c.label}</span></div>
-    <button className=${'st-v' + (c.raw != null ? ' raw' : '')} onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم والعمليات التي كوّنته"><span className=${'num ' + fl}>${c.raw != null ? c.raw : money(c.value)}</span>${c.raw == null ? SAR : null}</button>
+    <button className=${'st-v' + (c.raw != null ? ' raw' : '')} onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم والعمليات التي كوّنته"><span className=${'num ' + fl}>${c.raw != null ? c.raw : html`<${CountMoney} v=${c.value} />`}</span>${c.raw == null ? SAR : null}</button>
     ${compact ? null : html`<p className="st-s">${c.sub}</p>`}
   </article>`;
 }
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const longDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); if (!m) return ''; const dt = new Date(+m[1], +m[2] - 1, +m[3]); return DAYS_AR[dt.getDay()] + ' ' + (+m[3]) + ' ' + MONTHS_AR[+m[2] - 1] + ' ' + m[1]; };
 const monthL = (key) => MONTHS_AR[+key.slice(5, 7) - 1] || key;
 // تقريب المحور إلى رقم مقروء (1، 2، 2.5، 5 × قوة العشرة)
 function niceMax(v) { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
@@ -8571,17 +8951,39 @@ function OwnerHome({ d, from, to, period }) {
   const ATL = { bank: 'بنك', cash: 'صندوق', custody: 'عهدة ميدانية' };
   const custody = G.sum(d.accts.filter((a) => a.type === 'custody'), (a) => a.balance);
   const dl = (n) => (n === 1 ? 'بند واحد' : n === 2 ? 'بندان' : n + ' بنود');
+  // v37: مؤشرات الفترة ومقارنتها بالفترة السابقة، والفئات والعهد — كلها من دوال المحرك والتحليلات القائمة دون أي حساب جديد
+  const gk = useMemo(() => {
+    const cur = vizTotals(s, from, to); const [pf, pt] = vizPrevRange(from, to); const prev = vizTotals(s, pf, pt);
+    const m6 = series.length ? vizMonths(s, series[0].from, t) : [];
+    const colors = vzCatColors(s);
+    const cats = Object.entries(cur.byCat || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+    const inMap = cats.filter(([k]) => colors[k] != null).slice(0, 5); const restV = G.r2(cur.opex - G.sum(inMap, (x) => x[1]));
+    const seg = inMap.map(([k, v]) => ({ k, v, color: VZ_SLOTS[colors[k]], ink: VZ_INK[colors[k]] })).concat(restV > 0.004 ? [{ k: 'أخرى', v: restV, color: 'var(--vz-prev)', ink: '#0b0b0b' }] : []);
+    const top = cats.slice(0, 5), rest = cats.slice(5);
+    const rank = top.map(([k, v]) => ({ k, v, color: colors[k] != null ? VZ_SLOTS[colors[k]] : 'var(--vz-prev)' })).concat(rest.length ? [{ k: 'فئات أخرى (' + rest.length + ')', v: G.r2(G.sum(rest, (x) => x[1])), color: 'var(--vz-prev)' }] : []);
+    return { cur, prev, cats, seg, rank, spark: (f) => (m6.length > 1 ? m6.map(f) : null) };
+  }, [s, from, to, series]);
+  const cu = useMemo(() => GA.custody(s, from, to), [s, from, to]);
+  const hr = new Date().getHours();
+  const greet = (hr < 12 ? 'صباح الخير' : 'مساء الخير') + (role === 'partner' ? '، هذا ملخص الشركة' : '');
   const Row = ({ ic, tone, k, sub, v, neg, onClick, label }) => html`<li><button type="button" className="dz-row" onClick=${onClick} aria-label=${label}>
     ${ic ? html`<span className=${'dz-ic ' + (tone || '')} aria-hidden="true"><${Icon} n=${ic} s=${16} /></span>` : null}
     <span className="dz-k">${k}${sub ? html`<small>${sub}</small>` : null}</span><span className=${'dz-v' + (neg ? ' neg' : '')}>${v}</span></button></li>`;
   return html`<div className="home2">
     ${staff && late.length ? html`<div className="hub-call" role="note"><${Icon} n="warn" s=${18} /><p>${late.length === 1 ? 'بند واحد متأخر يحتاج منك إجراء' : late.length === 2 ? 'بندان متأخران يحتاجان منك إجراء' : late.length + ' بنود متأخرة تحتاج منك إجراء'}. سجّل ما تم، والمحاسبة تتحدث تلقائياً.</p><button className="btn sm" onClick=${() => go('inbox')}>افتح «يحتاج منك»</button></div>` : null}
-    <div className="hub-kh"><span className="small muted">الأرصدة حتى اليوم؛ الربح للفترة المختارة. اضغط أي رقم لعرض مصدره.</span>${period}</div>
+    <div className="hub-kh gl-greet"><div className="gl-greet-t"><p className="gl-hi">${greet}</p><span className="small muted">${longDate(t)}${staff ? ' · ' + (items.length ? dl(items.length) + ' تحتاج مراجعتك' : 'لا شيء ينتظر مراجعتك') : ''}. الأرصدة حتى اليوم والربح للفترة المختارة؛ اضغط أي رقم لعرض مصدره.</span></div>${period}</div>
     <section className="bal" aria-label="ملخص المال">
       <div className="hub-kpis bal-g">
         <${BalanceMain} c=${card('cash')} sub=${K[0][2]} accts=${d.accts} series=${series} />
         <div className="bal-side">${K.slice(1).map(([k, ic, sub, bad]) => { const c = card(k); return html`<${HomeKpi} key=${k} c=${c} ic=${ic} sub=${sub} bad=${bad} />`; })}</div>
       </div>
+    </section>
+
+    <section className="gl-kpis" aria-label="مؤشرات الفترة">
+      <${VzStat} label="إجمالي الإيرادات" value=${gk.cur.revenue} prev=${gk.prev.revenue} spark=${gk.spark((m) => m.revenue)} onOpen=${() => openModal('source', { k: 'revenue', from, to })} />
+      <${VzStat} label="إجمالي المصروفات" value=${gk.cur.opex} prev=${gk.prev.opex} upGood=${false} spark=${gk.spark((m) => m.opex)} onOpen=${() => openModal('source', { k: 'opex', from, to })} />
+      <${VzStat} label="صافي الربح" value=${gk.cur.profit} prev=${gk.prev.profit} spark=${gk.spark((m) => m.profit)} onOpen=${() => openModal('source', { k: 'opProfit', from, to })} />
+      <${VzStat} label="السيولة المتوقعة خلال 30 يوماً" value=${d.expectedLiquidity} note="النقد المتاح + تحصيلات متوقعة − التزامات" spark=${gk.spark((m) => m.cashEnd)} onOpen=${() => openModal('source', { k: 'expected', from, to })} />
     </section>
 
     <div className="dz-grid">
@@ -8602,7 +9004,33 @@ function OwnerHome({ d, from, to, period }) {
       </section>` : html`<section className="panel" aria-label="آخر الحركات"><div className="panel-h"><h2>آخر الحركات</h2></div>${recent.length ? html`<ul className="dz-list">${recent.map((m) => html`<${Row} key=${m.id} k=${m.desc || m.ref || KL[m.kind] || ''} sub=${(KL[m.kind] || '') + ' · ' + sd(m.date)} v=${(m.amount < 0 ? '−' : '+') + money(Math.abs(m.amount))} neg=${m.amount < 0} onClick=${() => go('accounts')} />`)}</ul>` : html`<p className="dz-empty">لم تُسجَّل حركة نقدية بعد.</p>`}</section>`}
     </div>
 
-    <div className="dz-trio">
+    <div className="gl-duo">
+      <section className="panel" aria-label="المصروفات حسب الفئة">
+        <div className="panel-h"><h2>المصروفات حسب الفئة</h2><span className="sub">${'الإجمالي ' + money(gk.cur.opex) + ' ر.س · الفترة المختارة'}</span><button className="btn ghost sm" onClick=${() => go('expenses')} style=${{ marginInlineStart: 'auto' }}>المصروفات</button></div>
+        <div className="panel-b">${gk.cats.length ? html`<${VzSegBar} parts=${gk.seg} label="توزيع المصروفات على أكبر الفئات" /><${VzRank} items=${gk.rank} total=${gk.cur.opex} onRow=${() => go('expenses')} />`
+          : html`<p className="dz-empty">لا توجد مصروفات تشغيلية معتمدة في هذه الفترة.</p>`}</div>
+      </section>
+      <div className="gl-stack">
+      <section className="panel" aria-label="العهد المالية">
+        <div className="panel-h"><h2>العهد المالية</h2><span className="sub">رصيد العهد لدى الفنيين</span>${can('edit') || staff ? html`<button className="btn ghost sm" onClick=${() => go('technicians')} style=${{ marginInlineStart: 'auto' }}>الفنيون والعهد</button>` : null}</div>
+        ${cu.accounts.length ? html`<div className="gl-cust-sum">
+            <div><span>الرصيد الحالي</span><b className="num"><${CountMoney} v=${cu.totals.closing} /></b></div>
+            <div><span>صُرف في الفترة</span><b className="num">${money(cu.totals.spent)}</b></div>
+            <div><span>بانتظار الاعتماد</span><b className=${'num' + (cu.totals.pendingAmt > 0 ? ' warn' : '')}>${money(cu.totals.pendingAmt)}</b></div>
+          </div>
+          <ul className="dz-list">${cu.accounts.map((a) => html`<${Row} key=${a.id} ic="technicians" tone="c" k=${a.name} sub=${(a.pendingCount ? a.pendingCount + ' طلب بانتظار الاعتماد · ' : '') + 'صُرف ' + money(a.spent)} v=${money(a.closing)} neg=${a.closing < 0} onClick=${() => go('technicians')} label=${a.name} />`)}</ul>`
+          : html`<p className="dz-empty">لا توجد عهد ميدانية بعد. تُنشأ العهدة عند تحويل مبلغ لفني من صفحة الفنيين.</p>`}
+      </section>
+      <section className="panel" aria-label="الشركاء">
+        <div className="panel-h"><h2>الشركاء</h2><span className="sub">رأس المال والمستحقات</span></div>
+        ${parts.length ? html`<ul className="dz-list">${parts.map((x) => html`<${Row} key=${x.p.id} ic="partners" tone="p" k=${x.p.name} sub=${(x.p.role === 'operating' ? 'شريك تشغيلي' : 'رأس المال المدفوع') + (x.liabilities ? ' · مستحق له ' + money(x.liabilities) : '')} v=${x.p.role === 'operating' && !(x.original + x.additional) ? '—' : money(x.original + x.additional)} onClick=${() => go('partners')} label=${x.p.name} />`)}</ul>
+          <div className="dz-total"><span>مستحقات الشركاء القائمة</span><b className="num">${money(d.partnerLiab)}</b></div>`
+          : html`<p className="dz-empty">لم يُضف شريك بعد.</p>`}
+      </section>
+      </div>
+    </div>
+
+    <div className="dz-trio gl-pair">
       <section className="panel" aria-label="النقد والحسابات">
         <div className="panel-h"><h2>النقد والحسابات</h2></div>
         ${d.accts.length ? html`<ul className="dz-list">${d.accts.map((a) => html`<${Row} key=${a.id} ic=${AIC[a.type] || 'wallet'} tone=${a.type === 'custody' ? 'c' : 'p'} k=${a.name} sub=${ATL[a.type] || ''} v=${money(a.balance)} neg=${a.balance < 0} onClick=${() => go('accounts')} />`)}</ul>
@@ -8616,12 +9044,7 @@ function OwnerHome({ d, from, to, period }) {
           <span className="dz-meter" title=${'المحصّل ' + money(x.collected) + ' من ' + money(x.approvedTotal)}><i style=${{ width: (x.approvedTotal ? Math.min(100, x.collected / x.approvedTotal * 100) : 0) + '%' }}></i></span></button></li>`)}</ul>`
           : html`<p className="dz-empty">لا مشاريع بعد.</p>`}
       </section>
-      <section className="panel" aria-label="الشركاء">
-        <div className="panel-h"><h2>الشركاء</h2><span className="sub">رأس المال والمستحقات</span></div>
-        ${parts.length ? html`<ul className="dz-list">${parts.map((x) => html`<${Row} key=${x.p.id} ic="partners" tone="p" k=${x.p.name} sub=${(x.p.role === 'operating' ? 'شريك تشغيلي' : 'رأس المال المدفوع') + (x.liabilities ? ' · مستحق له ' + money(x.liabilities) : '')} v=${x.p.role === 'operating' && !(x.original + x.additional) ? '—' : money(x.original + x.additional)} onClick=${() => go('partners')} label=${x.p.name} />`)}</ul>
-          <div className="dz-total"><span>مستحقات الشركاء القائمة</span><b className="num">${money(d.partnerLiab)}</b></div>`
-          : html`<p className="dz-empty">لم يُضف شريك بعد.</p>`}
-      </section>
+
     </div>
 
     ${staff ? html`<section className="panel" aria-label="آخر الحركات">
@@ -8662,7 +9085,7 @@ function BalanceMain({ c, sub, accts, series }) {
   return html`<article className="st bal-main" aria-label=${c.label}>
     <div className="bal-head">
       <span className="st-l">${c.label}</span>
-      <button className="st-v" onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم"><span className=${'num ' + fl}>${money(c.value)}</span>${SAR}</button>
+      <button className="st-v" onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم"><span className=${'num ' + fl}><${CountMoney} v=${c.value} /></span>${SAR}</button>
       <span className="hk-s">${sub}</span>
     </div>
     ${tot > 0 ? html`<div className="bal-mix">
@@ -8691,7 +9114,7 @@ function HomeKpi({ c, ic, sub, bad }) {
   const fl = useNumFlash(c.value);
   return html`<article className=${'st hk' + (bad ? ' warn' : '')} aria-label=${c.label}>
     <div className="hk-t"><span className="st-l">${c.label}</span>
-      <button className="st-v" onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم"><span className=${'num ' + fl}>${money(c.value)}</span>${SAR}</button>
+      <button className="st-v" onClick=${() => openModal('source', typeof c.src === 'string' ? { k: c.src } : c.src)} aria-label=${'عرض مصدر الرقم: ' + c.label} title="عرض مصدر الرقم"><span className=${'num ' + fl}><${CountMoney} v=${c.value} /></span>${SAR}</button>
       <span className=${'hk-s' + (bad ? ' bad' : '')}>${sub}</span></div>
     <span className="hk-ic" aria-hidden="true"><${Icon} n=${ic} s=${20} /></span></article>`;
 }
