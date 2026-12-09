@@ -2706,6 +2706,39 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 @media (max-width: 760px) { .top-v32 .cmd-open { flex: 0 0 40px !important; width: 40px !important; min-width: 40px !important; height: 40px; padding: 0 !important; justify-content: center; } .top-v32 .cmd-open > :not(svg) { display: none !important; } }
 @media (max-width: 400px) { .top-v32 .role-sel .avatar { display: none; } .top-v32 .role-sel { min-width: 0; } }
 
+/* ======================= v38: تحسينات مراجعة التصميم (design-critique) =======================
+   1) بطاقات الجداول على الجوال: كانت قاعدة v34 (padding 12px !important) تلغي تخطيط البطاقة فيصبح كل حقل 44px
+      وصفحة المصروفات 24,500px. الآن: حقلان في كل سطر (العنوان فوق القيمة) ومسافات مضبوطة. الجداول التي فيها
+      حقول إدخال تبقى بسطر لكل حقل حتى لا تضيق.
+   2) الجوال: النقد يظهر في الشاشة الأولى (إخفاء الجمل الثانوية، الأزرار في صف واحد، ملاحظة النموذج تُطوى).
+   3) أهداف لمس 44px على الجوال، ووحدة «ر.س» بالحجم نفسه في كل البطاقات، وتباين نص البطاقة الرئيسية. */
+@media (max-width: 620px) {
+  .tbl-wrap .tbl tbody tr:not(:has(input, select, textarea)) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; padding: 14px 16px !important; }
+  .tbl-wrap .tbl tbody tr:not(:has(input, select, textarea)) > td { padding: 0 !important; display: flex !important; flex-direction: column; align-items: flex-start; gap: 2px; text-align: start !important; min-width: 0; line-height: 1.45; }
+  .tbl-wrap .tbl tbody tr:not(:has(input, select, textarea)) > td[data-label]::before { font-size: 12px; font-weight: 400; color: var(--fg-3); line-height: 1.35; }
+  .tbl-wrap .tbl tbody tr:not(:has(input, select, textarea)) > td > * { justify-self: auto; text-align: start; max-width: 100%; }
+  .tbl-wrap .tbl tbody tr:not(:has(input, select, textarea)) > td:not([data-label]) { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .tbl-wrap .tbl tbody tr:has(input, select, textarea) > td { padding: 5px 0 !important; }
+}
+.vz-stat .st-v small, .bal-side .st-v small { font-size: 13px !important; font-weight: 400 !important; color: var(--fg-3) !important; margin-inline-start: 4px; }
+.gl-kpi-note { margin: -4px 2px 0; }
+.bal-main .st-l, .bal-main .bal-head .st-l { color: rgba(255, 255, 255, .94) !important; }
+.bal-main .bal-tip span { color: rgba(255, 255, 255, .9) !important; }
+.demo-more { display: none; }
+@media (max-width: 760px) {
+  .demo-bar { align-items: center !important; }
+  .demo-bar:not(.open) > span { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .demo-more { display: inline-flex; flex: none; align-items: center; min-height: 32px; padding: 0 8px; margin-inline-start: auto; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 500; cursor: pointer; }
+  .content:has(.home2) .pg-title p, .home2 .gl-more { display: none; }
+  .content:has(.home2) .pg-acts { display: flex; flex-wrap: nowrap; gap: 8px; }
+  .content:has(.home2) .pg-acts .btn { flex: 1 1 auto; padding-inline: 10px; font-size: 13.5px; white-space: nowrap; min-width: 0; }
+  .content:has(.home2) .pg-acts .btn svg { display: none; }
+  .home2 .hub-call { flex-wrap: nowrap; padding: 10px 12px; gap: 10px; }
+  .home2 .hub-call .btn { width: auto; flex: none; }
+  .home2 .gl-greet { gap: 10px; }
+  .seg button, .pg-tabs button, .tabs button, .content .btn.sm, .bal-legend button, .dz-row { min-height: 44px; }
+}
+
 </style>
 <script>try{document.documentElement.setAttribute('data-gx-theme',localStorage.getItem('gridx.theme')||'light')}catch(e){document.documentElement.setAttribute('data-gx-theme','light')}</script>
 <script>window.GX_CLEAN_START = true;</script>
@@ -8936,7 +8969,9 @@ function OwnerHome({ d, from, to, period }) {
     ['cash', 'wallet', d.accts.length ? 'في ' + (d.accts.length === 1 ? 'حساب واحد' : d.accts.length === 2 ? 'حسابين' : d.accts.length + ' حسابات') : 'لا حسابات بعد', false],
     ['recv', 'extracts', overdueRecv > 0 ? 'متأخر السداد ' + money(overdueRecv) : 'لا متأخرات على العميل', overdueRecv > 0],
     ['pay', 'expenses', lateOwe > 0 ? 'متأخر ' + money(lateOwe) : 'لا التزامات متأخرة', lateOwe > 0],
-    ['op', 'reports', rev ? 'هامش الربح ' + pct(op / rev) : 'لا إيرادات معتمدة في الفترة', op < 0]];
+    ['liq', 'clock', d.expectedLiquidity < 0 ? 'عجز متوقع: راجع الالتزامات القريبة' : 'بعد التحصيلات والالتزامات المستحقة', d.expectedLiquidity < 0]];
+  // v38: السيولة المتوقعة بجوار النقد (من G.dashboard نفسه)، والربح يظهر مرة واحدة في صف مؤشرات الفترة
+  const liqCard = { key: 'liq', label: 'السيولة المتوقعة خلال 30 يوماً', value: d.expectedLiquidity, src: { k: 'expected', from, to } };
   // الخدمات: الإدخال اليومي (لمن يملك الإدخال) ثم صفحات القسم كما في القائمة
   const secs = useMemo(() => [].concat(...sideFor(role).map((g, i) => (g[0] ? [g] : i ? g[1].map((k) => [SHORT[k], [k]]) : []))).map(([sec, keys]) => [sec, (edit ? (SVC_ACTS[sec] || []).map(([label, run]) => ({ label, run })) : []).concat(keys.map((k) => ({ label: SHORT[k], page: k, run: (a) => a.go(k) })))]), [role, edit]);
   const total = G.sum(secs, (x) => x[1].length);
@@ -8961,7 +8996,8 @@ function OwnerHome({ d, from, to, period }) {
     const seg = inMap.map(([k, v]) => ({ k, v, color: VZ_SLOTS[colors[k]], ink: VZ_INK[colors[k]] })).concat(restV > 0.004 ? [{ k: 'أخرى', v: restV, color: 'var(--vz-prev)', ink: '#0b0b0b' }] : []);
     const top = cats.slice(0, 5), rest = cats.slice(5);
     const rank = top.map(([k, v]) => ({ k, v, color: colors[k] != null ? VZ_SLOTS[colors[k]] : 'var(--vz-prev)' })).concat(rest.length ? [{ k: 'فئات أخرى (' + rest.length + ')', v: G.r2(G.sum(rest, (x) => x[1])), color: 'var(--vz-prev)' }] : []);
-    return { cur, prev, cats, seg, rank, spark: (f) => (m6.length > 1 ? m6.map(f) : null) };
+    const cmp = !!(prev.revenue || prev.opex);
+    return { cur, prev, cmp, cats, seg, rank, spark: (f) => (m6.length > 1 ? m6.map(f) : null) };
   }, [s, from, to, series]);
   const cu = useMemo(() => GA.custody(s, from, to), [s, from, to]);
   const hr = new Date().getHours();
@@ -8970,30 +9006,26 @@ function OwnerHome({ d, from, to, period }) {
     ${ic ? html`<span className=${'dz-ic ' + (tone || '')} aria-hidden="true"><${Icon} n=${ic} s=${16} /></span>` : null}
     <span className="dz-k">${k}${sub ? html`<small>${sub}</small>` : null}</span><span className=${'dz-v' + (neg ? ' neg' : '')}>${v}</span></button></li>`;
   return html`<div className="home2">
-    ${staff && late.length ? html`<div className="hub-call" role="note"><${Icon} n="warn" s=${18} /><p>${late.length === 1 ? 'بند واحد متأخر يحتاج منك إجراء' : late.length === 2 ? 'بندان متأخران يحتاجان منك إجراء' : late.length + ' بنود متأخرة تحتاج منك إجراء'}. سجّل ما تم، والمحاسبة تتحدث تلقائياً.</p><button className="btn sm" onClick=${() => go('inbox')}>افتح «يحتاج منك»</button></div>` : null}
-    <div className="hub-kh gl-greet"><div className="gl-greet-t"><p className="gl-hi">${greet}</p><span className="small muted">${longDate(t)}${staff ? ' · ' + (items.length ? dl(items.length) + ' تحتاج مراجعتك' : 'لا شيء ينتظر مراجعتك') : ''}. الأرصدة حتى اليوم والربح للفترة المختارة؛ اضغط أي رقم لعرض مصدره.</span></div>${period}</div>
+    ${staff && late.length ? html`<div className="hub-call" role="note"><${Icon} n="warn" s=${18} /><p>${late.length === 1 ? 'بند واحد متأخر يحتاج منك إجراء' : late.length === 2 ? 'بندان متأخران يحتاجان منك إجراء' : late.length + ' بنود متأخرة تحتاج منك إجراء'}<span className="gl-more">. سجّل ما تم، والمحاسبة تتحدث تلقائياً.</span></p><button className="btn sm" onClick=${() => go('inbox')}>افتح «يحتاج منك»</button></div>` : null}
+    <div className="hub-kh gl-greet"><div className="gl-greet-t"><p className="gl-hi">${greet}</p><span className="small muted">${longDate(t)}${staff ? ' · ' + (items.length ? dl(items.length) + ' تحتاج مراجعتك' : 'لا شيء ينتظر مراجعتك') : ''}<span className="gl-more">. الأرصدة حتى اليوم والربح للفترة المختارة؛ اضغط أي رقم لعرض مصدره.</span></span></div>${period}</div>
     <section className="bal" aria-label="ملخص المال">
       <div className="hub-kpis bal-g">
         <${BalanceMain} c=${card('cash')} sub=${K[0][2]} accts=${d.accts} series=${series} />
-        <div className="bal-side">${K.slice(1).map(([k, ic, sub, bad]) => { const c = card(k); return html`<${HomeKpi} key=${k} c=${c} ic=${ic} sub=${sub} bad=${bad} />`; })}</div>
+        <div className="bal-side">${K.slice(1).map(([k, ic, sub, bad]) => { const c = k === 'liq' ? liqCard : card(k); return html`<${HomeKpi} key=${k} c=${c} ic=${ic} sub=${sub} bad=${bad} />`; })}</div>
       </div>
     </section>
 
     <section className="gl-kpis" aria-label="مؤشرات الفترة">
-      <${VzStat} label="إجمالي الإيرادات" value=${gk.cur.revenue} prev=${gk.prev.revenue} spark=${gk.spark((m) => m.revenue)} onOpen=${() => openModal('source', { k: 'revenue', from, to })} />
-      <${VzStat} label="إجمالي المصروفات" value=${gk.cur.opex} prev=${gk.prev.opex} upGood=${false} spark=${gk.spark((m) => m.opex)} onOpen=${() => openModal('source', { k: 'opex', from, to })} />
-      <${VzStat} label="صافي الربح" value=${gk.cur.profit} prev=${gk.prev.profit} spark=${gk.spark((m) => m.profit)} onOpen=${() => openModal('source', { k: 'opProfit', from, to })} />
-      <${VzStat} label="السيولة المتوقعة خلال 30 يوماً" value=${d.expectedLiquidity} note="النقد المتاح + تحصيلات متوقعة − التزامات" spark=${gk.spark((m) => m.cashEnd)} onOpen=${() => openModal('source', { k: 'expected', from, to })} />
+      <${VzStat} label="إجمالي الإيرادات" value=${gk.cur.revenue} prev=${gk.cmp ? gk.prev.revenue : null} note=${'المستخلصات: ' + (d.pnl.extractsCount || 0)} spark=${gk.spark((m) => m.revenue)} onOpen=${() => openModal('source', { k: 'revenue', from, to })} />
+      <${VzStat} label="إجمالي المصروفات" value=${gk.cur.opex} prev=${gk.cmp ? gk.prev.opex : null} upGood=${false} note=${'المصروفات: ' + (d.pnl.expensesCount || 0)} spark=${gk.spark((m) => m.opex)} onOpen=${() => openModal('source', { k: 'opex', from, to })} />
+      <${VzStat} label="صافي الربح" value=${gk.cur.profit} prev=${gk.cmp ? gk.prev.profit : null} note="الإيرادات − المصروفات" spark=${gk.spark((m) => m.profit)} onOpen=${() => openModal('source', { k: 'opProfit', from, to })} />
+      <${VzStat} label="هامش الربح" value=${gk.cur.margin} prev=${gk.cmp ? gk.prev.margin : null} isPct note=${gk.cur.margin == null ? 'لا إيرادات معتمدة في الفترة' : 'من كل ريال إيراد'} />
     </section>
+    ${gk.cmp ? null : html`<p className="vz-note gl-kpi-note">لا توجد فترة سابقة مسجلة بالطول نفسه للمقارنة؛ تظهر نسبة التغيّر تلقائياً عند توفرها.</p>`}
 
     <div className="dz-grid">
       <section className="panel" aria-label="الإيرادات والمصروفات">
-        <div className="panel-h"><h2>الإيرادات والمصروفات</h2><span className="sub">الفترة المختارة، والرسم لآخر ستة أشهر</span></div>
-        <div className="dz-pnl">
-          <button type="button" onClick=${() => go('extracts')}><span><i style=${{ background: 'var(--vz-1)' }}></i>الإيرادات المعتمدة</span><b className="num">${money(rev)}</b></button>
-          <button type="button" onClick=${() => go('expenses')}><span><i style=${{ background: 'var(--vz-2)' }}></i>المصروفات التشغيلية</span><b className="num">${money(d.pnl.opex)}</b></button>
-          <button type="button" onClick=${() => go('reports')}><span>صافي الربح التشغيلي</span><b className=${'num' + (op < 0 ? ' neg' : '')}>${money(op)}</b></button>
-        </div>
+        <div className="panel-h"><h2>الإيرادات والمصروفات</h2><span className="sub">آخر ستة أشهر · قبل الضريبة</span><button className="btn ghost sm" onClick=${() => go('reports')} style=${{ marginInlineStart: 'auto' }}>التقارير</button></div>
         <div className="panel-b"><${OwnerMonths} s=${s} first=${series.length ? series[0].from : null} /></div>
       </section>
       ${staff ? html`<section className="panel" aria-label="يحتاج منك">
@@ -9006,7 +9038,7 @@ function OwnerHome({ d, from, to, period }) {
 
     <div className="gl-duo">
       <section className="panel" aria-label="المصروفات حسب الفئة">
-        <div className="panel-h"><h2>المصروفات حسب الفئة</h2><span className="sub">${'الإجمالي ' + money(gk.cur.opex) + ' ر.س · الفترة المختارة'}</span><button className="btn ghost sm" onClick=${() => go('expenses')} style=${{ marginInlineStart: 'auto' }}>المصروفات</button></div>
+        <div className="panel-h"><h2>المصروفات حسب الفئة</h2><span className="sub">الفترة المختارة · قبل الضريبة</span><button className="btn ghost sm" onClick=${() => go('expenses')} style=${{ marginInlineStart: 'auto' }}>المصروفات</button></div>
         <div className="panel-b">${gk.cats.length ? html`<${VzSegBar} parts=${gk.seg} label="توزيع المصروفات على أكبر الفئات" /><${VzRank} items=${gk.rank} total=${gk.cur.opex} onRow=${() => go('expenses')} />`
           : html`<p className="dz-empty">لا توجد مصروفات تشغيلية معتمدة في هذه الفترة.</p>`}</div>
       </section>
@@ -13158,11 +13190,14 @@ function PageHead({ page, role, cur, go, actions }) {
   const act = sideActive(page, role); const grp = sideFor(role).find((g) => g[0] && g[1].includes(act)); const sec = grp ? grp[0] : null;
   const home = page === 'dashboard';
   const tabs = !home && grp && grp[1].length > 1 ? grp[1] : [];
+  // v38: على الجوال يُمرَّر شريط صفحات القسم أفقياً حتى يظهر التبويب الحالي كاملاً
+  const tabsRef = useRef(null);
+  useEffect(() => { const n = tabsRef.current; const on = n && n.querySelector('.on'); if (on && n.scrollWidth > n.clientWidth) { const nr = n.getBoundingClientRect(), r = on.getBoundingClientRect(); n.scrollLeft += (r.left + r.width / 2) - (nr.left + nr.width / 2); } }, [act]);
   return html`<${Fragment}>
     <div className="pg-head">
       <div className="pg-title-row"><div className="pg-title"><h1 id="pageTitle" tabIndex="-1">${cur[1]}</h1>${home ? html`<p>سجّل ما حدث بكلماتك، والقيود والضريبة والأرصدة تُحسب تلقائياً في الخلفية.</p>` : null}</div>${actions ? html`<div className="pg-acts">${actions}</div>` : null}</div>
     </div>
-    ${tabs.length ? html`<nav className="pg-tabs" aria-label=${'صفحات قسم ' + sec}>${tabs.map((k) => html`<button key=${k} type="button" className=${act === k ? 'on' : ''} aria-current=${act === k ? 'page' : undefined} onClick=${() => go(k)}>${SHORT[k]}</button>`)}</nav>` : null}
+    ${tabs.length ? html`<nav className="pg-tabs" ref=${tabsRef} aria-label=${'صفحات قسم ' + sec}>${tabs.map((k) => html`<button key=${k} type="button" className=${act === k ? 'on' : ''} aria-current=${act === k ? 'page' : undefined} onClick=${() => go(k)}>${SHORT[k]}</button>`)}</nav>` : null}
   <//>`;
 }
 
@@ -13170,6 +13205,7 @@ function App() {
   const init = useMemo(loadInitial, []);
   const [state, setStateRaw] = useState(init.s);
   const stateRef = useRef(state);
+  const [demoOpen, setDemoOpen] = useState(false);
   const [role, setRoleRaw] = useState(() => { try { return localStorage.getItem('gridx.role') || 'manager'; } catch (e) { return 'manager'; } });
   const [nav, setNav] = useState(() => { let p = 'dashboard'; try { const h = (location.hash || '').replace('#', ''); if (NAV.some((n) => n[0] === h)) p = h; else p = localStorage.getItem('gridx.page') || 'dashboard'; } catch (e) {} return { page: p, focus: null, n: 0 }; });
   const [mobOpen, setMobOpen] = useState(false);
@@ -13328,7 +13364,7 @@ function App() {
           </div>
         </header>
         ${saveErr ? html`<${SaveAlert} e=${saveErr} toast=${toast} onClose=${saveErr.info ? () => setSaveErr(null) : null} />` : null}
-        <div className="demo-bar" role="note"><${Icon} n="info" s=${15} /><span>${state.meta && state.meta.demo === false ? html`<b>بيانات فعلية — نموذج أولي:</b> البيانات محفوظة في هذا المتصفح فقط؛ صدّر نسخة احتياطية بانتظام من صفحة «استيراد ونسخ احتياطي». تبديل الأدوار محاكاة للواجهات وليس حماية حقيقية.` : html`<b>نموذج أولي تجريبي:</b> جميع الأسماء والمبالغ والمشاريع افتراضية. البيانات محفوظة في هذا المتصفح فقط، وتبديل الأدوار محاكاة للواجهات وليس نظام صلاحيات آمناً.`}${role === 'partner' ? ' واجهة الشركاء للاطلاع فقط.' : ''}</span></div>
+        <div className=${'demo-bar' + (demoOpen ? ' open' : '')} role="note"><${Icon} n="info" s=${15} /><span>${state.meta && state.meta.demo === false ? html`<b>بيانات فعلية — نموذج أولي:</b> البيانات محفوظة في هذا المتصفح فقط؛ صدّر نسخة احتياطية بانتظام من صفحة «استيراد ونسخ احتياطي». تبديل الأدوار محاكاة للواجهات وليس حماية حقيقية.` : html`<b>نموذج أولي تجريبي:</b> جميع الأسماء والمبالغ والمشاريع افتراضية. البيانات محفوظة في هذا المتصفح فقط، وتبديل الأدوار محاكاة للواجهات وليس نظام صلاحيات آمناً.`}${role === 'partner' ? ' واجهة الشركاء للاطلاع فقط.' : ''}</span><button type="button" className="demo-more" aria-expanded=${demoOpen} onClick=${() => setDemoOpen(!demoOpen)}>${demoOpen ? 'إخفاء' : 'التفاصيل'}</button></div>
         <main className="content" id="main" tabIndex="-1">
           ${quick && quick.page === page ? html`<${QuickBanner} q=${quick} onAgain=${() => { const q = quick; setQuick(null); const ag = QUICK_REOPEN[q.p.quick]; if (ag) openModal(ag[0], ag[1]); else openModal(q.k, q.p); }} onLog=${() => { const q = quick; setQuick(null); go(q.p.quick === 'pay' ? 'expenses' : page, QUICK_LOG[q.p.quick] || null); }} onClose=${() => setQuick(null)} />` : null}
           <${PageHead} page=${page} role=${role} cur=${cur} go=${go} actions=${page === 'dashboard' && can('edit') ? html`<button className="btn primary" onClick=${() => setCmd(true)}><${Icon} n="edit" s=${16} />اكتب ما حدث</button><button className="btn" onClick=${() => openModal('expense', { quick: 'expense' })}><${Icon} n="expenses" s=${16} />صرفت</button><button className="btn" onClick=${() => openModal('collection', { quick: 'collection' })}><${Icon} n="extracts" s=${16} />استلمت من العميل</button>` : null} />
